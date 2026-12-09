@@ -1916,8 +1916,6 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
             LanguageDetectingChecker langdetect = //
                 (LanguageDetectingChecker) validatorContentHandler;
             langdetect.setRequest(request);
-            langdetect.setHttpContentLanguageHeader(
-                    request.getHeader("Content-Language"));
         }
         return validator;
     }

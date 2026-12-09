@@ -77,8 +77,6 @@ public class LanguageDetectingChecker extends Checker {
 
     private StringBuilder documentContent;
 
-    private String httpContentLangHeader;
-
     private String htmlElementLangAttrValue;
 
     private String declaredLangCode;
@@ -319,27 +317,6 @@ public class LanguageDetectingChecker extends Checker {
         }
     }
 
-    private void checkContentLanguageHeaderNorwegian(String detectedLanguage,
-            String detectedLanguageName, String detectedLanguageCode)
-            throws SAXException {
-        if ("".equals(httpContentLangHeader)
-                || httpContentLangHeader.contains(",")) {
-            return;
-        }
-        String lowerCaseContentLang = httpContentLangHeader.toLowerCase();
-        String contentLangCode = new ULocale(
-                lowerCaseContentLang).getLanguage();
-        if (!("no".equals(contentLangCode) || "nn".equals(contentLangCode)
-                || "nb".equals(contentLangCode))) {
-            warn("This document appears to be written in"
-                    + " Norwegian but the value of the HTTP"
-                    + " “Content-Language” header is" + " “"
-                    + lowerCaseContentLang + "”. Consider"
-                    + " changing it to “nn” or “nn”"
-                    + " (or variant) instead.");
-        }
-    }
-
     private void checkLangAttribute(String detectedLanguage,
             String detectedLanguageName, String detectedLanguageCode,
             String preferredLanguageCode) throws SAXException {
@@ -466,116 +443,6 @@ public class LanguageDetectingChecker extends Checker {
         }
     }
 
-    private void checkContentLanguageHeader(String detectedLanguage,
-            String detectedLanguageName, String detectedLanguageCode,
-            String preferredLanguageCode) throws SAXException {
-        if ("".equals(httpContentLangHeader)
-                || httpContentLangHeader.contains(",")) {
-            return;
-        }
-        String message = "";
-        String lowerCaseContentLang = httpContentLangHeader.toLowerCase();
-        String contentLangCode = new ULocale(
-                lowerCaseContentLang).getLanguage();
-        if ("tl".equals(detectedLanguageCode) && ("ceb".equals(contentLangCode)
-                || "ilo".equals(contentLangCode)
-                || "pag".equals(contentLangCode)
-                || "war".equals(contentLangCode))) {
-            return;
-        }
-        if ("id".equals(detectedLanguageCode)
-                && "min".equals(contentLangCode)) {
-            return;
-        }
-        if ("ms".equals(detectedLanguageCode)
-                && "min".equals(contentLangCode)) {
-            return;
-        }
-        if ("hr".equals(detectedLanguageCode)
-                && ("sr".equals(contentLangCode) || "bs".equals(contentLangCode)
-                        || "sh".equals(contentLangCode))) {
-            return;
-        }
-        if ("sr".equals(detectedLanguageCode)
-                && ("hr".equals(contentLangCode) || "bs".equals(contentLangCode)
-                        || "sh".equals(contentLangCode))) {
-            return;
-        }
-        if ("bs".equals(detectedLanguageCode)
-                && ("hr".equals(contentLangCode) || "sr".equals(contentLangCode)
-                        || "sh".equals(contentLangCode))) {
-            return;
-        }
-        if ("de".equals(detectedLanguageCode) && ("bar".equals(contentLangCode)
-                || "gsw".equals(contentLangCode)
-                || "lb".equals(contentLangCode))) {
-            return;
-        }
-        if ("zh".equals(detectedLanguageCode)
-                && "yue".equals(lowerCaseContentLang)) {
-            return;
-        }
-        if ("el".equals(detectedLanguageCode)
-                && "grc".equals(contentLangCode)) {
-            return;
-        }
-        if ("es".equals(detectedLanguageCode) && ("an".equals(contentLangCode)
-                || "ast".equals(contentLangCode))) {
-            return;
-        }
-        if (("es".equals(detectedLanguageCode)
-                || "pt".equals(detectedLanguageCode))
-                && "gl".equals(contentLangCode)) {
-            return;
-        }
-        if ("it".equals(detectedLanguageCode) && ("co".equals(contentLangCode)
-                || "pms".equals(contentLangCode)
-                || "vec".equals(contentLangCode)
-                || "lmo".equals(contentLangCode)
-                || "scn".equals(contentLangCode)
-                || "nap".equals(contentLangCode))) {
-            return;
-        }
-        if ("rw".equals(detectedLanguageCode) && "rn".equals(contentLangCode)) {
-            return;
-        }
-        if ("mhr".equals(detectedLanguageCode) && ("chm".equals(contentLangCode)
-                || "mrj".equals(contentLangCode))) {
-            return;
-        }
-        if ("mrj".equals(detectedLanguageCode) && ("chm".equals(contentLangCode)
-                || "mhr".equals(contentLangCode))) {
-            return;
-        }
-        if ("ru".equals(detectedLanguageCode) && "bg".equals(contentLangCode)) {
-            return;
-        }
-        if (zhSubtagMismatch(detectedLanguage, lowerCaseContentLang)
-                || !contentLangCode.equals(detectedLanguageCode)) {
-            message = "This document appears to be written in %s but the value"
-                    + " of the HTTP “Content-Language” header is"
-                    + " “%s”. Consider changing it to"
-                    + " “%s” (or variant).";
-            warn(String.format(message, detectedLanguageName,
-                    lowerCaseContentLang, preferredLanguageCode,
-                    preferredLanguageCode));
-        }
-        if (htmlElementHasLang) {
-            message = "The value of the HTTP “Content-Language”"
-                    + " header is “%s” but it will be ignored because"
-                    + " the “html” start tag has %s.";
-            String lowerCaseLang = htmlElementLangAttrValue.toLowerCase();
-            if (htmlElementHasLang) {
-                if (zhSubtagMismatch(lowerCaseContentLang, lowerCaseLang)
-                        || !contentLangCode.equals(declaredLangCode)) {
-                    warn(String.format(message, httpContentLangHeader,
-                            getAttValueExpr("lang", htmlElementLangAttrValue)),
-                            htmlStartTagLocator);
-                }
-            }
-        }
-    }
-
     private void checkDirAttribute(String detectedLanguage,
             String detectedLanguageName, String detectedLanguageCode,
             String preferredLanguageCode) throws SAXException {
@@ -624,12 +491,6 @@ public class LanguageDetectingChecker extends Checker {
     }
 
     private HttpServletRequest request;
-
-    public void setHttpContentLanguageHeader(String httpContentLangHeader) {
-        if (httpContentLangHeader != null) {
-            this.httpContentLangHeader = httpContentLangHeader;
-        }
-    }
 
     /**
      * @see nu.validator.checker.Checker#endDocument()
@@ -714,8 +575,6 @@ public class LanguageDetectingChecker extends Checker {
             String detectedLanguageCode = locale.getLanguage();
             if ("no".equals(detectedLanguage)) {
                 checkLangAttributeNorwegian();
-                checkContentLanguageHeaderNorwegian(detectedLanguage,
-                        detectedLanguageName, detectedLanguageCode);
                 return;
             }
             if ("zh-hans".equals(detectedLanguage)) {
@@ -758,8 +617,6 @@ public class LanguageDetectingChecker extends Checker {
             checkLangAttribute(detectedLanguage, detectedLanguageName,
                     detectedLanguageCode, preferredLanguageCode);
             checkDirAttribute(detectedLanguage, detectedLanguageName,
-                    detectedLanguageCode, preferredLanguageCode);
-            checkContentLanguageHeader(detectedLanguage, detectedLanguageName,
                     detectedLanguageCode, preferredLanguageCode);
         } catch (LangDetectException e) {
         }
@@ -807,7 +664,6 @@ public class LanguageDetectingChecker extends Checker {
     @Override
     public void startDocument() throws SAXException {
         request = getRequest();
-        httpContentLangHeader = "";
         tld = "";
         htmlStartTagLocator = null;
         inBody = false;

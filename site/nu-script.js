@@ -399,10 +399,8 @@ function moveLangAndDirWarningsAndAddLinks() {
 	var messagesContainer = document.querySelector("#results > ol:first-child")
 	var langOrDirWarningText = "This document appears to be written in"
 	var undetectedMissingLang= "Consider adding a lang attribute"
-	var contentLanguageText = "The value of the HTTP Content-Language header is"
 	var langTextWithNoLangGuidance = 'For further guidance, consult <a href="https://www.w3.org/International/questions/qa-no-language#nonlinguistic">Tagging text with no language</a>, <a href="https://www.w3.org/International/techniques/authoring-html.en?open=language&open=textprocessing#textprocessing">Declaring the overall language of a page</a> and <a href="https://www.w3.org/International/techniques/authoring-html.en?open=language&open=langvalues#langvalues">Choosing language tags</a>.'
 	var langGuidance = 'For further guidance, consult <a href="https://www.w3.org/International/techniques/authoring-html.en?open=language&open=textprocessing#textprocessing">Declaring the overall language of a page</a> and <a href="https://www.w3.org/International/techniques/authoring-html.en?open=language&open=langvalues#langvalues">Choosing language tags</a>.'
-	var contentLangGuidance = 'For further guidance, consult <a href="https://www.w3.org/International/questions/qa-http-and-lang">HTTP headers, meta elements and language information</a>.'
 	var dirGuidance = 'For further guidance, consult <a href="https://www.w3.org/International/questions/qa-html-dir">Structural markup and right-to-left text in HTML</a> and <a href="https://www.w3.org/International/techniques/authoring-html#using">Setting up a right-to-left page</a>.'
 	var ifMisidentifiedGuidance = 'If the HTML checker has misidentified the language of this document, please <a href="https://github.com/validator/validator/issues/new?template=4-bad-language-detection.yml">file an issue report</a>.'
 	var langOrDirWarning
@@ -422,8 +420,6 @@ function moveLangAndDirWarningsAndAddLinks() {
 				langOrDirLinks.innerHTML = langTextWithNoLangGuidance
 			} else if (warningText.indexOf("lang=") != -1 || warningText.indexOf(undetectedMissingLang) != -1) {
 				langOrDirLinks.innerHTML = langGuidance
-			} else if (warningText.indexOf("Content-Language") != -1) {
-				langOrDirLinks.innerHTML = contentLangGuidance
 			} else if (warningText.indexOf("dir=") != 1) {
 				langOrDirLinks.innerHTML = dirGuidance
 			}
@@ -432,12 +428,6 @@ function moveLangAndDirWarningsAndAddLinks() {
 			ifMisidentifiedLinks.setAttribute("class", "reportbug")
 			ifMisidentifiedLinks.innerHTML = ifMisidentifiedGuidance
 			langOrDirWarning.appendChild(ifMisidentifiedLinks)
-			messagesContainer.insertBefore(langOrDirWarning, messagesContainer.firstChild)
-		} else if (warningText.indexOf(contentLanguageText) != -1) {
-			langOrDirWarning = warnings[i]
-			langOrDirLinks = document.createElement("p")
-			langOrDirLinks.innerHTML = contentLangGuidance
-			langOrDirWarning.appendChild(langOrDirLinks)
 			messagesContainer.insertBefore(langOrDirWarning, messagesContainer.firstChild)
 		}
 	}
