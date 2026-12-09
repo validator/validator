@@ -415,6 +415,11 @@ public class LanguageDetectingChecker extends Checker {
                             || "ast".equals(declaredLangCode))) {
                 return;
             }
+            if (("es".equals(detectedLanguageCode)
+                    || "pt".equals(detectedLanguageCode))
+                    && "gl".equals(declaredLangCode)) {
+                return;
+            }
             if ("it".equals(detectedLanguageCode)
                     && ("co".equals(declaredLangCode)
                             || "pms".equals(declaredLangCode)
@@ -516,6 +521,11 @@ public class LanguageDetectingChecker extends Checker {
         }
         if ("es".equals(detectedLanguageCode) && ("an".equals(contentLangCode)
                 || "ast".equals(contentLangCode))) {
+            return;
+        }
+        if (("es".equals(detectedLanguageCode)
+                || "pt".equals(detectedLanguageCode))
+                && "gl".equals(contentLangCode)) {
             return;
         }
         if ("it".equals(detectedLanguageCode) && ("co".equals(contentLangCode)
