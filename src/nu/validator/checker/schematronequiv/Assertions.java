@@ -4999,12 +4999,12 @@ public class Assertions extends Checker {
                             + " “stylesheet”.");
                 }
                 if (atts.getIndex("", "blocking") > -1
-                        && (atts.getIndex("", "rel") == -1
-                        || !relList.contains("stylesheet"))) {
+                        && !relList.contains("stylesheet")
+                        && !relList.contains("expect")) {
                     err("A “link” element with a"
                                 + " “blocking” attribute must have a"
-                                + " “rel” attribute whose value is"
-                                + " “stylesheet”.");
+                                + " “rel” attribute whose value contains"
+                                + " “stylesheet” or “expect”.");
                 }
             }
 
