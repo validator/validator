@@ -13,7 +13,7 @@
   <script crossorigin="" defer="" src="https://resources.whatwg.org/commit-snapshot-shortcut-key.js"></script>
   <header id="head" class="head with-buttons">
    <a href="https://whatwg.org/" class="logo"><img width="100" alt="WHATWG" crossorigin="" class="darkmode-aware" src="https://resources.whatwg.org/logo.svg" height="100"></a>
-   <hgroup><h1 class="allcaps">HTML</h1><p id="living-standard">Living Standard — Last Updated <span class="pubdate">9 December 2026</span></p></hgroup>
+   <hgroup><h1 class="allcaps">HTML</h1><p id="living-standard">Living Standard — Last Updated <span class="pubdate">12 December 2026</span></p></hgroup>
    
    <nav>
     
@@ -32,7 +32,7 @@
     <div>
      <a href="https://github.com/whatwg/html" class="changes"><span><strong>Contribute on GitHub</strong> <code>whatwg/html repository</code></span></a>
      <a href="https://github.com/whatwg/html/commits" class="changes"><span><strong>Commits</strong> <code>on GitHub</code></span></a>
-     <a id="commit-snapshot-link" href="/commit-snapshots/8605b9fd4af8dce9be6df67cfd4592836ae64857/" class="changes" title="You can also press the 'y' key"><span><strong>Snapshot</strong> <code>as of this commit</code></span></a>
+     <a id="commit-snapshot-link" href="/commit-snapshots/a3fea36bb0ae016b07c9acc9a99ba2224d4f3969/" class="changes" title="You can also press the 'y' key"><span><strong>Snapshot</strong> <code>as of this commit</code></span></a>
     </div>
     <div>
      <a href="https://github.com/whatwg/html/issues" class="feedback"><span><strong>Open Issues</strong> <code>filed on GitHub</code></span></a>
@@ -1406,7 +1406,9 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
   <p id="html-insertion-steps">The <a href="https://dom.spec.whatwg.org/#concept-node-insert-ext" id="dom-trees:concept-node-insert-ext" data-x-internal="concept-node-insert-ext">insertion steps</a>
   for the HTML Standard, given <var>insertedNode</var>, are:</p>
 
-  <ol><li><p>If <var>insertedNode</var> is an element whose <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="dom-trees:concept-element-namespace" data-x-internal="concept-element-namespace">namespace</a> is the <a id="dom-trees:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, and this
+  <ol><li><p>If <var>insertedNode</var> is an element that <a href="https://webidl.spec.whatwg.org/#include" id="dom-trees:include" data-x-internal="include">includes</a>
+   <code id="dom-trees:htmlorsvgelement"><a href="#htmlorsvgelement">HTMLOrSVGOrMathMLElement</a></code> and is <a href="#browsing-context-connected" id="dom-trees:browsing-context-connected">browsing-context connected</a>, then
+   <a href="#hide-an-element's-nonce" id="dom-trees:hide-an-element's-nonce">hide an element's nonce</a> given <var>insertedNode</var>.</p></li><li><p>If <var>insertedNode</var> is an element whose <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="dom-trees:concept-element-namespace" data-x-internal="concept-element-namespace">namespace</a> is the <a id="dom-trees:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, and this
    standard defines <a href="#html-element-insertion-steps" id="dom-trees:html-element-insertion-steps">HTML element insertion steps</a>
    for <var>insertedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-local-name" id="dom-trees:concept-element-local-name-2" data-x-internal="concept-element-local-name">local name</a>, then
    run the corresponding <a href="#html-element-insertion-steps" id="dom-trees:html-element-insertion-steps-2">HTML element insertion steps</a> given
@@ -1470,30 +1472,27 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
 
   <div data-algorithm="">
   <p id="html-moving-steps">The <a href="https://dom.spec.whatwg.org/#concept-node-move-ext" id="dom-trees:concept-node-move-ext" data-x-internal="concept-node-move-ext">moving steps</a> for the
-  HTML Standard, given <var>movedNode</var>, <var>isSubtreeRoot</var>, and <var>oldAncestor</var>,
-  are:</p>
+  HTML Standard, given <var>movedNode</var>, <var>isSubtreeRoot</var>, <var>oldAncestor</var>, and
+  <var>subtreeRoot</var>, are:</p>
 
   <ol><li><p>If <var>movedNode</var> is an element whose <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="dom-trees:concept-element-namespace-4" data-x-internal="concept-element-namespace">namespace</a> is the <a id="dom-trees:html-namespace-2-4" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, and this
    standard defines <a href="#html-element-moving-steps" id="dom-trees:html-element-moving-steps">HTML element moving steps</a> for <var>movedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-local-name" id="dom-trees:concept-element-local-name-5" data-x-internal="concept-element-local-name">local name</a>, then run the corresponding <a href="#html-element-moving-steps" id="dom-trees:html-element-moving-steps-2">HTML
-   element moving steps</a> given <var>movedNode</var>, <var>isSubtreeRoot</var>, and
-   <var>oldAncestor</var>.</p></li><li>
-    <p>If either of the following is true:</p>
+   element moving steps</a> given <var>movedNode</var>, <var>isSubtreeRoot</var>,
+   <var>oldAncestor</var>, and <var>subtreeRoot</var>.</p></li><li>
+    <p>If <var>movedNode</var> is a <a href="#form-associated-element" id="dom-trees:form-associated-element-7">form-associated element</a> and either of the following
+    is true:</p>
 
-    <ul><li><p><var>movedNode</var> is a <a href="#form-associated-element" id="dom-trees:form-associated-element-7">form-associated element</a> with a non-null
-     <a href="#form-owner" id="dom-trees:form-owner-3">form owner</a> and <var>movedNode</var> and its <a href="#form-owner" id="dom-trees:form-owner-4">form owner</a> are no longer
-     in the same <a id="dom-trees:tree-2" href="https://dom.spec.whatwg.org/#concept-tree" data-x-internal="tree">tree</a>; or</p></li><li><p><var>movedNode</var> is a <a href="#category-listed" id="dom-trees:category-listed-2">listed</a>
-     <a href="#form-associated-element" id="dom-trees:form-associated-element-8">form-associated element</a> with a <code id="dom-trees:attr-fae-form-2"><a href="#attr-fae-form">form</a></code>
-     attribute and <var>oldAncestor</var>'s <a id="dom-trees:root-3" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> is not <var>movedNode</var>'s
-     <a id="dom-trees:root-4" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a>,</p></li></ul>
+    <ul><li><p><var>movedNode</var>'s <a href="#parser-inserted-flag" id="dom-trees:parser-inserted-flag-2">parser inserted flag</a> is not set; or</p></li><li><p><var>movedNode</var>'s <a href="#form-owner" id="dom-trees:form-owner-3">form owner</a> is not a <a id="dom-trees:shadow-including-inclusive-descendant" href="https://dom.spec.whatwg.org/#concept-shadow-including-inclusive-descendant" data-x-internal="shadow-including-inclusive-descendant">shadow-including inclusive
+     descendant</a> of <var>subtreeRoot</var>,</p></li></ul>
 
     <p>then <a href="#reset-the-form-owner" id="dom-trees:reset-the-form-owner-3">reset the form owner</a> of <var>movedNode</var>.</p>
    </li><li>
     <p>If <var>movedNode</var> is an <code id="dom-trees:element-4"><a data-x-internal="element" href="https://dom.spec.whatwg.org/#interface-element">Element</a></code> with an <a href="https://dom.spec.whatwg.org/#concept-id" id="dom-trees:concept-id-5" data-x-internal="concept-id">ID</a>:</p>
 
     <ol><li><p><a href="#reset-the-form-owners-with-a-form-attribute" id="dom-trees:reset-the-form-owners-with-a-form-attribute-3">Reset the form owners with a form attribute</a> given
-     <var>movedNode</var>'s <a id="dom-trees:root-5" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and « <var>movedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-id" id="dom-trees:concept-id-6" data-x-internal="concept-id">ID</a> ».</p></li><li><p>If <var>oldAncestor</var>'s <a id="dom-trees:root-6" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> is not <var>movedNode</var>'s
-     <a id="dom-trees:root-7" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a>, then <a href="#reset-the-form-owners-with-a-form-attribute" id="dom-trees:reset-the-form-owners-with-a-form-attribute-4">reset the form owners with a form attribute</a> given
-     <var>oldAncestor</var>'s <a id="dom-trees:root-8" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and « <var>movedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-id" id="dom-trees:concept-id-7" data-x-internal="concept-id">ID</a> ».</p></li></ol>
+     <var>movedNode</var>'s <a id="dom-trees:root-3" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and « <var>movedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-id" id="dom-trees:concept-id-6" data-x-internal="concept-id">ID</a> ».</p></li><li><p>If <var>oldAncestor</var>'s <a id="dom-trees:root-4" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> is not <var>movedNode</var>'s
+     <a id="dom-trees:root-5" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a>, then <a href="#reset-the-form-owners-with-a-form-attribute" id="dom-trees:reset-the-form-owners-with-a-form-attribute-4">reset the form owners with a form attribute</a> given
+     <var>oldAncestor</var>'s <a id="dom-trees:root-6" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and « <var>movedNode</var>'s <a href="https://dom.spec.whatwg.org/#concept-id" id="dom-trees:concept-id-7" data-x-internal="concept-id">ID</a> ».</p></li></ol>
    </li></ol>
   </div>
 
@@ -1508,22 +1507,22 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
    name</a>, then run the corresponding <a href="#html-element-attribute-change-steps" id="dom-trees:html-element-attribute-change-steps-2">HTML element attribute change steps</a> given
    <var>element</var>, <var>localName</var>, <var>oldValue</var>, and <var>value</var>.</p></li><li>
     <p>If <var>localName</var> is <code id="dom-trees:attr-nonce"><a href="#attr-nonce">nonce</a></code> and <var>element</var>
-    <a href="https://webidl.spec.whatwg.org/#include" id="dom-trees:include" data-x-internal="include">includes</a> <code id="dom-trees:htmlorsvgelement"><a href="#htmlorsvgelement">HTMLOrSVGOrMathMLElement</a></code>:</p>
+    <a href="https://webidl.spec.whatwg.org/#include" id="dom-trees:include-2" data-x-internal="include">includes</a> <code id="dom-trees:htmlorsvgelement-2"><a href="#htmlorsvgelement">HTMLOrSVGOrMathMLElement</a></code>:</p>
 
     <ol><li><p>If <var>value</var> is null, then set <var>element</var>'s
      <a href="#cryptographicnonce" id="dom-trees:cryptographicnonce">[[CryptographicNonce]]</a> to the empty string.</p></li><li><p>Otherwise, set <var>element</var>'s <a href="#cryptographicnonce" id="dom-trees:cryptographicnonce-2">[[CryptographicNonce]]</a> to
      <var>value</var>.</p></li></ol>
    </li><li><p>If <var>element</var> has an <a href="#explicitly-set-attr-element" id="dom-trees:explicitly-set-attr-element">explicitly set
    <var>localName</var>-element</a>, then set it to null.</p></li><li><p>If <var>element</var> has <a href="#explicitly-set-attr-elements" id="dom-trees:explicitly-set-attr-elements">explicitly set
-   <var>localName</var>-elements</a>, then set it to null.</p></li><li><p>If <var>localName</var> is <code id="dom-trees:attr-fae-form-3"><a href="#attr-fae-form">form</a></code> and
-   <var>element</var> is a <a href="#category-listed" id="dom-trees:category-listed-3">listed</a> <a href="#form-associated-element" id="dom-trees:form-associated-element-9">form-associated
+   <var>localName</var>-elements</a>, then set it to null.</p></li><li><p>If <var>localName</var> is <code id="dom-trees:attr-fae-form-2"><a href="#attr-fae-form">form</a></code> and
+   <var>element</var> is a <a href="#category-listed" id="dom-trees:category-listed-2">listed</a> <a href="#form-associated-element" id="dom-trees:form-associated-element-8">form-associated
    element</a>, then <a href="#reset-the-form-owner" id="dom-trees:reset-the-form-owner-4">reset the form owner</a> of <var>element</var>.</p></li><li><p>If <var>localName</var> is <code id="dom-trees:the-accesskey-attribute"><a href="#the-accesskey-attribute">accesskey</a></code> and
    <var>element</var> is an <a href="#html-elements" id="dom-trees:html-elements">HTML element</a>, then <a href="#update-the-assigned-access-key" id="dom-trees:update-the-assigned-access-key">update the
    assigned access key</a> given <var>element</var>.</p></li><li><p>If <var>localName</var> is "<code>blocking</code>", <var>oldValue</var> is not
    <var>value</var>, and <var>element</var> is <a href="#render-blocking" id="dom-trees:render-blocking">render-blocking</a> but is no longer
    <a href="#potentially-render-blocking" id="dom-trees:potentially-render-blocking">potentially render-blocking</a>, then <a href="#unblock-rendering" id="dom-trees:unblock-rendering">unblock rendering</a> on
    <var>element</var>.</p></li><li><p>If <var>localName</var> is <code id="dom-trees:the-id-attribute"><a href="#the-id-attribute">id</a></code>, then <a href="#reset-the-form-owners-with-a-form-attribute" id="dom-trees:reset-the-form-owners-with-a-form-attribute-5">reset the form
-   owners with a form attribute</a> given <var>element</var>'s <a id="dom-trees:root-9" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and
+   owners with a form attribute</a> given <var>element</var>'s <a id="dom-trees:root-7" href="https://dom.spec.whatwg.org/#concept-tree-root" data-x-internal="root">root</a> and
    « <var>oldValue</var>, <var>value</var> ».</p></li><li>
     <p>If <var>element</var> is not on a <a href="#stack-of-open-elements" id="dom-trees:stack-of-open-elements-2">stack of open elements</a> of an <a href="#html-parser" id="dom-trees:html-parser-2">HTML
     parser</a>, and either of the following is true:</p>
@@ -1570,9 +1569,9 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
   <p>A node is <dfn id="browsing-context-connected" data-export="">browsing-context connected</dfn> when it is <a id="dom-trees:connected-4" href="https://dom.spec.whatwg.org/#connected" data-x-internal="connected">connected</a> and
   its <a href="https://dom.spec.whatwg.org/#concept-shadow-including-root" id="dom-trees:shadow-including-root" data-x-internal="shadow-including-root">shadow-including root</a>'s <a href="#concept-document-bc" id="dom-trees:concept-document-bc">browsing context</a> is non-null. A node <dfn id="becomes-browsing-context-connected" data-lt="become
   browsing-context connected" data-export="">becomes browsing-context connected</dfn> when the <a href="https://dom.spec.whatwg.org/#concept-node-insert-ext" id="dom-trees:concept-node-insert-ext-4" data-x-internal="concept-node-insert-ext">insertion steps</a> are invoked with it as the argument and it
-  is now <a href="#browsing-context-connected" id="dom-trees:browsing-context-connected">browsing-context connected</a>. A node <dfn id="becomes-browsing-context-disconnected" data-lt="become browsing-context
+  is now <a href="#browsing-context-connected" id="dom-trees:browsing-context-connected-2">browsing-context connected</a>. A node <dfn id="becomes-browsing-context-disconnected" data-lt="become browsing-context
   disconnected" data-export="">becomes browsing-context disconnected</dfn> either when the <a href="https://dom.spec.whatwg.org/#concept-node-remove-ext" id="dom-trees:concept-node-remove-ext-4" data-x-internal="concept-node-remove-ext">removing steps</a> are invoked with it as the argument and it
-  is now no longer <a href="#browsing-context-connected" id="dom-trees:browsing-context-connected-2">browsing-context connected</a>, or when its <a id="dom-trees:shadow-including-root-2" href="https://dom.spec.whatwg.org/#concept-shadow-including-root" data-x-internal="shadow-including-root">shadow-including
+  is now no longer <a href="#browsing-context-connected" id="dom-trees:browsing-context-connected-3">browsing-context connected</a>, or when its <a id="dom-trees:shadow-including-root-2" href="https://dom.spec.whatwg.org/#concept-shadow-including-root" data-x-internal="shadow-including-root">shadow-including
   root</a>'s <a href="#concept-document-bc" id="dom-trees:concept-document-bc-2">browsing context</a> becomes null.
   </p></div>
 
@@ -4863,26 +4862,24 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
   </div>
 
   <p id="nonce-does-not-update-dom" class="note"><a href="#nonce-does-not-update-dom" class="self-link"></a>Note how the setter for the <code id="nonce-attributes:dom-noncedelement-nonce-2"><a href="#dom-noncedelement-nonce">nonce</a></code> IDL attribute does not update the
-  corresponding content attribute. This, as well as the below setting of the <code id="nonce-attributes:attr-nonce-3"><a href="#attr-nonce">nonce</a></code> content attribute to the empty string when an element
-  <a href="#becomes-browsing-context-connected" id="nonce-attributes:becomes-browsing-context-connected">becomes browsing-context connected</a>, is meant to prevent exfiltration of the nonce
-  value through mechanisms that can easily read content attributes, such as selectors. Learn more in
-  <a href="https://github.com/whatwg/html/issues/2369">issue #2369</a>, where this behavior was
+  corresponding content attribute. This, as well as <a href="#hide-an-element's-nonce" id="nonce-attributes:hide-an-element's-nonce">hiding an
+  element's nonce</a> when it <a href="#becomes-browsing-context-connected" id="nonce-attributes:becomes-browsing-context-connected">becomes browsing-context connected</a>, is meant to
+  prevent exfiltration of the nonce value through mechanisms that can easily read content
+  attributes, such as selectors. Learn more in <a href="https://github.com/whatwg/html/issues/2369">issue #2369</a>, where this behavior was
   introduced.</p>
 
   <div data-algorithm="">
-  <p>Whenever an element <a href="https://webidl.spec.whatwg.org/#include" id="nonce-attributes:include" data-x-internal="include">including</a>
-  <code id="nonce-attributes:htmlorsvgelement-2"><a href="#htmlorsvgelement">HTMLOrSVGOrMathMLElement</a></code> <a href="#becomes-browsing-context-connected" id="nonce-attributes:becomes-browsing-context-connected-2">becomes browsing-context connected</a>, the user
-  agent must execute the following steps on the <var>element</var>:</p>
+  <p>To <dfn id="hide-an-element's-nonce">hide an element's nonce</dfn>, given an element <var>element</var> that <a href="https://webidl.spec.whatwg.org/#include" id="nonce-attributes:include" data-x-internal="include">includes</a> <code id="nonce-attributes:htmlorsvgelement-2"><a href="#htmlorsvgelement">HTMLOrSVGOrMathMLElement</a></code>:</p>
 
   <ol><li><p>Let <var>CSP list</var> be <var>element</var>'s <a href="https://dom.spec.whatwg.org/#concept-shadow-including-root" id="nonce-attributes:shadow-including-root" data-x-internal="shadow-including-root">shadow-including root</a>'s <a href="#concept-document-policy-container" id="nonce-attributes:concept-document-policy-container">policy
    container</a>'s <a href="#policy-container-csp-list" id="nonce-attributes:policy-container-csp-list">CSP list</a>.</p></li><li>
     <p>If <var>CSP list</var> <a id="nonce-attributes:contains-a-header-delivered-content-security-policy" href="https://w3c.github.io/webappsec-csp/#contains-a-header-delivered-content-security-policy" data-x-internal="contains-a-header-delivered-content-security-policy">contains a header-delivered Content Security Policy</a>, and
-    <var>element</var> has a <code id="nonce-attributes:attr-nonce-4"><a href="#attr-nonce">nonce</a></code> content attribute
+    <var>element</var> has a <code id="nonce-attributes:attr-nonce-3"><a href="#attr-nonce">nonce</a></code> content attribute
     whose value is not the empty string:</p>
 
     <ol><li><p>Let <var>nonce</var> be <var>element</var>'s
      <a href="#cryptographicnonce" id="nonce-attributes:cryptographicnonce-3">[[CryptographicNonce]]</a>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-element-attributes-set-value" id="nonce-attributes:concept-element-attributes-set-value" data-x-internal="concept-element-attributes-set-value">Set an attribute value</a> for
-     <var>element</var> using "<code id="nonce-attributes:attr-nonce-5"><a href="#attr-nonce">nonce</a></code>" and the empty
+     <var>element</var> using "<code id="nonce-attributes:attr-nonce-4"><a href="#attr-nonce">nonce</a></code>" and the empty
      string.</p></li><li><p>Set <var>element</var>'s <a href="#cryptographicnonce" id="nonce-attributes:cryptographicnonce-4">[[CryptographicNonce]]</a> to
      <var>nonce</var>.</p></li></ol>
 
@@ -22609,13 +22606,13 @@ was an English <c- p="">&lt;</c-><c- f="">a</c-> <c- e="">href</c-><c- o="">=</c
   </div>
 
   <div data-algorithm="">
-  <p>To <dfn id="abort-the-image-request">abort the image request</dfn> for an <a href="#image-request" id="updating-the-image-data:image-request-3">image request</a> or null <var>image
-  request</var> means to run the following steps:</p>
+  <p>To <dfn id="abort-the-image-request">abort the image request</dfn> for <var>imageRequest</var> (an <a href="#image-request" id="updating-the-image-data:image-request-3">image
+  request</a> or null):</p>
 
-  <ol><li><p>If <var>image request</var> is null, then return.</p></li><li><p>Forget <var>image request</var>'s <a href="#img-req-data" id="updating-the-image-data:img-req-data-3">image data</a>, if
-   any.</p></li><li><p>Set <var>image request</var>'s <a href="#preferred-density-corrected-dimensions" id="updating-the-image-data:preferred-density-corrected-dimensions">preferred density-corrected dimensions</a> to
+  <ol><li><p>If <var>imageRequest</var> is null, then return.</p></li><li><p>Forget <var>imageRequest</var>'s <a href="#img-req-data" id="updating-the-image-data:img-req-data-3">image data</a>, if
+   any.</p></li><li><p>Set <var>imageRequest</var>'s <a href="#preferred-density-corrected-dimensions" id="updating-the-image-data:preferred-density-corrected-dimensions">preferred density-corrected dimensions</a> to
    null.</p></li><li><p>Abort any instance of the <a href="https://fetch.spec.whatwg.org/#concept-fetch" id="updating-the-image-data:concept-fetch-2" data-x-internal="concept-fetch">fetching</a> algorithm for
-   <var>image request</var>, discarding any pending tasks generated by that algorithm.</p></li></ol>
+   <var>imageRequest</var>, discarding any pending tasks generated by that algorithm.</p></li></ol>
   </div>
 
   <div data-algorithm="">
@@ -33563,6 +33560,18 @@ the cell that corresponds to the values of the two dice.
    </li></ol>
   </div>
 
+  <div data-algorithm="">
+  <p>The <code id="the-form-element:the-form-element-20"><a href="#the-form-element">form</a></code> <a href="#html-element-moving-steps" id="the-form-element:html-element-moving-steps">HTML element moving steps</a>, given <var>movedNode</var>, <var>isSubtreeRoot</var>, <var>oldAncestor</var>, and <var>subtreeRoot</var>, are:</p>
+
+  <ol><li>
+    <p>For each <a href="#form-associated-element" id="the-form-element:form-associated-element-3">form-associated element</a> <var>element</var> whose <a href="#form-owner" id="the-form-element:form-owner-8">form
+    owner</a> is <var>movedNode</var>, in <a id="the-form-element:shadow-including-tree-order" href="https://dom.spec.whatwg.org/#concept-shadow-including-tree-order" data-x-internal="shadow-including-tree-order">shadow-including tree order</a>:</p>
+
+    <ol><li><p>If <var>element</var> is not a <a id="the-form-element:shadow-including-inclusive-descendant" href="https://dom.spec.whatwg.org/#concept-shadow-including-inclusive-descendant" data-x-internal="shadow-including-inclusive-descendant">shadow-including inclusive descendant</a> of
+     <var>subtreeRoot</var>, then <a href="#reset-the-form-owner" id="the-form-element:reset-the-form-owner-2">reset the form owner</a> of <var>element</var>.</p></li></ol>
+   </li></ol>
+  </div>
+
   <hr>
 
   <div data-algorithm="">
@@ -33579,9 +33588,9 @@ the cell that corresponds to the values of the two dice.
     <p>If <var>submitter</var> is not null:</p>
 
     <ol><li><p>If <var>submitter</var> is not a <a href="#concept-submit-button" id="the-form-element:concept-submit-button-2">submit
-     button</a>, then throw a <code id="the-form-element:typeerror"><a data-x-internal="typeerror" href="https://tc39.es/ecma262/#sec-native-error-types-used-in-this-standard-typeerror">TypeError</a></code>.</p></li><li><p>If <var>submitter</var>'s <a href="#form-owner" id="the-form-element:form-owner-8">form owner</a> is not this <code id="the-form-element:the-form-element-20"><a href="#the-form-element">form</a></code> element,
+     button</a>, then throw a <code id="the-form-element:typeerror"><a data-x-internal="typeerror" href="https://tc39.es/ecma262/#sec-native-error-types-used-in-this-standard-typeerror">TypeError</a></code>.</p></li><li><p>If <var>submitter</var>'s <a href="#form-owner" id="the-form-element:form-owner-9">form owner</a> is not this <code id="the-form-element:the-form-element-21"><a href="#the-form-element">form</a></code> element,
      then throw a <a id="the-form-element:notfounderror" href="https://webidl.spec.whatwg.org/#notfounderror" data-x-internal="notfounderror">"<code>NotFoundError</code>"</a> <code id="the-form-element:domexception"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li></ol>
-   </li><li><p>Otherwise, set <var>submitter</var> to this <code id="the-form-element:the-form-element-21"><a href="#the-form-element">form</a></code> element.</p></li><li><p><a href="#concept-form-submit" id="the-form-element:concept-form-submit-2">Submit</a> this <code id="the-form-element:the-form-element-22"><a href="#the-form-element">form</a></code> element, from
+   </li><li><p>Otherwise, set <var>submitter</var> to this <code id="the-form-element:the-form-element-22"><a href="#the-form-element">form</a></code> element.</p></li><li><p><a href="#concept-form-submit" id="the-form-element:concept-form-submit-2">Submit</a> this <code id="the-form-element:the-form-element-23"><a href="#the-form-element">form</a></code> element, from
    <var>submitter</var>.</p></li></ol>
   </div>
 
@@ -33589,19 +33598,19 @@ the cell that corresponds to the values of the two dice.
   <p>The <dfn data-dfn-for="HTMLFormElement" id="dom-form-reset" data-dfn-type="method"><code>reset()</code></dfn>
   method, when invoked, must run the following steps:</p>
 
-  <ol><li><p>If the <code id="the-form-element:the-form-element-23"><a href="#the-form-element">form</a></code> element is marked as <i id="the-form-element:locked-for-reset"><a href="#locked-for-reset">locked for reset</a></i>, then return.</p></li><li><p>Mark the <code id="the-form-element:the-form-element-24"><a href="#the-form-element">form</a></code> element as <dfn id="locked-for-reset">locked for reset</dfn>.</p></li><li><p><a href="#concept-form-reset" id="the-form-element:concept-form-reset">Reset</a> the <code id="the-form-element:the-form-element-25"><a href="#the-form-element">form</a></code> element.</p></li><li><p>Unmark the <code id="the-form-element:the-form-element-26"><a href="#the-form-element">form</a></code> element as <i id="the-form-element:locked-for-reset-2"><a href="#locked-for-reset">locked for reset</a></i>.</p></li></ol>
+  <ol><li><p>If the <code id="the-form-element:the-form-element-24"><a href="#the-form-element">form</a></code> element is marked as <i id="the-form-element:locked-for-reset"><a href="#locked-for-reset">locked for reset</a></i>, then return.</p></li><li><p>Mark the <code id="the-form-element:the-form-element-25"><a href="#the-form-element">form</a></code> element as <dfn id="locked-for-reset">locked for reset</dfn>.</p></li><li><p><a href="#concept-form-reset" id="the-form-element:concept-form-reset">Reset</a> the <code id="the-form-element:the-form-element-26"><a href="#the-form-element">form</a></code> element.</p></li><li><p>Unmark the <code id="the-form-element:the-form-element-27"><a href="#the-form-element">form</a></code> element as <i id="the-form-element:locked-for-reset-2"><a href="#locked-for-reset">locked for reset</a></i>.</p></li></ol>
   </div>
 
   <div data-algorithm="">
   <p>If the <dfn data-dfn-for="HTMLFormElement" id="dom-form-checkvalidity" data-dfn-type="method"><code>checkValidity()</code></dfn> method is invoked, the user agent
-  must <a href="#statically-validate-the-constraints" id="the-form-element:statically-validate-the-constraints">statically validate the constraints</a> of the <code id="the-form-element:the-form-element-27"><a href="#the-form-element">form</a></code> element, and return
+  must <a href="#statically-validate-the-constraints" id="the-form-element:statically-validate-the-constraints">statically validate the constraints</a> of the <code id="the-form-element:the-form-element-28"><a href="#the-form-element">form</a></code> element, and return
   true if the constraint validation returned a <i>positive</i> result, and false if it returned a
   <i>negative</i> result.</p>
   </div>
 
   <div data-algorithm="">
   <p>If the <dfn data-dfn-for="HTMLFormElement" id="dom-form-reportvalidity" data-dfn-type="method"><code>reportValidity()</code></dfn> method is invoked, the user agent
-  must <a href="#interactively-validate-the-constraints" id="the-form-element:interactively-validate-the-constraints-3">interactively validate the constraints</a> of the <code id="the-form-element:the-form-element-28"><a href="#the-form-element">form</a></code> element, and
+  must <a href="#interactively-validate-the-constraints" id="the-form-element:interactively-validate-the-constraints-3">interactively validate the constraints</a> of the <code id="the-form-element:the-form-element-29"><a href="#the-form-element">form</a></code> element, and
   return true if the constraint validation returned a <i>positive</i> result, and false if it returned
   a <i>negative</i> result.</p>
   </div>
@@ -41415,8 +41424,8 @@ You cannot submit this form when the field is incorrect.</samp></pre>
   <code id="the-option-element:the-select-element-18"><a href="#the-select-element">select</a></code> element <var>select</var>:</p>
 
   <ol><li><p>Let <var>option</var> be the first element of <var>select</var>'s <a href="#concept-select-option-list" id="the-option-element:concept-select-option-list-5">option list</a> whose <a href="#concept-option-selectedness" id="the-option-element:concept-option-selectedness-14">selectedness</a> is set to true, if such an element
-   exists; otherwise null.</p></li><li><p>Let <var>text</var> be the empty string.</p></li><li><p>If <var>option</var> is not null, then set <var>text</var> to <var>option</var>'s <a href="#dom-option-label" id="the-option-element:dom-option-label-2">label</a>.</p></li><li><p>Set <var>select</var>'s <a href="#select-fallback-button-text" id="the-option-element:select-fallback-button-text">select fallback button text</a> to
-   <var>text</var>.</p></li></ol>
+   exists; otherwise null.</p></li><li><p>Let <var>text</var> be the empty string.</p></li><li><p>If <var>option</var> is not null, then set <var>text</var> to <var>option</var>'s <a href="#dom-option-label" id="the-option-element:dom-option-label-2">label</a>.</p></li><li><p><a id="the-option-element:string-replace-all" href="https://dom.spec.whatwg.org/#string-replace-all" data-x-internal="string-replace-all">String replace all</a> with <var>text</var> within <var>select</var>'s
+   <a href="#select-fallback-button-text" id="the-option-element:select-fallback-button-text">select fallback button text</a>.</p></li></ol>
   </div>
 
   
@@ -41485,7 +41494,7 @@ You cannot submit this form when the field is incorrect.</samp></pre>
   </div>
 
   <div data-algorithm="">
-  <p>The <code id="the-option-element:dom-option-text-2"><a href="#dom-option-text">text</a></code> setter steps are to <a id="the-option-element:string-replace-all" href="https://dom.spec.whatwg.org/#string-replace-all" data-x-internal="string-replace-all">string replace
+  <p>The <code id="the-option-element:dom-option-text-2"><a href="#dom-option-text">text</a></code> setter steps are to <a id="the-option-element:string-replace-all-2" href="https://dom.spec.whatwg.org/#string-replace-all" data-x-internal="string-replace-all">string replace
   all</a> with the given value within <a id="the-option-element:this-10" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>.</p>
   </div>
 
@@ -46286,10 +46295,10 @@ fur
     <p><a href="#queue-an-element-task" id="the-details-element:queue-an-element-task">Queue an element task</a> given the <a href="#dom-manipulation-task-source" id="the-details-element:dom-manipulation-task-source">DOM manipulation task source</a> and
     <var>element</var> to run the following steps:</p>
 
-    <ol><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-details-element:concept-event-fire" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-details-element:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-details-element:toggleevent"><a href="#toggleevent">ToggleEvent</a></code>, with
+    <ol><li><p>Set <var>element</var>'s <a href="#details-toggle-task-tracker" id="the-details-element:details-toggle-task-tracker-5">details toggle task tracker</a> to null.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-details-element:concept-event-fire" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-details-element:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-details-element:toggleevent"><a href="#toggleevent">ToggleEvent</a></code>, with
      the <code id="the-details-element:dom-toggleevent-oldstate"><a href="#dom-toggleevent-oldstate">oldState</a></code> attribute initialized to
      <var>oldState</var> and the <code id="the-details-element:dom-toggleevent-newstate"><a href="#dom-toggleevent-newstate">newState</a></code> attribute
-     initialized to <var>newState</var>.</p></li><li><p>Set <var>element</var>'s <a href="#details-toggle-task-tracker" id="the-details-element:details-toggle-task-tracker-5">details toggle task tracker</a> to null.</p></li></ol>
+     initialized to <var>newState</var>.</p></li></ol>
    </li><li><p>Set <var>element</var>'s <a href="#details-toggle-task-tracker" id="the-details-element:details-toggle-task-tracker-6">details toggle task tracker</a> to a struct with <a href="#toggle-task-task" id="the-details-element:toggle-task-task-2">task</a> set to the just-queued <a href="#concept-task" id="the-details-element:concept-task">task</a> and <a href="#toggle-task-old-state" id="the-details-element:toggle-task-old-state-2">old state</a> set
    to <var>oldState</var>.</p></li></ol>
   </div>
@@ -47248,11 +47257,11 @@ fur
     <p><a href="#queue-an-element-task" id="the-dialog-element:queue-an-element-task-2">Queue an element task</a> given the <a href="#dom-manipulation-task-source" id="the-dialog-element:dom-manipulation-task-source">DOM manipulation task source</a> and
     <var>element</var> to run the following steps:</p>
 
-    <ol><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-dialog-element:concept-event-fire-6" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-dialog-element:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-dialog-element:toggleevent-4"><a href="#toggleevent">ToggleEvent</a></code>, with
+    <ol><li><p>Set <var>element</var>'s <a href="#dialog-toggle-task-tracker" id="the-dialog-element:dialog-toggle-task-tracker-5">dialog toggle task tracker</a> to null.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-dialog-element:concept-event-fire-6" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-dialog-element:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-dialog-element:toggleevent-4"><a href="#toggleevent">ToggleEvent</a></code>, with
      the <code id="the-dialog-element:dom-toggleevent-oldstate-4"><a href="#dom-toggleevent-oldstate">oldState</a></code> attribute initialized to
      <var>oldState</var>, the <code id="the-dialog-element:dom-toggleevent-newstate-4"><a href="#dom-toggleevent-newstate">newState</a></code> attribute
      initialized to <var>newState</var>, and the <code id="the-dialog-element:dom-toggleevent-source-3"><a href="#dom-toggleevent-source">source</a></code> attribute initialized to
-     <var>source</var>.</p></li><li><p>Set <var>element</var>'s <a href="#dialog-toggle-task-tracker" id="the-dialog-element:dialog-toggle-task-tracker-5">dialog toggle task tracker</a> to null.</p></li></ol>
+     <var>source</var>.</p></li></ol>
    </li><li><p>Set <var>element</var>'s <a href="#dialog-toggle-task-tracker" id="the-dialog-element:dialog-toggle-task-tracker-6">dialog toggle task tracker</a> to a struct with <a href="#toggle-task-task" id="the-dialog-element:toggle-task-task-2">task</a> set to the just-queued <a href="#concept-task" id="the-dialog-element:concept-task">task</a> and <a href="#toggle-task-old-state" id="the-dialog-element:toggle-task-old-state-2">old state</a> set
    to <var>oldState</var>.</p></li></ol>
   </div>
@@ -48983,9 +48992,12 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
   <dfn id="insertion-start-marker">insertion start marker</dfn> and <dfn id="insertion-end-marker">insertion end marker</dfn>, which are initially
   null.</p>
 
+  <p>Each <code id="the-template-element:the-template-element-22"><a href="#the-template-element">template</a></code> element has a <dfn id="template-content-namespace">template content namespace</dfn>, which is a
+  <a href="#content-namespace" id="the-template-element:content-namespace">content namespace</a>, initially the <a id="the-template-element:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>.</p>
+
   <div data-algorithm="">
   <p id="template-adopting-steps">The <a href="https://dom.spec.whatwg.org/#concept-node-adopt-ext" id="the-template-element:concept-node-adopt-ext" data-x-internal="concept-node-adopt-ext">adopting steps</a>
-  (with <var>node</var> and <var>oldDocument</var> as parameters) for <code id="the-template-element:the-template-element-22"><a href="#the-template-element">template</a></code> elements
+  (with <var>node</var> and <var>oldDocument</var> as parameters) for <code id="the-template-element:the-template-element-23"><a href="#the-template-element">template</a></code> elements
   are the following:</p>
 
   <ol><li>
@@ -49024,7 +49036,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
   <hr>
 
   <div data-algorithm="">
-  <p>The <a href="https://dom.spec.whatwg.org/#concept-node-clone-ext" id="the-template-element:concept-node-clone-ext" data-x-internal="concept-node-clone-ext">cloning steps</a> for <code id="the-template-element:the-template-element-23"><a href="#the-template-element">template</a></code>
+  <p>The <a href="https://dom.spec.whatwg.org/#concept-node-clone-ext" id="the-template-element:concept-node-clone-ext" data-x-internal="concept-node-clone-ext">cloning steps</a> for <code id="the-template-element:the-template-element-24"><a href="#the-template-element">template</a></code>
   elements given <var>node</var>, <var>copy</var>, and <var>subtree</var> are:</p>
 
   <ol><li><p>If <var>subtree</var> is false, then return.</p></li><li><p>For each <var>child</var> of <var>node</var>'s <a href="#template-contents" id="the-template-element:template-contents-10">template contents</a>'s <a href="https://dom.spec.whatwg.org/#concept-tree-child" id="the-template-element:concept-tree-child" data-x-internal="concept-tree-child">children</a>, in <a id="the-template-element:tree-order" href="https://dom.spec.whatwg.org/#concept-tree-order" data-x-internal="tree-order">tree order</a>: <a href="https://dom.spec.whatwg.org/#concept-node-clone" id="the-template-element:concept-node-clone" data-x-internal="concept-node-clone">clone a node</a> given <var>child</var> with <a href="https://dom.spec.whatwg.org/#clone-a-node-document" id="the-template-element:concept-node-clone-document" data-x-internal="concept-node-clone-document"><i>document</i></a> set to <var>copy</var>'s
@@ -49034,19 +49046,25 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
 
   <div data-algorithm="">
   <p>To <dfn id="prepare-content-patching">prepare content patching</dfn> given an <code id="the-template-element:element-2"><a data-x-internal="element" href="https://dom.spec.whatwg.org/#interface-element">Element</a></code> or
-  <code id="the-template-element:documentfragment-9"><a data-x-internal="documentfragment" href="https://dom.spec.whatwg.org/#interface-documentfragment">DocumentFragment</a></code> <var>scope</var>, a <code id="the-template-element:the-template-element-24"><a href="#the-template-element">template</a></code> element
-  <var>template</var>, and a <code id="the-template-element:document-11"><a href="#document">Document</a></code> <var>parserDocument</var>:</p>
+  <code id="the-template-element:documentfragment-9"><a data-x-internal="documentfragment" href="https://dom.spec.whatwg.org/#interface-documentfragment">DocumentFragment</a></code> <var>scope</var>, a <code id="the-template-element:the-template-element-25"><a href="#the-template-element">template</a></code> element
+  <var>template</var>, and an <a href="#html-parser" id="the-template-element:html-parser">HTML parser</a> <var>parser</var>:</p>
 
   <ol><li><p><a id="the-template-element:assert-2" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: <var>template</var>'s <code id="the-template-element:attr-template-for-3"><a href="#attr-template-for">for</a></code>
-   attribute is specified.</p></li><li><p>Let <var>markerName</var> be <var>template</var>'s <code id="the-template-element:attr-template-for-4"><a href="#attr-template-for">for</a></code> attribute's value.</p></li><li><p>If <var>markerName</var> is the empty string, then return false.</p></li><li><p>Let (<var>start</var>, <var>end</var>) be the result of <a href="#find-markers" id="the-template-element:find-markers">find markers</a>
-   given <var>scope</var> and <var>markerName</var>.</p></li><li><p>If <var>start</var> is null, then return false.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-target" id="the-template-element:insertion-target">insertion target</a> to
-   <var>start</var>'s <a id="the-template-element:parent" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-start-marker" id="the-template-element:insertion-start-marker">insertion start marker</a> to
-   <var>start</var>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-end-marker" id="the-template-element:insertion-end-marker">insertion end marker</a> to <var>end</var>.</p></li><li><p>If <var>start</var> is <var>end</var>, then return true.</p></li><li><p>Let <var>removedNodes</var> be an empty <a id="the-template-element:list" href="https://infra.spec.whatwg.org/#list" data-x-internal="list">list</a>.</p></li><li><p>Let <var>currentNode</var> be <var>start</var>'s <a id="the-template-element:next-sibling" href="https://dom.spec.whatwg.org/#concept-tree-next-sibling" data-x-internal="next-sibling">next sibling</a>.</p></li><li>
+   attribute is specified.</p></li><li><p>If the result of <a href="#look-up-a-custom-element-definition" id="the-template-element:look-up-a-custom-element-definition">looking up a custom
+   element definition</a> given <var>template</var>'s <a href="https://dom.spec.whatwg.org/#element-custom-element-registry" id="the-template-element:element-custom-element-registry" data-x-internal="element-custom-element-registry">custom element registry</a>, the <a id="the-template-element:html-namespace-2-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML
+   namespace</a>, "<code>template</code>", and <var>template</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-is-value" id="the-template-element:concept-element-is-value" data-x-internal="concept-element-is-value"><code>is</code> value</a> is non-null, then return
+   false.</p></li><li><p>Let <var>markerName</var> be <var>template</var>'s <code id="the-template-element:attr-template-for-4"><a href="#attr-template-for">for</a></code> attribute's value.</p></li><li><p>If <var>markerName</var> is the empty string, then return false.</p></li><li><p>Let (<var>start</var>, <var>end</var>) be the result of <a href="#find-markers" id="the-template-element:find-markers">find markers</a>
+   given <var>scope</var> and <var>markerName</var>.</p></li><li><p>If <var>start</var> is null, then return false.</p></li><li><p>Let <var>patchTarget</var> be <var>start</var>'s <a id="the-template-element:parent" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a>.</p></li><li><p>If <var>patchTarget</var> is a <code id="the-template-element:documentfragment-10"><a data-x-internal="documentfragment" href="https://dom.spec.whatwg.org/#interface-documentfragment">DocumentFragment</a></code> node whose <a href="https://dom.spec.whatwg.org/#concept-documentfragment-host" id="the-template-element:concept-documentfragment-host-2" data-x-internal="concept-documentfragment-host">host</a> is null, then set <var>patchTarget</var> to
+   <var>parser</var>'s <a href="#fragment-context-element" id="the-template-element:fragment-context-element">fragment context element</a>.</p></li><li><p>If <var>patchTarget</var> is a <a id="the-template-element:mathml-annotation-xml" href="https://w3c.github.io/mathml-core/#dfn-annotation-xml" data-x-internal="mathml-annotation-xml">MathML <code>annotation-xml</code></a> element or
+   a <a href="#mathml-text-integration-point" id="the-template-element:mathml-text-integration-point">MathML text integration point</a>, then return false.</p></li><li><p>Let <var>targetNamespace</var> be the result of <a href="#resolve-a-parser-context-namespace" id="the-template-element:resolve-a-parser-context-namespace">resolving a parser context namespace</a> given <var>patchTarget</var>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-target" id="the-template-element:insertion-target">insertion target</a> to
+   <var>start</var>'s <a id="the-template-element:parent-2" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-start-marker" id="the-template-element:insertion-start-marker">insertion start marker</a> to
+   <var>start</var>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-end-marker" id="the-template-element:insertion-end-marker">insertion end marker</a> to <var>end</var>.</p></li><li><p>Set <var>template</var>'s <a href="#template-content-namespace" id="the-template-element:template-content-namespace">template content namespace</a> to
+   <var>targetNamespace</var>.</p></li><li><p>If <var>start</var> is <var>end</var>, then return true.</p></li><li><p>Let <var>removedNodes</var> be an empty <a id="the-template-element:list" href="https://infra.spec.whatwg.org/#list" data-x-internal="list">list</a>.</p></li><li><p>Let <var>currentNode</var> be <var>start</var>'s <a id="the-template-element:next-sibling" href="https://dom.spec.whatwg.org/#concept-tree-next-sibling" data-x-internal="next-sibling">next sibling</a>.</p></li><li>
     <p>While <var>currentNode</var> is not null:</p>
 
     <ol><li><p>If <var>currentNode</var> is <var>end</var>, then <a id="the-template-element:break" href="https://infra.spec.whatwg.org/#iteration-break" data-x-internal="break">break</a>.</p></li><li><p>Append <var>currentNode</var> to <var>removedNodes</var>.</p></li><li><p>Set <var>currentNode</var> to <var>currentNode</var>'s <a id="the-template-element:next-sibling-2" href="https://dom.spec.whatwg.org/#concept-tree-next-sibling" data-x-internal="next-sibling">next
      sibling</a>.</p></li></ol>
-   </li><li><p>Let <var>scopeDocument</var> be <var>scope</var>'s <a id="the-template-element:node-document-6" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>.</p></li><li><p>Increment <var>scopeDocument</var>'s <a href="#throw-on-dynamic-markup-insertion-counter" id="the-template-element:throw-on-dynamic-markup-insertion-counter">throw-on-dynamic-markup-insertion
+   </li><li><p>Let <var>scopeDocument</var> be <var>scope</var>'s <a id="the-template-element:node-document-6" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>.</p></li><li><p>Let <var>parserDocument</var> be <var>parser</var>'s <code id="the-template-element:document-11"><a href="#document">Document</a></code>.</p></li><li><p>Increment <var>scopeDocument</var>'s <a href="#throw-on-dynamic-markup-insertion-counter" id="the-template-element:throw-on-dynamic-markup-insertion-counter">throw-on-dynamic-markup-insertion
    counter</a>.</p></li><li>
     <p>If <var>parserDocument</var> is not <var>scopeDocument</var>, then increment
     <var>parserDocument</var>'s <a href="#throw-on-dynamic-markup-insertion-counter" id="the-template-element:throw-on-dynamic-markup-insertion-counter-2">throw-on-dynamic-markup-insertion counter</a>.</p>
@@ -49059,7 +49077,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
     <p>For each <var>node</var> of <var>removedNodes</var>:</p>
 
     <ol><li>
-      <p>If <var>node</var>'s <a id="the-template-element:parent-2" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is not null, then <a href="https://dom.spec.whatwg.org/#concept-node-remove" id="the-template-element:concept-node-remove" data-x-internal="concept-node-remove">remove</a> <var>node</var>.</p>
+      <p>If <var>node</var>'s <a id="the-template-element:parent-3" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is not null, then <a href="https://dom.spec.whatwg.org/#concept-node-remove" id="the-template-element:concept-node-remove" data-x-internal="concept-node-remove">remove</a> <var>node</var>.</p>
 
       <p class="note">The parent might have changed because removing a node can fire events like
       the <code id="the-template-element:event-pagehide"><a href="#event-pagehide">pagehide</a></code> event, and an event handler can mutate the
@@ -49110,7 +49128,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
   <div class="example">
 
    <p>In this example, a script populates a table four-column with data from a data structure, using
-   a <code id="the-template-element:the-template-element-25"><a href="#the-template-element">template</a></code> to provide the element structure instead of manually generating the
+   a <code id="the-template-element:the-template-element-26"><a href="#the-template-element">template</a></code> to provide the element structure instead of manually generating the
    structure from markup.</p>
 
    <pre><code class="html"><c- cp="">&lt;!DOCTYPE html&gt;</c->
@@ -49147,7 +49165,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
 <c- p="">&lt;/</c-><c- f="">script</c-><c- p="">&gt;</c-></code></pre>
 
    <p>This example uses <code id="the-template-element:dom-node-clonenode"><a data-x-internal="dom-node-clonenode" href="https://dom.spec.whatwg.org/#dom-node-clonenode">cloneNode()</a></code> on the
-   <code id="the-template-element:the-template-element-26"><a href="#the-template-element">template</a></code>'s contents; it could equivalently have used <code id="the-template-element:dom-document-importnode"><a data-x-internal="dom-document-importnode" href="https://dom.spec.whatwg.org/#dom-document-importnode">document.importNode()</a></code>, which does the same thing. The
+   <code id="the-template-element:the-template-element-27"><a href="#the-template-element">template</a></code>'s contents; it could equivalently have used <code id="the-template-element:dom-document-importnode"><a data-x-internal="dom-document-importnode" href="https://dom.spec.whatwg.org/#dom-document-importnode">document.importNode()</a></code>, which does the same thing. The
    only difference between these two APIs is when the <a id="the-template-element:node-document-7" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a> is updated: with
    <code id="the-template-element:dom-node-clonenode-2"><a data-x-internal="dom-node-clonenode" href="https://dom.spec.whatwg.org/#dom-node-clonenode">cloneNode()</a></code> it is updated when the nodes are appended
    with <code id="the-template-element:dom-node-appendchild-2"><a data-x-internal="dom-node-appendchild" href="https://dom.spec.whatwg.org/#dom-node-appendchild">appendChild()</a></code>, with <code id="the-template-element:dom-document-importnode-2"><a data-x-internal="dom-document-importnode" href="https://dom.spec.whatwg.org/#dom-document-importnode">document.importNode()</a></code> it is updated when the nodes are
@@ -49156,7 +49174,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
   </div>
 
   <div class="example">
-   <p>In this example, a <code id="the-template-element:the-template-element-27"><a href="#the-template-element">template</a></code> element with a <code id="the-template-element:attr-template-for-5"><a href="#attr-template-for">for</a></code> attribute is used to populate a list of countries in a
+   <p>In this example, a <code id="the-template-element:the-template-element-28"><a href="#the-template-element">template</a></code> element with a <code id="the-template-element:attr-template-for-5"><a href="#attr-template-for">for</a></code> attribute is used to populate a list of countries in a
    <code id="the-template-element:the-select-element"><a href="#the-select-element">select</a></code> element, after the main content of the page has been delivered.</p>
 
    <pre><code class="html"><c- cp="">&lt;!DOCTYPE html&gt;</c->
@@ -49177,12 +49195,12 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
 <c- p="">&lt;/</c-><c- f="">html</c-><c- p="">&gt;</c-></code></pre>
 
    <p>The <code>&lt;?marker?&gt;</code> processing instruction is replaced with the
-   <code id="the-template-element:the-option-element"><a href="#the-option-element">option</a></code> elements from the later <code id="the-template-element:the-template-element-28"><a href="#the-template-element">template</a></code> element. The
+   <code id="the-template-element:the-option-element"><a href="#the-option-element">option</a></code> elements from the later <code id="the-template-element:the-template-element-29"><a href="#the-template-element">template</a></code> element. The
    <code id="the-template-element:the-select-element-2"><a href="#the-select-element">select</a></code> element is transparent until it is populated.</p>
   </div>
 
   <div class="example">
-   <p>In this example, a <code id="the-template-element:the-template-element-29"><a href="#the-template-element">template</a></code> element with a <code id="the-template-element:attr-template-for-6"><a href="#attr-template-for">for</a></code> attribute is used to stream a document out-of-order,
+   <p>In this example, a <code id="the-template-element:the-template-element-30"><a href="#the-template-element">template</a></code> element with a <code id="the-template-element:attr-template-for-6"><a href="#attr-template-for">for</a></code> attribute is used to stream a document out-of-order,
    sending fast static content first and recommendations computed asynchronously as they become
    available on the server.</p>
 
@@ -49228,7 +49246,7 @@ console<c- p="">.</c->log<c- p="">(</c->example<c- p="">);</c-></code></pre>
  <c- p="">&lt;/</c-><c- f="">body</c-><c- p="">&gt;</c->
 <c- p="">&lt;/</c-><c- f="">html</c-><c- p="">&gt;</c-></code></pre>
 
-   <p>The content between <code>&lt;?start name="recommended"&gt;</code> and <code>&lt;?end&gt;</code> is replaced with the <code id="the-template-element:the-template-element-30"><a href="#the-template-element">template</a></code> contents. Since the new
+   <p>The content between <code>&lt;?start name="recommended"&gt;</code> and <code>&lt;?end&gt;</code> is replaced with the <code id="the-template-element:the-template-element-31"><a href="#the-template-element">template</a></code> contents. Since the new
    content does not use <code>class="placeholder"</code>, the placeholder styling no
    longer applies.</p>
   </div>
@@ -64386,11 +64404,11 @@ button2<c- p="">.</c->onclick <c- o="">=</c-> <c- p="">()</c-> <c- p="">=&gt;</c
     <p><a href="#queue-an-element-task" id="the-popover-attribute:queue-an-element-task">Queue an element task</a> given the <a href="#dom-manipulation-task-source" id="the-popover-attribute:dom-manipulation-task-source">DOM manipulation task source</a> and
     <var>element</var> to run the following steps:</p>
 
-    <ol><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-popover-attribute:concept-event-fire-2" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-popover-attribute:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-popover-attribute:toggleevent-2"><a href="#toggleevent">ToggleEvent</a></code>, with
+    <ol><li><p>Set <var>element</var>'s <a href="#popover-toggle-task-tracker" id="the-popover-attribute:popover-toggle-task-tracker-5">popover toggle task tracker</a> to null.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="the-popover-attribute:concept-event-fire-2" data-x-internal="concept-event-fire">Fire an event</a> named <code id="the-popover-attribute:event-toggle"><a href="#event-toggle">toggle</a></code> at <var>element</var>, using <code id="the-popover-attribute:toggleevent-2"><a href="#toggleevent">ToggleEvent</a></code>, with
      the <code id="the-popover-attribute:dom-toggleevent-oldstate-2"><a href="#dom-toggleevent-oldstate">oldState</a></code> attribute initialized to
      <var>oldState</var>, the <code id="the-popover-attribute:dom-toggleevent-newstate-2"><a href="#dom-toggleevent-newstate">newState</a></code> attribute
      initialized to <var>newState</var>, and the <code id="the-popover-attribute:dom-toggleevent-source-2"><a href="#dom-toggleevent-source">source</a></code> attribute initialized to
-     <var>source</var>.</p></li><li><p>Set <var>element</var>'s <a href="#popover-toggle-task-tracker" id="the-popover-attribute:popover-toggle-task-tracker-5">popover toggle task tracker</a> to null.</p></li></ol>
+     <var>source</var>.</p></li></ol>
    </li><li><p>Set <var>element</var>'s <a href="#popover-toggle-task-tracker" id="the-popover-attribute:popover-toggle-task-tracker-6">popover toggle task tracker</a> to a struct with <a href="#toggle-task-task" id="the-popover-attribute:toggle-task-task-2">task</a> set to the just-queued <a href="#concept-task" id="the-popover-attribute:concept-task">task</a> and <a href="#toggle-task-old-state" id="the-popover-attribute:toggle-task-old-state-2">old state</a> set
    to <var>oldState</var>.</p></li></ol>
   </div>
@@ -73925,23 +73943,19 @@ location<c- p="">.</c->href <c- o="">=</c-> <c- t="">'#foo'</c-><c- p="">;</c-><
   return true:</p>
 
   <ol><li><p>If <var>source</var> is <var>target</var>, then return true.</p></li><li><p>If <var>source</var> is an ancestor of <var>target</var>, then return true.</p></li><li>
-    <p>If <var>target</var> is an ancestor of <var>source</var>:</p>
+    <p>If <var>target</var> is a <a href="#top-level-traversable" id="preventing-navigation:top-level-traversable">top-level traversable</a> and is an ancestor of
+    <var>source</var>:</p>
 
-    <ol><li><p>If <var>target</var> is not a <a href="#top-level-traversable" id="preventing-navigation:top-level-traversable">top-level traversable</a>, then return
-     true.</p></li><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-activation" id="preventing-navigation:source-snapshot-params-activation">has transient activation</a> is true, and
+    <ol><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-activation" id="preventing-navigation:source-snapshot-params-activation">has transient activation</a> is true, and
      <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-sandbox" id="preventing-navigation:source-snapshot-params-sandbox">sandboxing
      flags</a>'s <a href="#sandboxed-top-level-navigation-with-user-activation-browsing-context-flag" id="preventing-navigation:sandboxed-top-level-navigation-with-user-activation-browsing-context-flag">sandboxed top-level navigation with user activation browsing context
      flag</a> is set, then return false.</p></li><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-activation" id="preventing-navigation:source-snapshot-params-activation-2">has transient activation</a> is false, and
      <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-sandbox" id="preventing-navigation:source-snapshot-params-sandbox-2">sandboxing
      flags</a>'s <a href="#sandboxed-top-level-navigation-without-user-activation-browsing-context-flag" id="preventing-navigation:sandboxed-top-level-navigation-without-user-activation-browsing-context-flag">sandboxed top-level navigation without user activation browsing context
      flag</a> is set, then return false.</p></li><li><p>Return true.</p></li></ol>
-   </li><li>
-    <p>If <var>target</var> is a <a href="#top-level-traversable" id="preventing-navigation:top-level-traversable-2">top-level traversable</a>:</p>
-
-    <ol><li><p>If <var>source</var> is the <a href="#one-permitted-sandboxed-navigator" id="preventing-navigation:one-permitted-sandboxed-navigator">one permitted sandboxed navigator</a> of
-     <var>target</var>, then return true.</p></li><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-sandbox" id="preventing-navigation:source-snapshot-params-sandbox-3">sandboxing flags</a>'s <a href="#sandboxed-navigation-browsing-context-flag" id="preventing-navigation:sandboxed-navigation-browsing-context-flag">sandboxed navigation
-     browsing context flag</a> is set, then return false.</p></li><li><p>Return true.</p></li></ol>
-   </li><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-sandbox" id="preventing-navigation:source-snapshot-params-sandbox-4">sandboxing flags</a>'s <a href="#sandboxed-navigation-browsing-context-flag" id="preventing-navigation:sandboxed-navigation-browsing-context-flag-2">sandboxed navigation
+   </li><li><p>If <var>target</var> is a <a href="#top-level-traversable" id="preventing-navigation:top-level-traversable-2">top-level traversable</a> and <var>source</var> is
+   the <a href="#one-permitted-sandboxed-navigator" id="preventing-navigation:one-permitted-sandboxed-navigator">one permitted sandboxed navigator</a> of <var>target</var>, then return
+   true.</p></li><li><p>If <var>sourceSnapshotParams</var>'s <a href="#source-snapshot-params-sandbox" id="preventing-navigation:source-snapshot-params-sandbox-3">sandboxing flags</a>'s <a href="#sandboxed-navigation-browsing-context-flag" id="preventing-navigation:sandboxed-navigation-browsing-context-flag">sandboxed navigation
    browsing context flag</a> is set, then return false.</p></li><li><p>Return true.</p></li></ol>
   </div>
 
@@ -88052,20 +88066,26 @@ console<c- p="">.</c->log<c- p="">(</c-><c- u="">"2"</c-><c- p="">);</c-></code>
   ImageData(<var>data</var>, <var>sw</var>, <var>sh</var>, <var>settings</var>)</code></dfn>
   constructor steps are:</p>
 
-  <ol><li><p>Let <var>bytesPerPixel</var> be 4 if
-   <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-2"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is
-   "<a href="#dom-imagedatapixelformat-rgba-unorm8" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-3">rgba-unorm8</a>"; otherwise 8.</p></li><li><p>Let <var>length</var> be the <a id="the-imagedata-interface:buffer-source-byte-length" href="https://webidl.spec.whatwg.org/#buffersource-byte-length" data-x-internal="buffer-source-byte-length">buffer source byte length</a> of <var>data</var>.</p></li><li><p>If <var>length</var> is not a nonzero integral multiple of <var>bytesPerPixel</var>, then throw an
-   <a id="the-imagedata-interface:invalidstateerror" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-4"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Let <var>length</var> be <var>length</var> divided by <var>bytesPerPixel</var>.</p>
+  <ol><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-2"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"]
+   is "<code id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-3"><a href="#dom-imagedatapixelformat-rgba-unorm8">rgba-unorm8</a></code>" and
+   <var>data</var> is not a <code id="the-imagedata-interface:idl-uint8clampedarray-2"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code>,
+   then throw an <a id="the-imagedata-interface:invalidstateerror" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-4"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-3"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"]
+   is "<code id="the-imagedata-interface:dom-imagedatapixelformat-rgba-float16-2"><a href="#dom-imagedatapixelformat-rgba-float16">rgba-float16</a></code>" and
+   <var>data</var> is not a <code id="the-imagedata-interface:idl-float16array-2"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code>,
+   then throw an <a id="the-imagedata-interface:invalidstateerror-2" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-5"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Let <var>bytesPerPixel</var> be 4 if
+   <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-4"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is
+   "<code id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-4"><a href="#dom-imagedatapixelformat-rgba-unorm8">rgba-unorm8</a></code>"; otherwise 8.</p></li><li><p>Let <var>length</var> be the <a id="the-imagedata-interface:buffer-source-byte-length" href="https://webidl.spec.whatwg.org/#buffersource-byte-length" data-x-internal="buffer-source-byte-length">buffer source byte length</a> of <var>data</var>.</p></li><li><p>If <var>length</var> is not a nonzero integral multiple of <var>bytesPerPixel</var>, then throw an
+   <a id="the-imagedata-interface:invalidstateerror-3" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-6"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Let <var>length</var> be <var>length</var> divided by <var>bytesPerPixel</var>.</p>
 
    </li><li>
     <p>If <var>length</var> is not an integral multiple of <var>sw</var>, then throw an
-    <a id="the-imagedata-interface:indexsizeerror-4" href="https://webidl.spec.whatwg.org/#indexsizeerror" data-x-internal="indexsizeerror">"<code>IndexSizeError</code>"</a> <code id="the-imagedata-interface:domexception-5"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p>
+    <a id="the-imagedata-interface:indexsizeerror-4" href="https://webidl.spec.whatwg.org/#indexsizeerror" data-x-internal="indexsizeerror">"<code>IndexSizeError</code>"</a> <code id="the-imagedata-interface:domexception-7"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p>
 
-    <p class="note">At this step, the length is guaranteed to be greater than zero (otherwise the
-    second step above would have aborted the steps), so if <var>sw</var> is zero, this
-    step will throw the exception and return.</p>
+    <p class="note">At this step, the length is guaranteed to be greater than zero (otherwise an
+    earlier step would have aborted the steps), so if <var>sw</var> is zero, this step will throw
+    the exception and return.</p>
    </li><li><p>Let <var>height</var> be <var>length</var> divided by <var>sw</var>.</p></li><li><p>If <var>sh</var> was given and its value is not equal to <var>height</var>, then throw an
-   <a id="the-imagedata-interface:indexsizeerror-5" href="https://webidl.spec.whatwg.org/#indexsizeerror" data-x-internal="indexsizeerror">"<code>IndexSizeError</code>"</a> <code id="the-imagedata-interface:domexception-6"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li>
+   <a id="the-imagedata-interface:indexsizeerror-5" href="https://webidl.spec.whatwg.org/#indexsizeerror" data-x-internal="indexsizeerror">"<code>IndexSizeError</code>"</a> <code id="the-imagedata-interface:domexception-8"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li>
     <p><a href="#initialize-an-imagedata-object" id="the-imagedata-interface:initialize-an-imagedata-object-2">Initialize</a> <a id="the-imagedata-interface:this-3" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a> given
     <var>sw</var>, <var>sh</var>, <var>settings</var>, and
     <i><a href="#initialize-imagedata-source" id="the-imagedata-interface:initialize-imagedata-source">source</a></i> set to <var>data</var>.</p>
@@ -88083,25 +88103,15 @@ console<c- p="">.</c->log<c- p="">(</c-><c- u="">"2"</c-><c- p="">);</c-></code>
   <code id="the-imagedata-interface:imagedataarray-5"><a href="#imagedataarray">ImageDataArray</a></code> <dfn id="initialize-imagedata-source"><var>source</var></dfn>,
   and an optional <code id="the-imagedata-interface:predefinedcolorspace-3"><a href="#predefinedcolorspace">PredefinedColorSpace</a></code> <dfn id="initialize-imagedata-defaultcolorspace"><var>defaultColorSpace</var></dfn>:</p>
 
-  <ol><li>
-    <p>If <var>source</var> was given:</p>
-
-    <ol><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-3"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"]
-     equals "<a href="#dom-imagedatapixelformat-rgba-unorm8" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-4">rgba-unorm8</a>" and
-     <var>source</var> is not a <code id="the-imagedata-interface:idl-uint8clampedarray-2"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code>,
-     then throw an <a id="the-imagedata-interface:invalidstateerror-2" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-7"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-4"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"]
-     is "<a href="#dom-imagedatapixelformat-rgba-float16" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-float16-2">rgba-float16</a>" and
-     <var>source</var> is not a <code id="the-imagedata-interface:idl-float16array-2"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code>,
-     then throw an <a id="the-imagedata-interface:invalidstateerror-3" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="the-imagedata-interface:domexception-8"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Initialize the <dfn data-dfn-for="ImageData" id="dom-imagedata-data" data-dfn-type="attribute"><code>data</code></dfn> attribute of <var>imageData</var> to
-     <var>source</var>.</p></li></ol>
-   </li><li>
+  <ol><li><p>If <var>source</var> was given, then initialize the <dfn data-dfn-for="ImageData" id="dom-imagedata-data" data-dfn-type="attribute"><code>data</code></dfn> attribute of
+   <var>imageData</var> to <var>source</var>.</p></li><li>
     <p>Otherwise (<var>source</var> was not given):</p>
 
-    <ol><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-5"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is "<a href="#dom-imagedatapixelformat-rgba-unorm8" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-5">rgba-unorm8</a>", then initialize the <code id="the-imagedata-interface:dom-imagedata-data-3"><a href="#dom-imagedata-data">data</a></code> attribute of <var>imageData</var> to a new <code id="the-imagedata-interface:idl-uint8clampedarray-3"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code> object. The <code id="the-imagedata-interface:idl-uint8clampedarray-4"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code> object must use a new
+    <ol><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-5"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is "<code id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-5"><a href="#dom-imagedatapixelformat-rgba-unorm8">rgba-unorm8</a></code>", then initialize the <code id="the-imagedata-interface:dom-imagedata-data-3"><a href="#dom-imagedata-data">data</a></code> attribute of <var>imageData</var> to a new <code id="the-imagedata-interface:idl-uint8clampedarray-3"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code> object. The <code id="the-imagedata-interface:idl-uint8clampedarray-4"><a data-x-internal="idl-uint8clampedarray" href="https://webidl.spec.whatwg.org/#idl-Uint8ClampedArray">Uint8ClampedArray</a></code> object must use a new
      <code id="the-imagedata-interface:idl-arraybuffer"><a data-x-internal="idl-arraybuffer" href="https://webidl.spec.whatwg.org/#idl-ArrayBuffer">ArrayBuffer</a></code> for its storage, and must have
      a zero byte offset and byte length equal to the length of its storage, in bytes.
      The storage <code id="the-imagedata-interface:idl-arraybuffer-2"><a data-x-internal="idl-arraybuffer" href="https://webidl.spec.whatwg.org/#idl-ArrayBuffer">ArrayBuffer</a></code> must have a length
-     of 4 × <var>rows</var> × <var>pixelsPerRow</var> bytes.</p></li><li><p>Otherwise, if <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-6"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is "<a href="#dom-imagedatapixelformat-rgba-float16" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-float16-3">rgba-float16</a>", then initialize the <code id="the-imagedata-interface:dom-imagedata-data-4"><a href="#dom-imagedata-data">data</a></code> attribute of <var>imageData</var> to a new <code id="the-imagedata-interface:idl-float16array-3"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code> object. The <code id="the-imagedata-interface:idl-float16array-4"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code> object must use a new
+     of 4 × <var>rows</var> × <var>pixelsPerRow</var> bytes.</p></li><li><p>Otherwise, if <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-pixelformat-6"><a href="#dom-imagedatasettings-pixelformat">pixelFormat</a></code>"] is "<code id="the-imagedata-interface:dom-imagedatapixelformat-rgba-float16-3"><a href="#dom-imagedatapixelformat-rgba-float16">rgba-float16</a></code>", then initialize the <code id="the-imagedata-interface:dom-imagedata-data-4"><a href="#dom-imagedata-data">data</a></code> attribute of <var>imageData</var> to a new <code id="the-imagedata-interface:idl-float16array-3"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code> object. The <code id="the-imagedata-interface:idl-float16array-4"><a data-x-internal="idl-float16array" href="https://webidl.spec.whatwg.org/#idl-Float16Array">Float16Array</a></code> object must use a new
      <code id="the-imagedata-interface:idl-arraybuffer-3"><a data-x-internal="idl-arraybuffer" href="https://webidl.spec.whatwg.org/#idl-ArrayBuffer">ArrayBuffer</a></code> for its storage, and must have
      a zero byte offset and byte length equal to the length of its storage, in bytes.
      The storage <code id="the-imagedata-interface:idl-arraybuffer-4"><a data-x-internal="idl-arraybuffer" href="https://webidl.spec.whatwg.org/#idl-ArrayBuffer">ArrayBuffer</a></code> must have a length
@@ -88117,7 +88127,7 @@ console<c- p="">.</c->log<c- p="">(</c-><c- u="">"2"</c-><c- p="">);</c-></code>
    <a href="https://infra.spec.whatwg.org/#map-exists" id="the-imagedata-interface:map-exists" data-x-internal="map-exists">exists</a>, then initialize the <dfn data-dfn-for="ImageData" id="dom-imagedata-colorspace" data-dfn-type="attribute"><code>colorSpace</code></dfn> attribute of <var>imageData</var> to
    <var>settings</var>["<dfn data-dfn-for="ImageDataSettings" id="dom-imagedatasettings-colorspace" data-dfn-type="dict-member"><code>colorSpace</code></dfn>"].</p></li><li><p>Otherwise, if <var>defaultColorSpace</var> was given, then initialize the <code id="the-imagedata-interface:dom-imagedata-colorspace-3"><a href="#dom-imagedata-colorspace">colorSpace</a></code> attribute of <var>imageData</var> to
    <var>defaultColorSpace</var>.</p></li><li><p>Otherwise, initialize the <code id="the-imagedata-interface:dom-imagedata-colorspace-4"><a href="#dom-imagedata-colorspace">colorSpace</a></code>
-   attribute of <var>imageData</var> to "<a href="#dom-predefinedcolorspace-srgb" id="the-imagedata-interface:dom-predefinedcolorspace-srgb-2">srgb</a>".</p></li></ol>
+   attribute of <var>imageData</var> to "<code id="the-imagedata-interface:dom-predefinedcolorspace-srgb-2"><a href="#dom-predefinedcolorspace-srgb">srgb</a></code>".</p></li></ol>
   </div>
 
   <div data-algorithm="">
@@ -93710,8 +93720,10 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   associated with a different <code id="elements-2:document"><a href="#document">Document</a></code> — without a <a href="#browsing-context" id="elements-2:browsing-context">browsing context</a> — so
   as to avoid the <code id="elements-2:the-template-element-4"><a href="#the-template-element">template</a></code> contents interfering with the main <code id="elements-2:document-2"><a href="#document">Document</a></code>.
   The markup for the <a href="#template-contents" id="elements-2:template-contents-3">template contents</a> of a <code id="elements-2:the-template-element-5"><a href="#the-template-element">template</a></code> element is placed
-  just after the <code id="elements-2:the-template-element-6"><a href="#the-template-element">template</a></code> element's start tag and just before <code id="elements-2:the-template-element-7"><a href="#the-template-element">template</a></code>
-  element's end tag (as with other elements), and may consist of any <a href="#syntax-text" id="elements-2:syntax-text">text</a>, <a href="#syntax-charref" id="elements-2:syntax-charref">character references</a>, <a href="#syntax-elements" id="elements-2:syntax-elements">elements</a>, and <a href="#syntax-comments" id="elements-2:syntax-comments">comments</a>, but
+  just after the <code id="elements-2:the-template-element-6"><a href="#the-template-element">template</a></code> element's start tag and just before the <code id="elements-2:the-template-element-7"><a href="#the-template-element">template</a></code>
+  element's end tag (as with other elements), and may consist of any <a href="#syntax-text" id="elements-2:syntax-text">text</a>, <a href="#syntax-charref" id="elements-2:syntax-charref">character references</a>, <a href="#syntax-cdata" id="elements-2:syntax-cdata">CDATA sections</a> (if the <code id="elements-2:the-template-element-8"><a href="#the-template-element">template</a></code> element patches MathML
+  or SVG content other than an <a id="elements-2:svg-foreignobject" href="https://w3c.github.io/svgwg/svg2-draft/embedded.html#elementdef-foreignObject" data-x-internal="svg-foreignobject">SVG <code>foreignObject</code></a>, <a id="elements-2:svg-desc" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-desc" data-x-internal="svg-desc">SVG
+  <code>desc</code></a>, or <a id="elements-2:svg-title" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-title" data-x-internal="svg-title">SVG <code>title</code></a> element), <a href="#syntax-elements" id="elements-2:syntax-elements">elements</a>, and <a href="#syntax-comments" id="elements-2:syntax-comments">comments</a>, but
   the text must not contain the character U+003C LESS-THAN SIGN (&lt;) or an <a href="#syntax-ambiguous-ampersand" id="elements-2:syntax-ambiguous-ampersand">ambiguous ampersand</a>.</p>
 
   <p><a href="#raw-text-elements" id="elements-2:raw-text-elements-3">Raw text elements</a> can have <a href="#syntax-text" id="elements-2:syntax-text-2">text</a>, though it has <a href="#cdata-rcdata-restrictions">restrictions</a> described below.</p>
@@ -93723,7 +93735,7 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   (since, again, as there's no end tag, no content can be put between the start tag and the end
   tag). <a href="#foreign-elements" id="elements-2:foreign-elements-4">Foreign elements</a> whose start tag is <em>not</em> marked as self-closing can
   have <a href="#syntax-text" id="elements-2:syntax-text-4">text</a>, <a href="#syntax-charref" id="elements-2:syntax-charref-3">character
-  references</a>, <a href="#syntax-cdata" id="elements-2:syntax-cdata">CDATA sections</a>, other <a href="#syntax-elements" id="elements-2:syntax-elements-2">elements</a>, and <a href="#syntax-comments" id="elements-2:syntax-comments-2">comments</a>, but
+  references</a>, <a href="#syntax-cdata" id="elements-2:syntax-cdata-2">CDATA sections</a>, other <a href="#syntax-elements" id="elements-2:syntax-elements-2">elements</a>, and <a href="#syntax-comments" id="elements-2:syntax-comments-2">comments</a>, but
   the text must not contain the character U+003C LESS-THAN SIGN (&lt;) or an <a href="#syntax-ambiguous-ampersand" id="elements-2:syntax-ambiguous-ampersand-3">ambiguous ampersand</a>.</p>
 
   <div class="note">
@@ -94408,7 +94420,8 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
 
   <div class="example">
 
-   <p>CDATA sections can only be used in foreign content (MathML or SVG). In this example, a CDATA
+   <p>CDATA sections can only be used in foreign content (MathML or SVG), including the contents of
+   a <code id="cdata-sections:the-template-element"><a href="#the-template-element">template</a></code> element that patches MathML or SVG content. In this example, a CDATA
    section is used to escape the contents of a <a id="cdata-sections:mathml-ms" href="https://w3c.github.io/mathml-core/#string-literal-ms" data-x-internal="mathml-ms">MathML <code>ms</code></a> element:</p>
 
    <pre><code class="html"><c- p="">&lt;</c-><c- f="">p</c-><c- p="">&gt;</c->You can add a string to a number, but this stringifies the number:<c- p="">&lt;/</c-><c- f="">p</c-><c- p="">&gt;</c->
@@ -94611,8 +94624,10 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
 
     </td></tr><tr><td><dfn id="parse-error-cdata-in-html-content">cdata-in-html-content</dfn>
      </td><td><p>This error occurs if the parser encounters a <a href="#syntax-cdata" id="parse-errors:syntax-cdata">CDATA
-     section</a> outside of foreign content (SVG or MathML). The parser treats such CDATA
-     sections (including leading "<code>[CDATA[</code>" and trailing "<code>]]</code>") as comments.</p>
+     section</a> outside of foreign content (SVG or MathML, including the contents of
+     <code id="parse-errors:the-template-element"><a href="#the-template-element">template</a></code> elements whose <a href="#template-content-namespace" id="parse-errors:template-content-namespace">template content namespace</a> is the <a id="parse-errors:svg-namespace" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG
+     namespace</a> or the <a id="parse-errors:mathml-namespace" href="https://infra.spec.whatwg.org/#mathml-namespace" data-x-internal="mathml-namespace">MathML namespace</a>). The parser treats such CDATA sections
+     (including leading "<code>[CDATA[</code>" and trailing "<code>]]</code>") as comments.</p>
 
     </td></tr><tr><td><dfn id="parse-error-character-reference-outside-unicode-range">character-reference-outside-unicode-range</dfn>
      </td><td><p>This error occurs if the parser encounters a numeric <a href="#syntax-charref" id="parse-errors:syntax-charref-2">character reference</a> that references a <a id="parse-errors:code-point-4" href="https://infra.spec.whatwg.org/#code-point" data-x-internal="code-point">code point</a>
@@ -95840,6 +95855,15 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
    <a href="#stack-of-open-elements" id="the-insertion-mode:stack-of-open-elements-2">stack of open elements</a>.</p></li><li><p>Return to the step labeled <i>loop</i>.</p></li></ol>
   </div>
 
+  <div data-algorithm="">
+  <p>To <dfn id="push-a-template-insertion-mode">push a template insertion mode</dfn> given an <a href="#html-parser" id="the-insertion-mode:html-parser">HTML parser</a> <var>parser</var>
+  and a <a href="#content-namespace" id="the-insertion-mode:content-namespace">content namespace</a> <var>namespace</var>:</p>
+
+  <ol><li><p>Let <var>mode</var> be "<a href="#parsing-main-intemplate" id="the-insertion-mode:parsing-main-intemplate-2">in template</a>" if
+   <var>namespace</var> is the <a id="the-insertion-mode:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>; otherwise "<a href="#parsing-main-inbody" id="the-insertion-mode:parsing-main-inbody-5">in body</a>".</p></li><li><p>Push <var>mode</var> onto <var>parser</var>'s <a href="#stack-of-template-insertion-modes" id="the-insertion-mode:stack-of-template-insertion-modes-2">stack of template insertion
+   modes</a> so that it is the new <a href="#current-template-insertion-mode" id="the-insertion-mode:current-template-insertion-mode-2">current template insertion mode</a>.</p></li><li><p>Switch <var>parser</var>'s <a href="#insertion-mode" id="the-insertion-mode:insertion-mode-20">insertion mode</a> to <var>mode</var>.</p></li></ol>
+  </div>
+
 
   <h5 id="the-stack-of-open-elements"><span class="secno">13.2.4.2</span> The stack of open elements<a href="#the-stack-of-open-elements" class="self-link"></a></h5>
 
@@ -95871,6 +95895,30 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   that element is non-null and the <a href="#stack-of-open-elements" id="the-stack-of-open-elements:stack-of-open-elements-3">stack of open elements</a> has only one element in it
   (<a href="#fragment-case" id="the-stack-of-open-elements:fragment-case-3">fragment case</a>); otherwise, the <a href="#adjusted-current-node" id="the-stack-of-open-elements:adjusted-current-node">adjusted current node</a> is the
   <a href="#current-node" id="the-stack-of-open-elements:current-node">current node</a>.</p>
+  </div>
+
+  <p>A <dfn id="content-namespace">content namespace</dfn> is the <a id="the-stack-of-open-elements:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, the <a id="the-stack-of-open-elements:svg-namespace" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG
+  namespace</a>, or the <a id="the-stack-of-open-elements:mathml-namespace" href="https://infra.spec.whatwg.org/#mathml-namespace" data-x-internal="mathml-namespace">MathML namespace</a>.</p>
+
+  <div data-algorithm="">
+  <p>An <code id="the-stack-of-open-elements:element"><a data-x-internal="element" href="https://dom.spec.whatwg.org/#interface-element">Element</a></code> <var>element</var>'s <dfn id="parser-namespace">parser namespace</dfn> is the string or null
+  returned by the following steps:</p>
+
+  <ol><li><p>If <var>element</var> is a <code id="the-stack-of-open-elements:the-template-element"><a href="#the-template-element">template</a></code> element, then return
+   <var>element</var>'s <a href="#template-content-namespace" id="the-stack-of-open-elements:template-content-namespace">template content namespace</a>.</p></li><li><p>Return <var>element</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="the-stack-of-open-elements:concept-element-namespace" data-x-internal="concept-element-namespace">namespace</a>.</p></li></ol>
+  </div>
+
+  <div data-algorithm="">
+  <p>To <dfn id="resolve-a-parser-context-namespace">resolve a parser context namespace</dfn> given a <code id="the-stack-of-open-elements:node"><a data-x-internal="node" href="https://dom.spec.whatwg.org/#interface-node">Node</a></code>-or-null
+  <var>node</var>:</p>
+
+  <ol><li><p>If <var>node</var> is a <code id="the-stack-of-open-elements:documentfragment"><a data-x-internal="documentfragment" href="https://dom.spec.whatwg.org/#interface-documentfragment">DocumentFragment</a></code> node, then set <var>node</var> to
+   <var>node</var>'s <a href="https://dom.spec.whatwg.org/#concept-documentfragment-host" id="the-stack-of-open-elements:concept-documentfragment-host" data-x-internal="concept-documentfragment-host">host</a>.</p></li><li><p>If <var>node</var> is not an <code id="the-stack-of-open-elements:element-2"><a data-x-internal="element" href="https://dom.spec.whatwg.org/#interface-element">Element</a></code> node, then return the <a id="the-stack-of-open-elements:html-namespace-2-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML
+   namespace</a>.</p></li><li><p>If <var>node</var> is a <code id="the-stack-of-open-elements:the-template-element-2"><a href="#the-template-element">template</a></code> element, then return <var>node</var>'s
+   <a href="#template-content-namespace" id="the-stack-of-open-elements:template-content-namespace-2">template content namespace</a>.</p></li><li><p>If <var>node</var> is an <a href="#html-integration-point" id="the-stack-of-open-elements:html-integration-point">HTML integration point</a>, then return the <a id="the-stack-of-open-elements:html-namespace-2-3" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML
+   namespace</a>.</p></li><li><p>If <var>node</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="the-stack-of-open-elements:concept-element-namespace-2" data-x-internal="concept-element-namespace">namespace</a> is the
+   <a id="the-stack-of-open-elements:svg-namespace-2" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a> or the <a id="the-stack-of-open-elements:mathml-namespace-2" href="https://infra.spec.whatwg.org/#mathml-namespace" data-x-internal="mathml-namespace">MathML namespace</a>, then return <var>node</var>'s
+   <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="the-stack-of-open-elements:concept-element-namespace-3" data-x-internal="concept-element-namespace">namespace</a>.</p></li><li><p>Return the <a id="the-stack-of-open-elements:html-namespace-2-4" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>.</p></li></ol>
   </div>
 
   <div data-algorithm="">
@@ -95915,7 +95963,7 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
     <code id="the-stack-of-open-elements:param"><a href="#param">param</a></code>, <code id="the-stack-of-open-elements:plaintext"><a href="#plaintext">plaintext</a></code>, <code id="the-stack-of-open-elements:the-pre-element"><a href="#the-pre-element">pre</a></code>, <code id="the-stack-of-open-elements:the-script-element"><a href="#the-script-element">script</a></code>,
     <code id="the-stack-of-open-elements:the-search-element"><a href="#the-search-element">search</a></code>, <code id="the-stack-of-open-elements:the-section-element"><a href="#the-section-element">section</a></code>, <code id="the-stack-of-open-elements:the-select-element"><a href="#the-select-element">select</a></code>, <code id="the-stack-of-open-elements:the-source-element"><a href="#the-source-element">source</a></code>,
     <code id="the-stack-of-open-elements:the-style-element"><a href="#the-style-element">style</a></code>, <code id="the-stack-of-open-elements:the-summary-element"><a href="#the-summary-element">summary</a></code>, <code id="the-stack-of-open-elements:the-table-element"><a href="#the-table-element">table</a></code>, <code id="the-stack-of-open-elements:the-tbody-element"><a href="#the-tbody-element">tbody</a></code>,
-    <code id="the-stack-of-open-elements:the-td-element"><a href="#the-td-element">td</a></code>, <code id="the-stack-of-open-elements:the-template-element"><a href="#the-template-element">template</a></code>, <code id="the-stack-of-open-elements:the-textarea-element"><a href="#the-textarea-element">textarea</a></code>, <code id="the-stack-of-open-elements:the-tfoot-element"><a href="#the-tfoot-element">tfoot</a></code>,
+    <code id="the-stack-of-open-elements:the-td-element"><a href="#the-td-element">td</a></code>, <code id="the-stack-of-open-elements:the-template-element-3"><a href="#the-template-element">template</a></code>, <code id="the-stack-of-open-elements:the-textarea-element"><a href="#the-textarea-element">textarea</a></code>, <code id="the-stack-of-open-elements:the-tfoot-element"><a href="#the-tfoot-element">tfoot</a></code>,
     <code id="the-stack-of-open-elements:the-th-element"><a href="#the-th-element">th</a></code>, <code id="the-stack-of-open-elements:the-thead-element"><a href="#the-thead-element">thead</a></code>, <code id="the-stack-of-open-elements:the-title-element"><a href="#the-title-element">title</a></code>, <code id="the-stack-of-open-elements:the-tr-element"><a href="#the-tr-element">tr</a></code>, <code id="the-stack-of-open-elements:the-track-element"><a href="#the-track-element">track</a></code>,
     <code id="the-stack-of-open-elements:the-ul-element"><a href="#the-ul-element">ul</a></code>, <code id="the-stack-of-open-elements:the-wbr-element"><a href="#the-wbr-element">wbr</a></code>, <code id="the-stack-of-open-elements:xmp"><a href="#xmp">xmp</a></code>; <a id="the-stack-of-open-elements:mathml-mi" href="https://w3c.github.io/mathml-core/#the-mi-element" data-x-internal="mathml-mi">MathML <code>mi</code></a>,
     <a id="the-stack-of-open-elements:mathml-mo" href="https://w3c.github.io/mathml-core/#operator-fence-separator-or-accent-mo" data-x-internal="mathml-mo">MathML <code>mo</code></a>, <a id="the-stack-of-open-elements:mathml-mn" href="https://w3c.github.io/mathml-core/#number-mn" data-x-internal="mathml-mn">MathML <code>mn</code></a>, <a id="the-stack-of-open-elements:mathml-ms" href="https://w3c.github.io/mathml-core/#string-literal-ms" data-x-internal="mathml-ms">MathML
@@ -95957,28 +96005,28 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   particular element in scope</dfn> when it <a href="#has-an-element-in-the-specific-scope" id="the-stack-of-open-elements:has-an-element-in-the-specific-scope">has
   that element in the specific scope</a> consisting of the following element types:</p>
 
-  <ul class="brief"><li><code id="the-stack-of-open-elements:applet-2"><a href="#applet">applet</a></code></li><li><code id="the-stack-of-open-elements:the-caption-element-2"><a href="#the-caption-element">caption</a></code></li><li><code id="the-stack-of-open-elements:the-html-element-6"><a href="#the-html-element">html</a></code></li><li><code id="the-stack-of-open-elements:the-table-element-2"><a href="#the-table-element">table</a></code></li><li><code id="the-stack-of-open-elements:the-td-element-2"><a href="#the-td-element">td</a></code></li><li><code id="the-stack-of-open-elements:the-th-element-2"><a href="#the-th-element">th</a></code></li><li><code id="the-stack-of-open-elements:the-marquee-element-2"><a href="#the-marquee-element">marquee</a></code></li><li><code id="the-stack-of-open-elements:the-object-element-2"><a href="#the-object-element">object</a></code></li><li><code id="the-stack-of-open-elements:the-select-element-2"><a href="#the-select-element">select</a></code></li><li><code id="the-stack-of-open-elements:the-template-element-2"><a href="#the-template-element">template</a></code></li><li><a id="the-stack-of-open-elements:mathml-mi-2" href="https://w3c.github.io/mathml-core/#the-mi-element" data-x-internal="mathml-mi">MathML <code>mi</code></a></li><li><a id="the-stack-of-open-elements:mathml-mo-2" href="https://w3c.github.io/mathml-core/#operator-fence-separator-or-accent-mo" data-x-internal="mathml-mo">MathML <code>mo</code></a></li><li><a id="the-stack-of-open-elements:mathml-mn-2" href="https://w3c.github.io/mathml-core/#number-mn" data-x-internal="mathml-mn">MathML <code>mn</code></a></li><li><a id="the-stack-of-open-elements:mathml-ms-2" href="https://w3c.github.io/mathml-core/#string-literal-ms" data-x-internal="mathml-ms">MathML <code>ms</code></a></li><li><a id="the-stack-of-open-elements:mathml-mtext-2" href="https://w3c.github.io/mathml-core/#text-mtext" data-x-internal="mathml-mtext">MathML <code>mtext</code></a></li><li><a id="the-stack-of-open-elements:mathml-annotation-xml-2" href="https://w3c.github.io/mathml-core/#dfn-annotation-xml" data-x-internal="mathml-annotation-xml">MathML <code>annotation-xml</code></a></li><li><a id="the-stack-of-open-elements:svg-foreignobject-2" href="https://w3c.github.io/svgwg/svg2-draft/embedded.html#elementdef-foreignObject" data-x-internal="svg-foreignobject">SVG <code>foreignObject</code></a></li><li><a id="the-stack-of-open-elements:svg-desc-2" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-desc" data-x-internal="svg-desc">SVG <code>desc</code></a></li><li><a id="the-stack-of-open-elements:svg-title-2" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-title" data-x-internal="svg-title">SVG <code>title</code></a></li></ul>
+  <ul class="brief"><li><code id="the-stack-of-open-elements:applet-2"><a href="#applet">applet</a></code></li><li><code id="the-stack-of-open-elements:the-caption-element-2"><a href="#the-caption-element">caption</a></code></li><li><code id="the-stack-of-open-elements:the-html-element-6"><a href="#the-html-element">html</a></code></li><li><code id="the-stack-of-open-elements:the-table-element-2"><a href="#the-table-element">table</a></code></li><li><code id="the-stack-of-open-elements:the-td-element-2"><a href="#the-td-element">td</a></code></li><li><code id="the-stack-of-open-elements:the-th-element-2"><a href="#the-th-element">th</a></code></li><li><code id="the-stack-of-open-elements:the-marquee-element-2"><a href="#the-marquee-element">marquee</a></code></li><li><code id="the-stack-of-open-elements:the-object-element-2"><a href="#the-object-element">object</a></code></li><li><code id="the-stack-of-open-elements:the-select-element-2"><a href="#the-select-element">select</a></code></li><li><code id="the-stack-of-open-elements:the-template-element-4"><a href="#the-template-element">template</a></code></li><li><a id="the-stack-of-open-elements:mathml-mi-2" href="https://w3c.github.io/mathml-core/#the-mi-element" data-x-internal="mathml-mi">MathML <code>mi</code></a></li><li><a id="the-stack-of-open-elements:mathml-mo-2" href="https://w3c.github.io/mathml-core/#operator-fence-separator-or-accent-mo" data-x-internal="mathml-mo">MathML <code>mo</code></a></li><li><a id="the-stack-of-open-elements:mathml-mn-2" href="https://w3c.github.io/mathml-core/#number-mn" data-x-internal="mathml-mn">MathML <code>mn</code></a></li><li><a id="the-stack-of-open-elements:mathml-ms-2" href="https://w3c.github.io/mathml-core/#string-literal-ms" data-x-internal="mathml-ms">MathML <code>ms</code></a></li><li><a id="the-stack-of-open-elements:mathml-mtext-2" href="https://w3c.github.io/mathml-core/#text-mtext" data-x-internal="mathml-mtext">MathML <code>mtext</code></a></li><li><a id="the-stack-of-open-elements:mathml-annotation-xml-2" href="https://w3c.github.io/mathml-core/#dfn-annotation-xml" data-x-internal="mathml-annotation-xml">MathML <code>annotation-xml</code></a></li><li><a id="the-stack-of-open-elements:svg-foreignobject-2" href="https://w3c.github.io/svgwg/svg2-draft/embedded.html#elementdef-foreignObject" data-x-internal="svg-foreignobject">SVG <code>foreignObject</code></a></li><li><a id="the-stack-of-open-elements:svg-desc-2" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-desc" data-x-internal="svg-desc">SVG <code>desc</code></a></li><li><a id="the-stack-of-open-elements:svg-title-2" href="https://w3c.github.io/svgwg/svg2-draft/struct.html#elementdef-title" data-x-internal="svg-title">SVG <code>title</code></a></li></ul>
   </div>
 
   <div data-algorithm="">
   <p>The <a href="#stack-of-open-elements" id="the-stack-of-open-elements:stack-of-open-elements-11">stack of open elements</a> is said to <dfn id="has-an-element-in-list-item-scope">have a particular element in list item scope</dfn> when it <a href="#has-an-element-in-the-specific-scope" id="the-stack-of-open-elements:has-an-element-in-the-specific-scope-2">has that element in the specific scope</a> consisting of the following
   element types:</p>
 
-  <ul class="brief"><li>All the element types listed above for the <i id="the-stack-of-open-elements:has-an-element-in-scope"><a href="#has-an-element-in-scope">has an element in scope</a></i> algorithm.</li><li><code id="the-stack-of-open-elements:the-ol-element-2"><a href="#the-ol-element">ol</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-ul-element-2"><a href="#the-ul-element">ul</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
+  <ul class="brief"><li>All the element types listed above for the <i id="the-stack-of-open-elements:has-an-element-in-scope"><a href="#has-an-element-in-scope">has an element in scope</a></i> algorithm.</li><li><code id="the-stack-of-open-elements:the-ol-element-2"><a href="#the-ol-element">ol</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-5" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-ul-element-2"><a href="#the-ul-element">ul</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-6" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
   </div>
 
   <div data-algorithm="">
   <p>The <a href="#stack-of-open-elements" id="the-stack-of-open-elements:stack-of-open-elements-12">stack of open elements</a> is said to <dfn id="has-an-element-in-button-scope">have a particular element in button scope</dfn> when it <a href="#has-an-element-in-the-specific-scope" id="the-stack-of-open-elements:has-an-element-in-the-specific-scope-3">has that element in the specific scope</a> consisting of the following element
   types:</p>
 
-  <ul class="brief"><li>All the element types listed above for the <i id="the-stack-of-open-elements:has-an-element-in-scope-2"><a href="#has-an-element-in-scope">has an element in scope</a></i> algorithm.</li><li><code id="the-stack-of-open-elements:the-button-element-2"><a href="#the-button-element">button</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-3" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
+  <ul class="brief"><li>All the element types listed above for the <i id="the-stack-of-open-elements:has-an-element-in-scope-2"><a href="#has-an-element-in-scope">has an element in scope</a></i> algorithm.</li><li><code id="the-stack-of-open-elements:the-button-element-2"><a href="#the-button-element">button</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-7" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
   </div>
 
   <div data-algorithm="">
   <p>The <a href="#stack-of-open-elements" id="the-stack-of-open-elements:stack-of-open-elements-13">stack of open elements</a> is said to <dfn id="has-an-element-in-table-scope">have a particular element in table scope</dfn> when it <a href="#has-an-element-in-the-specific-scope" id="the-stack-of-open-elements:has-an-element-in-the-specific-scope-4">has that element in the specific scope</a> consisting of the following element
   types:</p>
 
-  <ul class="brief"><li><code id="the-stack-of-open-elements:the-html-element-7"><a href="#the-html-element">html</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-4" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-table-element-3"><a href="#the-table-element">table</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-5" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-template-element-3"><a href="#the-template-element">template</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-6" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
+  <ul class="brief"><li><code id="the-stack-of-open-elements:the-html-element-7"><a href="#the-html-element">html</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-8" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-table-element-3"><a href="#the-table-element">table</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-9" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li><li><code id="the-stack-of-open-elements:the-template-element-5"><a href="#the-template-element">template</a></code> in the <a id="the-stack-of-open-elements:html-namespace-2-10" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></li></ul>
   </div>
 
   <p>Nothing happens if at any time any of the elements in the <a href="#stack-of-open-elements" id="the-stack-of-open-elements:stack-of-open-elements-14">stack of open elements</a>
@@ -96819,9 +96867,9 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   <p>If the next few characters are:</p>
 
   <dl class="switch"><dt>Two U+002D HYPHEN-MINUS characters (-)</dt><dd>Consume those two characters, create a comment token whose data is the empty string, and
-   switch to the <a href="#comment-start-state" id="markup-declaration-open-state:comment-start-state">comment start state</a>.</dd><dt><a id="markup-declaration-open-state:ascii-case-insensitive" href="https://infra.spec.whatwg.org/#ascii-case-insensitive" data-x-internal="ascii-case-insensitive">ASCII case-insensitive</a> match for "<code>DOCTYPE</code>"</dt><dd>Consume those characters and switch to the <a href="#doctype-state" id="markup-declaration-open-state:doctype-state">DOCTYPE state</a>.</dd><dt>"<code>[CDATA[</code>"</dt><dd>Consume those characters. If there is an <a href="#adjusted-current-node" id="markup-declaration-open-state:adjusted-current-node">adjusted current node</a> and it is not
-   an element in the <a id="markup-declaration-open-state:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, then switch to the <a href="#cdata-section-state" id="markup-declaration-open-state:cdata-section-state">CDATA section
-   state</a>. Otherwise, this is a <a href="#parse-error-cdata-in-html-content" id="markup-declaration-open-state:parse-error-cdata-in-html-content">cdata-in-html-content</a> <a href="#parse-errors" id="markup-declaration-open-state:parse-errors">parse
+   switch to the <a href="#comment-start-state" id="markup-declaration-open-state:comment-start-state">comment start state</a>.</dd><dt><a id="markup-declaration-open-state:ascii-case-insensitive" href="https://infra.spec.whatwg.org/#ascii-case-insensitive" data-x-internal="ascii-case-insensitive">ASCII case-insensitive</a> match for "<code>DOCTYPE</code>"</dt><dd>Consume those characters and switch to the <a href="#doctype-state" id="markup-declaration-open-state:doctype-state">DOCTYPE state</a>.</dd><dt>"<code>[CDATA[</code>"</dt><dd>Consume those characters. If there is an <a href="#adjusted-current-node" id="markup-declaration-open-state:adjusted-current-node">adjusted current node</a> and its
+   <a href="#parser-namespace" id="markup-declaration-open-state:parser-namespace">parser namespace</a> is not the <a id="markup-declaration-open-state:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, then switch to the
+   <a href="#cdata-section-state" id="markup-declaration-open-state:cdata-section-state">CDATA section state</a>. Otherwise, this is a <a href="#parse-error-cdata-in-html-content" id="markup-declaration-open-state:parse-error-cdata-in-html-content">cdata-in-html-content</a> <a href="#parse-errors" id="markup-declaration-open-state:parse-errors">parse
    error</a>. Create a comment token whose data is "<code>[CDATA[</code>". Switch to
    the <a href="#bogus-comment-state" id="markup-declaration-open-state:bogus-comment-state">bogus comment state</a>.</dd><dt>Anything else</dt><dd>This is an <a href="#parse-error-incorrectly-opened-comment" id="markup-declaration-open-state:parse-error-incorrectly-opened-comment">incorrectly-opened-comment</a>
    <a href="#parse-errors" id="markup-declaration-open-state:parse-errors-2">parse error</a>. Create a comment token whose data is the empty string. Switch to the
@@ -97523,7 +97571,7 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   text</a> if the token is not a character token, and then follow the appropriate steps from the
   following list, known as the <dfn id="tree-construction-dispatcher">tree construction dispatcher</dfn>:</p>
 
-  <dl class="switch"><dt>If the <a href="#stack-of-open-elements" id="tree-construction:stack-of-open-elements">stack of open elements</a> is empty</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node">adjusted current node</a> is an element in the <a id="tree-construction:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-2">adjusted current node</a> is a <a href="#mathml-text-integration-point" id="tree-construction:mathml-text-integration-point">MathML text integration point</a> and the token is a start tag whose tag name is neither "mglyph" nor "malignmark"</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-3">adjusted current node</a> is a <a href="#mathml-text-integration-point" id="tree-construction:mathml-text-integration-point-2">MathML text integration point</a> and the token is a character token</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-4">adjusted current node</a> is a <a id="tree-construction:mathml-annotation-xml" href="https://w3c.github.io/mathml-core/#dfn-annotation-xml" data-x-internal="mathml-annotation-xml">MathML <code>annotation-xml</code></a> element and the token is a start tag whose tag name is "svg"</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-5">adjusted current node</a> is an <a href="#html-integration-point" id="tree-construction:html-integration-point">HTML integration point</a> and the token is a start tag</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-6">adjusted current node</a> is an <a href="#html-integration-point" id="tree-construction:html-integration-point-2">HTML integration point</a> and the token is a character token</dt><dt>If the token is an end-of-file token</dt><dd>Process the token according to the rules given in the section corresponding to the current
+  <dl class="switch"><dt>If the <a href="#stack-of-open-elements" id="tree-construction:stack-of-open-elements">stack of open elements</a> is empty</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node">adjusted current node</a>'s <a href="#parser-namespace" id="tree-construction:parser-namespace">parser namespace</a> is the <a id="tree-construction:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a></dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-2">adjusted current node</a> is a <a href="#mathml-text-integration-point" id="tree-construction:mathml-text-integration-point">MathML text integration point</a> and the token is a start tag whose tag name is neither "mglyph" nor "malignmark"</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-3">adjusted current node</a> is a <a href="#mathml-text-integration-point" id="tree-construction:mathml-text-integration-point-2">MathML text integration point</a> and the token is a character token</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-4">adjusted current node</a> is a <a id="tree-construction:mathml-annotation-xml" href="https://w3c.github.io/mathml-core/#dfn-annotation-xml" data-x-internal="mathml-annotation-xml">MathML <code>annotation-xml</code></a> element and the token is a start tag whose tag name is "svg"</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-5">adjusted current node</a> is an <a href="#html-integration-point" id="tree-construction:html-integration-point">HTML integration point</a> and the token is a start tag</dt><dt>If the <a href="#adjusted-current-node" id="tree-construction:adjusted-current-node-6">adjusted current node</a> is an <a href="#html-integration-point" id="tree-construction:html-integration-point-2">HTML integration point</a> and the token is a character token</dt><dt>If the token is an end-of-file token</dt><dd>Process the token according to the rules given in the section corresponding to the current
    <a href="#insertion-mode" id="tree-construction:insertion-mode">insertion mode</a> in HTML content.</dd><dt>Otherwise</dt><dd>Process the token according to the rules given in the section for parsing tokens <a href="#parsing-main-inforeign" id="tree-construction:parsing-main-inforeign">in foreign content</a>.</dd></dl>
   </div>
 
@@ -98506,9 +98554,15 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
             <code id="parsing-main-inhead:the-template-element-7"><a href="#the-template-element">template</a></code> inside <code id="parsing-main-inhead:the-body-element"><a href="#the-body-element">body</a></code>, without allowing a fragment parser
             targeting <code id="parsing-main-inhead:the-body-element-3"><a href="#the-body-element">body</a></code> to patch <code id="parsing-main-inhead:the-head-element-3"><a href="#the-head-element">head</a></code>.</p>
            </li><li><p>Let <var>success</var> be the result of <a href="#prepare-content-patching" id="parsing-main-inhead:prepare-content-patching-2">preparing content patching</a> given <var>scope</var>, <var>template</var>,
-           and the parser's <code id="parsing-main-inhead:document-5"><a href="#document">Document</a></code>.</p></li><li><p>If <var>success</var> is false, then <a href="#insert-an-element-at-the-adjusted-insertion-location" id="parsing-main-inhead:insert-an-element-at-the-adjusted-insertion-location-5">insert an element at the
+           and the parser.</p></li><li><p>If <var>success</var> is false, then <a href="#insert-an-element-at-the-adjusted-insertion-location" id="parsing-main-inhead:insert-an-element-at-the-adjusted-insertion-location-5">insert an element at the
            adjusted insertion location</a> with <var>template</var>,
-           <var>insertionLocation</var>, and true.</p></li></ol>
+           <var>insertionLocation</var>, and true.</p></li><li>
+            <p>Otherwise, if the <a href="#current-node" id="parsing-main-inhead:current-node-4">current node</a> is <var>template</var>:</p>
+
+            <ol><li><p>Pop the <a href="#current-template-insertion-mode" id="parsing-main-inhead:current-template-insertion-mode-2">current template insertion mode</a> off the <a href="#stack-of-template-insertion-modes" id="parsing-main-inhead:stack-of-template-insertion-modes-2">stack of
+             template insertion modes</a>.</p></li><li><p><a href="#push-a-template-insertion-mode" id="parsing-main-inhead:push-a-template-insertion-mode">Push a template insertion mode</a> given the parser and
+             <var>template</var>'s <a href="#template-content-namespace" id="parsing-main-inhead:template-content-namespace">template content namespace</a>.</p></li></ol>
+           </li></ol>
          </li><li><p>Otherwise, <a href="#insert-an-element-at-the-adjusted-insertion-location" id="parsing-main-inhead:insert-an-element-at-the-adjusted-insertion-location-6">insert an element at the adjusted insertion location</a> with
          <var>template</var>, <var>insertionLocation</var>, and true.</p></li></ol>
        </dd></dl>
@@ -98519,13 +98573,13 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
 
     <p>Otherwise, run these steps:</p>
 
-    <ol><li><p><a href="#generate-all-implied-end-tags-thoroughly" id="parsing-main-inhead:generate-all-implied-end-tags-thoroughly">Generate all implied end tags thoroughly</a>.</p></li><li><p>If the <a href="#current-node" id="parsing-main-inhead:current-node-4">current node</a> is not a <code id="parsing-main-inhead:the-template-element-9"><a href="#the-template-element">template</a></code> element, then this is a
+    <ol><li><p><a href="#generate-all-implied-end-tags-thoroughly" id="parsing-main-inhead:generate-all-implied-end-tags-thoroughly">Generate all implied end tags thoroughly</a>.</p></li><li><p>If the <a href="#current-node" id="parsing-main-inhead:current-node-5">current node</a> is not a <code id="parsing-main-inhead:the-template-element-9"><a href="#the-template-element">template</a></code> element, then this is a
      <a href="#parse-errors" id="parsing-main-inhead:parse-errors-3">parse error</a>.</p></li><li>
       <p>Let <var>template</var> be the last <code id="parsing-main-inhead:the-template-element-10"><a href="#the-template-element">template</a></code> element in the <a href="#stack-of-open-elements" id="parsing-main-inhead:stack-of-open-elements-11">stack of
       open elements</a>.</p>
 
       <p class="note">This is the <code id="parsing-main-inhead:the-template-element-11"><a href="#the-template-element">template</a></code> element that will be popped from the stack
-      below. It is not necessarily the <a href="#current-node" id="parsing-main-inhead:current-node-5">current node</a>, as the content of a
+      below. It is not necessarily the <a href="#current-node" id="parsing-main-inhead:current-node-6">current node</a>, as the content of a
       <code id="parsing-main-inhead:the-template-element-12"><a href="#the-template-element">template</a></code> element with a <code id="parsing-main-inhead:attr-template-for-2"><a href="#attr-template-for">for</a></code> attribute
       might have left an element open.</p>
      </li><li>
@@ -98537,7 +98591,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
        marker</a>.</p></li><li><p><a id="parsing-main-inhead:assert" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: <var>start</var> is not null.</p></li><li><p>If <var>start</var>'s <a id="parsing-main-inhead:parent-3" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is not null, then <a href="https://dom.spec.whatwg.org/#concept-node-remove" id="parsing-main-inhead:concept-node-remove" data-x-internal="concept-node-remove">remove</a> <var>start</var>.</p></li><li><p>If <var>end</var> is not null and <var>end</var>'s <a id="parsing-main-inhead:parent-4" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is not null,
        then <a href="https://dom.spec.whatwg.org/#concept-node-remove" id="parsing-main-inhead:concept-node-remove-2" data-x-internal="concept-node-remove">remove</a> <var>end</var>.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-target" id="parsing-main-inhead:insertion-target-2">insertion target</a> to null.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-start-marker" id="parsing-main-inhead:insertion-start-marker-2">insertion start marker</a> to null.</p></li><li><p>Set <var>template</var>'s <a href="#insertion-end-marker" id="parsing-main-inhead:insertion-end-marker-2">insertion end marker</a> to null.</p></li></ol>
      </li><li><p>Repeatedly <a href="#pop-the-current-node" id="parsing-main-inhead:pop-the-current-node-4">pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inhead:stack-of-open-elements-12">stack of open elements</a>
-     until a <code id="parsing-main-inhead:the-template-element-13"><a href="#the-template-element">template</a></code> element has been popped.</p></li><li><a href="#clear-the-list-of-active-formatting-elements-up-to-the-last-marker" id="parsing-main-inhead:clear-the-list-of-active-formatting-elements-up-to-the-last-marker">Clear the list of active formatting elements up to the last marker</a>.</li><li><p>Pop the <a href="#current-template-insertion-mode" id="parsing-main-inhead:current-template-insertion-mode-2">current template insertion mode</a> off the <a href="#stack-of-template-insertion-modes" id="parsing-main-inhead:stack-of-template-insertion-modes-2">stack of template
+     until a <code id="parsing-main-inhead:the-template-element-13"><a href="#the-template-element">template</a></code> element has been popped.</p></li><li><a href="#clear-the-list-of-active-formatting-elements-up-to-the-last-marker" id="parsing-main-inhead:clear-the-list-of-active-formatting-elements-up-to-the-last-marker">Clear the list of active formatting elements up to the last marker</a>.</li><li><p>Pop the <a href="#current-template-insertion-mode" id="parsing-main-inhead:current-template-insertion-mode-3">current template insertion mode</a> off the <a href="#stack-of-template-insertion-modes" id="parsing-main-inhead:stack-of-template-insertion-modes-3">stack of template
      insertion modes</a>.</p>
 
      </li><li><p><a href="#reset-the-insertion-mode-appropriately" id="parsing-main-inhead:reset-the-insertion-mode-appropriately">Reset the insertion mode appropriately</a>.</p></li></ol>
@@ -100255,21 +100309,30 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
    or "size"</dt><dt>An end tag whose tag name is "br", "p"</dt><dd>
     <p><a href="#parse-errors" id="parsing-main-inforeign:parse-errors-3">Parse error</a>.</p>
 
-    <p>While the <a href="#current-node" id="parsing-main-inforeign:current-node">current node</a> is not a <a href="#mathml-text-integration-point" id="parsing-main-inforeign:mathml-text-integration-point">MathML text integration point</a>, an
-    <a href="#html-integration-point" id="parsing-main-inforeign:html-integration-point">HTML integration point</a>, or an element in the <a id="parsing-main-inforeign:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, <a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node">pop
-    the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements">stack of open elements</a>.</p>
+    <p>Let <var>target</var> be the last element in the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements">stack of open elements</a> that is
+    a <a href="#mathml-text-integration-point" id="parsing-main-inforeign:mathml-text-integration-point">MathML text integration point</a>, an <a href="#html-integration-point" id="parsing-main-inforeign:html-integration-point">HTML integration point</a>, or an
+    element in the <a id="parsing-main-inforeign:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>.</p>
+
+    <p>If <var>target</var> is a <code id="parsing-main-inforeign:the-template-element"><a href="#the-template-element">template</a></code> element whose <a href="#template-content-namespace" id="parsing-main-inforeign:template-content-namespace">template content
+    namespace</a> is not the <a id="parsing-main-inforeign:html-namespace-2-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, then ignore the token and return.</p>
+
+    <p>While the <a href="#current-node" id="parsing-main-inforeign:current-node">current node</a> is not <var>target</var>, <a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node">pop the current
+    node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-2">stack of open elements</a>.</p>
 
     <p>Reprocess the token according to the rules given in the section corresponding to the current
     <a href="#insertion-mode" id="parsing-main-inforeign:insertion-mode">insertion mode</a> in HTML content.</p>
    </dd><dt>Any other start tag</dt><dd>
-    <p>If the <a href="#adjusted-current-node" id="parsing-main-inforeign:adjusted-current-node">adjusted current node</a> is an element in the <a id="parsing-main-inforeign:mathml-namespace" href="https://infra.spec.whatwg.org/#mathml-namespace" data-x-internal="mathml-namespace">MathML namespace</a>,
-    <a href="#adjust-mathml-attributes" id="parsing-main-inforeign:adjust-mathml-attributes">adjust MathML attributes</a> for the token. (This fixes the case of MathML attributes
-    that are not all lowercase.)</p>
+    <p>Let <var>namespace</var> be the <a href="#adjusted-current-node" id="parsing-main-inforeign:adjusted-current-node">adjusted current node</a>'s <a href="#parser-namespace" id="parsing-main-inforeign:parser-namespace">parser
+    namespace</a>.</p>
 
-    <p>If the <a href="#adjusted-current-node" id="parsing-main-inforeign:adjusted-current-node-2">adjusted current node</a> is an element in the <a id="parsing-main-inforeign:svg-namespace" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a>, and the
-    token's tag name is one of the ones in the first column of the following table, change the tag
-    name to the name given in the corresponding cell in the second column. (This fixes the case of
-    SVG elements that are not all lowercase.)</p>
+    <p>If <var>namespace</var> is the <a id="parsing-main-inforeign:mathml-namespace" href="https://infra.spec.whatwg.org/#mathml-namespace" data-x-internal="mathml-namespace">MathML namespace</a>, then <a href="#adjust-mathml-attributes" id="parsing-main-inforeign:adjust-mathml-attributes">adjust MathML
+    attributes</a> for the token. (This fixes the case of MathML attributes that are not all
+    lowercase.)</p>
+
+    <p>If <var>namespace</var> is the <a id="parsing-main-inforeign:svg-namespace" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a> and the token's tag name is one of
+    the ones in the first column of the following table, then change the tag name to the name
+    given in the corresponding cell in the second column. (This fixes the case of SVG elements that
+    are not all lowercase.)</p>
 
     <table><thead><tr><th> Tag name </th><th> Element name
      </th></tr></thead><tbody><tr><td> <code>altglyph</code> </td><td> <code>altGlyph</code>
@@ -100312,15 +100375,14 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
       </td></tr><tr><td> <code>textpath</code> </td><td> <code>textPath</code>
     </td></tr></tbody></table>
 
-    <p>If the <a href="#adjusted-current-node" id="parsing-main-inforeign:adjusted-current-node-3">adjusted current node</a> is an element in the <a id="parsing-main-inforeign:svg-namespace-2" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a>,
-    <a href="#adjust-svg-attributes" id="parsing-main-inforeign:adjust-svg-attributes">adjust SVG attributes</a> for the token. (This fixes the case of SVG attributes that
-    are not all lowercase.)</p>
+    <p>If <var>namespace</var> is the <a id="parsing-main-inforeign:svg-namespace-2" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a>, then <a href="#adjust-svg-attributes" id="parsing-main-inforeign:adjust-svg-attributes">adjust SVG
+    attributes</a> for the token. (This fixes the case of SVG attributes that are not all
+    lowercase.)</p>
 
     <p><a href="#adjust-foreign-attributes" id="parsing-main-inforeign:adjust-foreign-attributes">Adjust foreign attributes</a> for the token. (This fixes the use of namespaced
     attributes, in particular XLink in SVG.)</p>
 
-    <p><a href="#insert-a-foreign-element" id="parsing-main-inforeign:insert-a-foreign-element">Insert a foreign element</a> for the token, with the <a href="#adjusted-current-node" id="parsing-main-inforeign:adjusted-current-node-4">adjusted current
-    node</a>'s namespace.</p>
+    <p><a href="#insert-a-foreign-element" id="parsing-main-inforeign:insert-a-foreign-element">Insert a foreign element</a> for the token, with <var>namespace</var>.</p>
 
     <p>If the token has its <i id="parsing-main-inforeign:self-closing-flag"><a href="#self-closing-flag">self-closing flag</a></i> set, then run the appropriate steps from the
     following list:</p>
@@ -100329,13 +100391,13 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
       <p><a href="#acknowledge-self-closing-flag" id="parsing-main-inforeign:acknowledge-self-closing-flag">Acknowledge the token's <i>self-closing
       flag</i></a>, and then act as described in the steps for a "script" end tag below.</p>
      </dd><dt>Otherwise</dt><dd>
-      <p><a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-2">Pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-2">stack of open elements</a> and <a href="#acknowledge-self-closing-flag" id="parsing-main-inforeign:acknowledge-self-closing-flag-2">acknowledge the token's <i>self-closing flag</i></a>.</p>
+      <p><a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-2">Pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-3">stack of open elements</a> and <a href="#acknowledge-self-closing-flag" id="parsing-main-inforeign:acknowledge-self-closing-flag-2">acknowledge the token's <i>self-closing flag</i></a>.</p>
      </dd></dl>
    </dd><dt id="scriptForeignEndTag">An end tag whose tag name is "script", if the <a href="#current-node" id="parsing-main-inforeign:current-node-3">current
    node</a> is an <a id="parsing-main-inforeign:svg-script" href="https://w3c.github.io/svgwg/svg2-draft/interact.html#elementdef-script" data-x-internal="svg-script">SVG <code>script</code></a> element</dt><dd>
     <p>Let <var>script</var> be the <a href="#current-node" id="parsing-main-inforeign:current-node-4">current node</a>.</p>
 
-    <p><a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-3">Pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-3">stack of open elements</a>.</p>
+    <p><a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-3">Pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-4">stack of open elements</a>.</p>
 
     <p>Let the <var>old insertion point</var> have the same value as the current
     <a href="#insertion-point" id="parsing-main-inforeign:insertion-point">insertion point</a>. Let the <a href="#insertion-point" id="parsing-main-inforeign:insertion-point-2">insertion point</a> be just before the <a href="#next-input-character" id="parsing-main-inforeign:next-input-character">next
@@ -100372,13 +100434,25 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
 
     <ol><li><p>Initialize <var>node</var> to be the <a href="#current-node" id="parsing-main-inforeign:current-node-5">current node</a> (the bottommost
      node of the stack).</p></li><li><p>If <var>node</var>'s tag name, <a id="parsing-main-inforeign:converted-to-ascii-lowercase" href="https://infra.spec.whatwg.org/#ascii-lowercase" data-x-internal="converted-to-ascii-lowercase">converted to ASCII lowercase</a>, is
-     not the same as the tag name of the token, then this is a <a href="#parse-errors" id="parsing-main-inforeign:parse-errors-4">parse error</a>.</p></li><li><p><i>Loop</i>: If <var>node</var> is the topmost element in the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-4">stack of
+     not the same as the tag name of the token, then this is a <a href="#parse-errors" id="parsing-main-inforeign:parse-errors-4">parse error</a>.</p></li><li>
+      <p>If <var>node</var> is a <code id="parsing-main-inforeign:the-template-element-2"><a href="#the-template-element">template</a></code> element:</p>
+
+      <ol><li><p>If the token's tag name is "<code>template</code>", then process the token
+       <a href="#using-the-rules-for" id="parsing-main-inforeign:using-the-rules-for">using the rules for</a> the "<a href="#parsing-main-inhead" id="parsing-main-inforeign:parsing-main-inhead">in head</a>"
+       <a href="#insertion-mode" id="parsing-main-inforeign:insertion-mode-2">insertion mode</a>.</p></li><li><p>Return.</p></li></ol>
+     </li><li><p><i>Loop</i>: If <var>node</var> is the topmost element in the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-5">stack of
      open elements</a>, then return. (<a href="#fragment-case" id="parsing-main-inforeign:fragment-case">fragment case</a>)</p></li><li><p>If <var>node</var>'s tag name, <a id="parsing-main-inforeign:converted-to-ascii-lowercase-2" href="https://infra.spec.whatwg.org/#ascii-lowercase" data-x-internal="converted-to-ascii-lowercase">converted to ASCII lowercase</a>, is the same as
-     the tag name of the token, repeatedly <a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-4">pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-5">stack of
-     open elements</a> until <var>node</var> has been popped, and then return.</p></li><li><p>Set <var>node</var> to the previous entry in the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-6">stack of open
-     elements</a>.</p></li><li><p>If <var>node</var> is not an element in the <a id="parsing-main-inforeign:html-namespace-2-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, return
-     to the step labeled <i>loop</i>.</p></li><li><p>Otherwise, process the token according to the rules given in the section corresponding
-     to the current <a href="#insertion-mode" id="parsing-main-inforeign:insertion-mode-2">insertion mode</a> in HTML content.</p></li></ol>
+     the tag name of the token, repeatedly <a href="#pop-the-current-node" id="parsing-main-inforeign:pop-the-current-node-4">pop the current node</a> off the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-6">stack of
+     open elements</a> until <var>node</var> has been popped, and then return.</p></li><li><p>Set <var>node</var> to the previous entry in the <a href="#stack-of-open-elements" id="parsing-main-inforeign:stack-of-open-elements-7">stack of open
+     elements</a>.</p></li><li><p>If <var>node</var> is not an element in the <a id="parsing-main-inforeign:html-namespace-2-3" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a>, return
+     to the step labeled <i>loop</i>.</p></li><li>
+      <p>If <var>node</var> is a <code id="parsing-main-inforeign:the-template-element-3"><a href="#the-template-element">template</a></code> element:</p>
+
+      <ol><li><p>If the token's tag name is "<code>template</code>", then process the token
+       <a href="#using-the-rules-for" id="parsing-main-inforeign:using-the-rules-for-2">using the rules for</a> the "<a href="#parsing-main-inhead" id="parsing-main-inforeign:parsing-main-inhead-2">in head</a>"
+       <a href="#insertion-mode" id="parsing-main-inforeign:insertion-mode-3">insertion mode</a>.</p></li><li><p>Return.</p></li></ol>
+     </li><li><p>Process the token according to the rules given in the section corresponding to the
+     current <a href="#insertion-mode" id="parsing-main-inforeign:insertion-mode-4">insertion mode</a> in HTML content.</p></li></ol>
    </dd></dl>
   </div>
 
