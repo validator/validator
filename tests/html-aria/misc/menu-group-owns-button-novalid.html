@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en">
+<title>A button element that aria-owns on role=group in role=menu makes a child of the group</title>
+<div role="menu" aria-label="Lorem">
+  <div role="group" aria-label="Ipsum" aria-owns="dolor"></div>
+</div>
+<button type="button" id="dolor">Dolor</button>

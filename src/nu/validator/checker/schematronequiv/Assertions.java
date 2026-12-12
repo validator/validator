@@ -1091,6 +1091,19 @@ public class Assertions extends Checker {
             + " have “role=group”, “role=menuitem”, “role=menuitemcheckbox”,"
             + " “role=menuitemradio”, or “role=separator”.";
 
+    private static final String MENU_GROUP_CHILD_ERROR = "An element with"
+            + " “role=group” that is a descendant of an element with"
+            + " “role=menu” or “role=menubar” must contain only elements"
+            + " with “role=menuitem”, “role=menuitemcheckbox”, or"
+            + " “role=menuitemradio”.";
+
+    /**
+     * Allowed accessibility child roles of a role=group element that's an
+     * accessibility child of role=menu or role=menubar.
+     */
+    private static final Set<String> MENU_GROUP_CHILD_ROLES = Set.of(
+            "menuitem", "menuitemcheckbox", "menuitemradio");
+
     /**
      * Allowed accessibility child roles of role=menu and role=menubar.
      */
@@ -1903,6 +1916,10 @@ public class Assertions extends Checker {
      */
     private List<Element> disallowedMenuChildrenWithIds = new ArrayList<>();
 
+    private List<Element> disallowedMenuGroupChildrenWithIds = new ArrayList<>();
+
+    private Set<String> menuGroupOwnedIds = new HashSet<>();
+
     private LinkedHashSet<IdReference> formControlReferences = new LinkedHashSet<>();
 
     private LinkedHashSet<IdrefLocator> commandForReferences = new LinkedHashSet<>();
@@ -2303,6 +2320,24 @@ public class Assertions extends Checker {
                     || isMenuRole(ariaOwnerRoles.get(id))) {
                 err(MENU_CHILD_ERROR, child.getLocator());
                 reportedMenuChildIds.add(id);
+            }
+        }
+        // disallowed children of a role=group element in a menu that aria-owns
+        // doesn't make children of some element
+        for (Element child : disallowedMenuGroupChildrenWithIds) {
+            String id = child.getAttributes().getValue("", "id");
+            if (id == null || !ariaOwnerRoles.containsKey(id)) {
+                err(MENU_GROUP_CHILD_ERROR, child.getLocator());
+            }
+        }
+        // elements with disallowed roles that aria-owns on a role=group element
+        // in a menu makes children of that group
+        for (String id : menuGroupOwnedIds) {
+            String role = idRoles.get(id);
+            if (role != null && allIds.containsKey(id)
+                    && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN.contains(role)
+                    && !MENU_GROUP_CHILD_ROLES.contains(role)) {
+                err(MENU_GROUP_CHILD_ERROR, allIds.get(id).getLocator());
             }
         }
         // elements with disallowed roles that aria-owns on a role=menu or
@@ -2874,6 +2909,8 @@ public class Assertions extends Checker {
         idRoles.clear();
         ariaOwnerRoles.clear();
         disallowedMenuChildrenWithIds.clear();
+        disallowedMenuGroupChildrenWithIds.clear();
+        menuGroupOwnedIds.clear();
         ariaOwnsIdsByRole.clear();
         needsAriaOwner.clear();
         formControlReferences.clear();
@@ -5350,52 +5387,73 @@ public class Assertions extends Checker {
         //   role=group inside role=menu/menubar contains only
         //     role=menuitem/menuitemcheckbox/menuitemradio
         //   role=group inside role=tree contains only role=treeitem
-        if (roles != null && !roles.isEmpty()
-                && !roles.contains("none")
-                && !roles.contains("presentation")
-                && !roles.contains("generic")) {
-            StackNode roleParent = null;
-            StackNode roleGrandparent = null;
+        List<String> ownedRoles = roles;
+        if ((roles == null || roles.isEmpty())
+                && "http://www.w3.org/1999/xhtml" == uri) {
+            String implicit = implicitRole(localName, atts, parent);
+            if (implicit != null) {
+                ownedRoles = List.of(implicit);
+            }
+        }
+        if (ownedRoles != null && !ownedRoles.isEmpty()
+                && !ownedRoles.contains("none")
+                && !ownedRoles.contains("presentation")
+                && !ownedRoles.contains("generic")
+                && !isHiddenFromAccessibilityTree(atts)) {
+            // the nearest two ancestors whose roles (explicit or implicit)
+            // aren't transparent to accessibility children
+            String ownerRole = null;
+            String ownerOwnerRole = null;
+            boolean hidden = false;
             for (int i = 0; i < currentPtr; i++) {
                 StackNode a = stack[currentPtr - i];
-                if (a == null || a.roles == null || a.roles.isEmpty()) {
+                if (a == null) {
                     continue;
                 }
-                if (roleParent == null) {
-                    roleParent = a;
-                } else {
-                    roleGrandparent = a;
+                if (isHiddenFromAccessibilityTree(a.getAttributes())) {
+                    hidden = true;
                     break;
                 }
+                if (ownerOwnerRole != null) {
+                    continue;
+                }
+                String ancestorRole = elementRole(a.roles, a.getName(),
+                        a.getAttributes(), stack[currentPtr - i - 1]);
+                if (ancestorRole == null
+                        || ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN
+                                .contains(ancestorRole)) {
+                    continue;
+                }
+                if (ownerRole == null) {
+                    ownerRole = ancestorRole;
+                } else {
+                    ownerOwnerRole = ancestorRole;
+                }
             }
-            if (roleParent != null
-                    && roleParent.roles.contains("rowgroup")
-                    && !roles.contains("row")) {
+            if (!hidden && "rowgroup".equals(ownerRole)
+                    && !ownedRoles.contains("row")) {
                 err("An element that is a child of an element with"
                         + " “role=rowgroup” must have “role=row”.");
             }
-            if (roleParent != null && roleParent.roles.contains("group")
-                    && roleGrandparent != null) {
-                if ((roleGrandparent.roles.contains("menu")
-                        || roleGrandparent.roles.contains("menubar"))
-                        && !roles.contains("menuitem")
-                        && !roles.contains("menuitemcheckbox")
-                        && !roles.contains("menuitemradio")) {
-                    err("An element with “role=group” that is a"
-                            + " descendant of an element with"
-                            + " “role=menu” or “role=menubar” must"
-                            + " contain only elements with"
-                            + " “role=menuitem”,"
-                            + " “role=menuitemcheckbox”, or"
-                            + " “role=menuitemradio”.");
+            if (!hidden && "group".equals(ownerRole)
+                    && isMenuRole(ownerOwnerRole)
+                    && Collections.disjoint(ownedRoles,
+                            MENU_GROUP_CHILD_ROLES)) {
+                if (ids.isEmpty()) {
+                    err(MENU_GROUP_CHILD_ERROR);
+                } else {
+                    disallowedMenuGroupChildrenWithIds.add(new Element(
+                            new LocatorImpl(getDocumentLocator()), localName,
+                            new AttributesImpl(atts)));
                 }
-                if (roleGrandparent.roles.contains("tree")
-                        && !roles.contains("treeitem")) {
-                    err("An element with “role=group” that is a"
-                            + " descendant of an element with"
-                            + " “role=tree” must contain only"
-                            + " elements with “role=treeitem”.");
-                }
+            }
+            if (!hidden && "group".equals(ownerRole)
+                    && "tree".equals(ownerOwnerRole)
+                    && !ownedRoles.contains("treeitem")) {
+                err("An element with “role=group” that is a"
+                        + " descendant of an element with"
+                        + " “role=tree” must contain only"
+                        + " elements with “role=treeitem”.");
             }
         }
 
@@ -5414,7 +5472,7 @@ public class Assertions extends Checker {
             if (childRole != null
                     && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN.contains(
                             childRole)) {
-                StackNode roleParent = null;
+                String roleParentRole = null;
                 boolean hidden = false;
                 for (int i = 0; i < currentPtr; i++) {
                     StackNode a = stack[currentPtr - i];
@@ -5425,17 +5483,23 @@ public class Assertions extends Checker {
                         hidden = true;
                         break;
                     }
-                    if (roleParent == null && a.roles != null
-                            && !a.roles.isEmpty()
-                            && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN
-                                    .contains(a.roles.get(0))) {
-                        roleParent = a;
+                    if (roleParentRole == null) {
+                        String ancestorRole = elementRole(a.roles, a.getName(),
+                                a.getAttributes(), stack[currentPtr - i - 1]);
+                        if (ancestorRole != null
+                                && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN
+                                        .contains(ancestorRole)) {
+                            roleParentRole = ancestorRole;
+                        }
                     }
                 }
-                // the first role token is the element's role; any others are fallbacks
-                if (!hidden && roleParent != null
-                        && ("menu".equals(roleParent.roles.get(0))
-                                || "menubar".equals(roleParent.roles.get(0)))
+                String groupOwns = atts.getValue("", "aria-owns");
+                if (!hidden && isMenuRole(roleParentRole)
+                        && "group".equals(childRole) && groupOwns != null) {
+                    menuGroupOwnedIds.addAll(
+                            Arrays.asList(AttributeUtil.split(groupOwns)));
+                }
+                if (!hidden && isMenuRole(roleParentRole)
                         && !MENU_CHILD_ROLES.contains(childRole)) {
                     if (ids.isEmpty()) {
                         err(MENU_CHILD_ERROR);
