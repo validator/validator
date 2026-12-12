@@ -509,6 +509,7 @@ DEALINGS IN THE SOFTWARE.
     <fileset dir="${depsDir}/" includes="commons-logging-${commons-logging-version}.jar" />
     <fileset dir="${depsDir}/" includes="commons-logging-${commons-logging-version}-adaptesr.jar" />
     <fileset dir="${depsDir}/" includes="commons-logging-${commons-logging-version}-api.jar" />
+    <fileset dir="${depsDir}/" includes="slf4j-reload4j-${slf4j-reload4j-version}.jar" />
   </path>
 
   <target name="validator-split-core-jar" depends="validator-split-core">
