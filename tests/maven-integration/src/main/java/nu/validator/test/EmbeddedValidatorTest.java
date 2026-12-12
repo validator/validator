@@ -166,7 +166,7 @@ public class EmbeddedValidatorTest {
         Path file = Files.createTempFile("valid", ".html");
         Files.write(file, body);
         HttpServer server = HttpServer.create(
-                new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+                new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
         server.createContext("/valid.html", exchange -> {
             exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
             exchange.sendResponseHeaders(200, body.length);
