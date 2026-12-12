@@ -544,7 +544,7 @@ public class Assertions extends Checker {
     private static final String[] PHRASING_ONLY_ANCESTOR_ROLES = {
             "button", "img", "progressbar", "separator", "slider" };
 
-    private static final String[] HEADING_PROHIBITED_DESCENDANT_ROLES = {
+    private static final String[] PHRASING_PROHIBITED_DESCENDANT_ROLES = {
             "alert", "alertdialog", "application", "dialog", "directory",
             "document", "feed", "listbox", "log", "marquee", "math", "note",
             "status", "tabpanel", "timer", "toolbar" };
@@ -668,6 +668,9 @@ public class Assertions extends Checker {
 
     private static final int FIGURE_MASK = (1 << specialAncestorNumber(
             "figure"));
+
+    private static final int BUTTON_MASK = (1 << specialAncestorNumber(
+            "button"));
 
     private static final int H1_MASK = (1 << specialAncestorNumber("h1"));
 
@@ -3625,7 +3628,7 @@ public class Assertions extends Checker {
                             || (ancestorMask & H4_MASK) != 0
                             || (ancestorMask & H5_MASK) != 0
                             || (ancestorMask & H6_MASK) != 0)) {
-                for (String prohibitedRole : HEADING_PROHIBITED_DESCENDANT_ROLES) {
+                for (String prohibitedRole : PHRASING_PROHIBITED_DESCENDANT_ROLES) {
                     if (roles.contains(prohibitedRole)) {
                         err("An element with the attribute “role="
                                 + prohibitedRole + "” must not appear as a"
@@ -3633,6 +3636,21 @@ public class Assertions extends Checker {
                                 + " “h4”, “h5”, or “h6” element.");
                     }
                 }
+            }
+            // An interactive role gets the interactive-descendant error instead,
+            // and a selectedcontent element gets an error for any role at all
+            String effectiveRole = firstRoleToken(roles, role);
+            if (effectiveRole != null && "selectedcontent" != localName
+                    && Arrays.binarySearch(PHRASING_PROHIBITED_DESCENDANT_ROLES,
+                            effectiveRole) >= 0
+                    && Arrays.binarySearch(INTERACTIVE_ROLES, effectiveRole) < 0) {
+                String descendant = "An element with the attribute “role="
+                        + effectiveRole + "”";
+                if ((ancestorMask & BUTTON_MASK) != 0) {
+                    err(descendant + " must not appear as a descendant of the"
+                            + " “button” element.");
+                }
+                checkForPhrasingOnlyAncestorRole(descendant);
             }
             if (((ancestorMask & H1_MASK) != 0 || (ancestorMask & H2_MASK) != 0
                     || (ancestorMask & H3_MASK) != 0
