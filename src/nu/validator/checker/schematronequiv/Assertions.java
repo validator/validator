@@ -3921,13 +3921,11 @@ public class Assertions extends Checker {
                                 + " have any “role” value other than"
                                 + " “treeitem”.");
                             }
-                    if ((ancestorRoles.contains("listbox")
-                                || ancestorRoles.contains("list"))
+                    if (ancestorRoles.contains("listbox")
                             && !roles.contains("group")
                             && !roles.contains("option")) {
                         err("An “li” element that is a descendant of"
-                                + " a “role=listbox” element"
-                                + " or “role=list” element must not"
+                                + " a “role=listbox” element must not"
                                 + " have any “role” value other than"
                                 + " “group” or “option”.");
                             }
