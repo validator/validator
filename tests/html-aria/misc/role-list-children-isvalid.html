@@ -1,0 +1,15 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<title>Allowed and ignored children of role=list</title>
+<div role="list">
+  <div role="listitem">Lorem</div>
+  <div role="none"><span role="listitem">Ipsum</span></div>
+  <div hidden><h1>Dolor</h1></div>
+  <h2 aria-hidden="true">Sit</h2>
+  <h3 id="owned">Amet</h3>
+  <script></script>
+  <template><p>Consectetur</p></template>
+</div>
+<div role="region" aria-label="Lorem" aria-owns="owned"></div>
+<div role="list" aria-owns="item hidden"></div>
+<div role="listitem" id="item">Adipiscing</div>
+<h4 id="hidden" hidden>Elit</h4>

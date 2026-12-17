@@ -1091,6 +1091,9 @@ public class Assertions extends Checker {
             + " have “role=group”, “role=menuitem”, “role=menuitemcheckbox”,"
             + " “role=menuitemradio”, or “role=separator”.";
 
+    private static final String LIST_CHILD_ERROR = "An element that is a"
+            + " child of an element with “role=list” must have “role=listitem”.";
+
     private static final String MENU_GROUP_CHILD_ERROR = "An element with"
             + " “role=group” that is a descendant of an element with"
             + " “role=menu” or “role=menubar” must contain only elements"
@@ -1109,6 +1112,10 @@ public class Assertions extends Checker {
      */
     private static final Set<String> MENU_CHILD_ROLES = Set.of("group",
             "menuitem", "menuitemcheckbox", "menuitemradio", "separator");
+
+    private static final Map<String, Set<String>> ALLOWED_CHILD_ROLES = Map.of(
+            "list", Set.of("listitem"), "menu", MENU_CHILD_ROLES, "menubar",
+            MENU_CHILD_ROLES);
 
     /**
      * Roles that support aria-activedescendant: the ones it's used in, and the
@@ -1902,6 +1909,12 @@ public class Assertions extends Checker {
     private Map<String, String> idRoles = new HashMap<>();
 
     /**
+     * IDs of elements hidden from the accessibility tree, by themselves or by
+     * an ancestor.
+     */
+    private Set<String> hiddenIds = new HashSet<>();
+
+    /**
      * Maps each ID that an aria-owns attribute refers to, to the role of the
      * first element whose aria-owns refers to it (see elementRole()), or to
      * null if that element's role isn't known.
@@ -1909,12 +1922,13 @@ public class Assertions extends Checker {
     private Map<String, String> ariaOwnerRoles = new LinkedHashMap<>();
 
     /**
-     * Children of role=menu or role=menubar elements that have disallowed
-     * roles, and an ID, so that an aria-owns attribute could make them children
-     * of some other element instead: Each is reported in endDocument() unless
-     * an aria-owns attribute on an element that isn't a menu refers to its ID.
+     * Children with disallowed roles, and an ID, of elements whose children
+     * get checked, mapped to the role of their parent: Since an aria-owns
+     * attribute could make each a child of some other element instead, each is
+     * reported in endDocument() unless an aria-owns attribute on an element
+     * whose children get checked differently refers to its ID.
      */
-    private List<Element> disallowedMenuChildrenWithIds = new ArrayList<>();
+    private Map<Element, String> disallowedChildrenWithIds = new LinkedHashMap<>();
 
     private List<Element> disallowedMenuGroupChildrenWithIds = new ArrayList<>();
 
@@ -2158,6 +2172,14 @@ public class Assertions extends Checker {
         return "menu".equals(role) || "menubar".equals(role);
     }
 
+    private static Set<String> allowedChildRoles(String parentRole) {
+        return parentRole == null ? null : ALLOWED_CHILD_ROLES.get(parentRole);
+    }
+
+    private static String childRoleError(String parentRole) {
+        return isMenuRole(parentRole) ? MENU_CHILD_ERROR : LIST_CHILD_ERROR;
+    }
+
     /**
      * Returns true if an element is hidden from the accessibility tree by its
      * own attributes: a "hidden" attribute, or aria-hidden="true".
@@ -2311,15 +2333,19 @@ public class Assertions extends Checker {
             }
         }
 
-        // disallowed children of role=menu or role=menubar that aria-owns
-        // doesn't make children of some element that isn't a menu
-        Set<String> reportedMenuChildIds = new HashSet<>();
-        for (Element child : disallowedMenuChildrenWithIds) {
-            String id = child.getAttributes().getValue("", "id");
+        // disallowed children that aria-owns doesn't make children of some
+        // element whose children get checked differently
+        Set<String> reportedChildIds = new HashSet<>();
+        for (Map.Entry<Element, String> child : disallowedChildrenWithIds
+                .entrySet()) {
+            String id = child.getKey().getAttributes().getValue("", "id");
+            String error = childRoleError(child.getValue());
             if (id == null || !ariaOwnerRoles.containsKey(id)
-                    || isMenuRole(ariaOwnerRoles.get(id))) {
-                err(MENU_CHILD_ERROR, child.getLocator());
-                reportedMenuChildIds.add(id);
+                    || (allowedChildRoles(ariaOwnerRoles.get(id)) != null
+                            && error.equals(childRoleError(
+                                    ariaOwnerRoles.get(id))))) {
+                err(error, child.getKey().getLocator());
+                reportedChildIds.add(id);
             }
         }
         // disallowed children of a role=group element in a menu that aria-owns
@@ -2334,22 +2360,24 @@ public class Assertions extends Checker {
         // in a menu makes children of that group
         for (String id : menuGroupOwnedIds) {
             String role = idRoles.get(id);
-            if (role != null && allIds.containsKey(id)
+            if (role != null && allIds.containsKey(id) && !hiddenIds.contains(id)
                     && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN.contains(role)
                     && !MENU_GROUP_CHILD_ROLES.contains(role)) {
                 err(MENU_GROUP_CHILD_ERROR, allIds.get(id).getLocator());
             }
         }
-        // elements with disallowed roles that aria-owns on a role=menu or
-        // role=menubar element makes children of it
+        // elements with disallowed roles that aria-owns on an element whose
+        // children get checked makes children of it
         for (Map.Entry<String, String> owned : ariaOwnerRoles.entrySet()) {
             String id = owned.getKey();
             String role = idRoles.get(id);
-            if (isMenuRole(owned.getValue()) && role != null
-                    && !reportedMenuChildIds.contains(id)
+            Set<String> allowed = allowedChildRoles(owned.getValue());
+            if (allowed != null && role != null
+                    && !reportedChildIds.contains(id) && !hiddenIds.contains(id)
                     && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN.contains(role)
-                    && !MENU_CHILD_ROLES.contains(role) && allIds.containsKey(id)) {
-                err(MENU_CHILD_ERROR, allIds.get(id).getLocator());
+                    && !allowed.contains(role) && allIds.containsKey(id)) {
+                err(childRoleError(owned.getValue()),
+                        allIds.get(id).getLocator());
             }
         }
 
@@ -2907,8 +2935,9 @@ public class Assertions extends Checker {
         activeDescendantsWithAriaControls.clear();
         idParents.clear();
         idRoles.clear();
+        hiddenIds.clear();
         ariaOwnerRoles.clear();
-        disallowedMenuChildrenWithIds.clear();
+        disallowedChildrenWithIds.clear();
         disallowedMenuGroupChildrenWithIds.clear();
         menuGroupOwnedIds.clear();
         ariaOwnsIdsByRole.clear();
@@ -5458,11 +5487,13 @@ public class Assertions extends Checker {
         // ARIA: Authors MUST only add accessibility children with allowed roles
         // (https://w3c.github.io/aria/#mustContain). For role=menu and
         // role=menubar, those are group, menuitem, menuitemcheckbox,
-        // menuitemradio, and separator (https://w3c.github.io/aria/#menu). An
+        // menuitemradio, and separator (https://w3c.github.io/aria/#menu); for
+        // role=list, listitem (https://w3c.github.io/aria/#list). An
         // accessibility child can be a descendant, with only elements whose
         // role is generic or none in between, unless aria-owns makes it a child
         // of some other element. Hidden elements aren't accessibility children
-        // at all. An "li" element is left to the "li" checks above.
+        // at all. An "li" element is left to the "li" checks above, and the
+        // children of "ul", "ol", and "menu" elements to the schema.
         if ("li" != localName && !isHiddenFromAccessibilityTree(atts)) {
             String childRole = elementRole(roles,
                     "http://www.w3.org/1999/xhtml" == uri ? localName : null,
@@ -5471,6 +5502,7 @@ public class Assertions extends Checker {
                     && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN.contains(
                             childRole)) {
                 String roleParentRole = null;
+                String roleParentName = null;
                 boolean hidden = false;
                 for (int i = 0; i < currentPtr; i++) {
                     StackNode a = stack[currentPtr - i];
@@ -5488,6 +5520,7 @@ public class Assertions extends Checker {
                                 && !ROLES_TRANSPARENT_TO_ACCESSIBILITY_CHILDREN
                                         .contains(ancestorRole)) {
                             roleParentRole = ancestorRole;
+                            roleParentName = a.getName();
                         }
                     }
                 }
@@ -5497,55 +5530,21 @@ public class Assertions extends Checker {
                     menuGroupOwnedIds.addAll(
                             Arrays.asList(AttributeUtil.split(groupOwns)));
                 }
-                if (!hidden && isMenuRole(roleParentRole)
-                        && !MENU_CHILD_ROLES.contains(childRole)) {
+                Set<String> allowed = allowedChildRoles(roleParentRole);
+                if (!hidden && allowed != null && !allowed.contains(childRole)
+                        && !("list".equals(roleParentRole)
+                                && ("ul".equals(roleParentName)
+                                        || "ol".equals(roleParentName)
+                                        || "menu".equals(roleParentName)))) {
                     if (ids.isEmpty()) {
-                        err(MENU_CHILD_ERROR);
+                        err(childRoleError(roleParentRole));
                     } else {
-                        disallowedMenuChildrenWithIds.add(new Element(
+                        disallowedChildrenWithIds.put(new Element(
                                 new LocatorImpl(getDocumentLocator()),
-                                localName, new AttributesImpl(atts)));
+                                localName, new AttributesImpl(atts)),
+                                roleParentRole);
                     }
                 }
-            }
-        }
-
-        // ARIA 1.2 disallows “role=group” as an accessibility child
-        // of “role=list” (https://github.com/w3c/aria/commit/6166d99).
-        // Walk up to the nearest role-bearing ancestor (explicit or
-        // implicit role) and flag only if that ancestor is “role=list”.
-        // Plain elements with no role are transparent in the walk; an
-        // ancestor with role=listitem (or e.g. an <li>) interposes the
-        // relationship and so no error is reported in that case.
-        if (roles != null && roles.contains("group")) {
-            for (int i = 0; i < currentPtr; i++) {
-                StackNode ancestor = stack[currentPtr - i];
-                if (ancestor == null) {
-                    continue;
-                }
-                boolean ancestorIsList;
-                boolean ancestorHasAnyRole;
-                List<String> ancestorRoles = ancestor.roles;
-                if (ancestorRoles != null && !ancestorRoles.isEmpty()) {
-                    ancestorIsList = ancestorRoles.contains("list");
-                    ancestorHasAnyRole = true;
-                } else {
-                    String ancestorName = ancestor.getName();
-                    String implicitRole = ancestorName == null ? null
-                            : ELEMENTS_WITH_IMPLICIT_ROLE.get(ancestorName);
-                    ancestorIsList = "list".equals(implicitRole);
-                    ancestorHasAnyRole = implicitRole != null;
-                }
-                if (!ancestorHasAnyRole) {
-                    continue;
-                }
-                if (ancestorIsList) {
-                    err("An element with “role=group” must not"
-                            + " be a child of an element with"
-                            + " “role=list”.",
-                            getDocumentLocator());
-                }
-                break;
             }
         }
 
@@ -5585,10 +5584,19 @@ public class Assertions extends Checker {
             String elementRole = elementRole(roles,
                     "http://www.w3.org/1999/xhtml" == uri ? localName : null,
                     atts, parent);
+            boolean hidden = isHiddenFromAccessibilityTree(atts);
+            for (int i = 0; !hidden && i < currentPtr; i++) {
+                StackNode a = stack[currentPtr - i];
+                hidden = a != null
+                        && isHiddenFromAccessibilityTree(a.getAttributes());
+            }
             for (String id : ids.keySet()) {
                 idParents.putIfAbsent(id, parentId);
                 if (elementRole != null) {
                     idRoles.putIfAbsent(id, elementRole);
+                }
+                if (hidden) {
+                    hiddenIds.add(id);
                 }
             }
         }
