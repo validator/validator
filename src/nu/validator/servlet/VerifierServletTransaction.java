@@ -419,9 +419,7 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
 
     protected ImageCollector imageCollector;
 
-    private boolean externalSchema = false;
 
-    private boolean externalSchematron = false;
 
     private String schemaListForStats = null;
 
@@ -1452,65 +1450,50 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                 for (int i = 0; i < presetUrls.length; i++) {
                     if (presetUrls[i].equals(schemaListForStats)) {
                         preset = true;
-                        if (externalSchema || externalSchematron) {
-                            stats.incrementField(Statistics.Field.LOGIC_ERROR);
-                        } else {
-                            stats.incrementField(Statistics.Field.PRESET_SCHEMA);
-                            /*
-                             * XXX WARNING WARNING: These mappings correspond to
-                             * values in the presets.txt file in the validator
-                             * source repo. They might be bogus if a custom
-                             * presets file is used instead.
-                             */
-                            switch (i) {
-                                case 0:
-                                case 5:
-                                    stats.incrementField(Statistics.Field.HTML5_SCHEMA);
-                                    break;
-                                case 1:
-                                case 6:
-                                    stats.incrementField(Statistics.Field.HTML5_RDFA_LITE_SCHEMA);
-                                    break;
-                                case 2:
-                                    stats.incrementField(Statistics.Field.HTML4_STRICT_SCHEMA);
-                                    break;
-                                case 3:
-                                    stats.incrementField(Statistics.Field.HTML4_TRANSITIONAL_SCHEMA);
-                                    break;
-                                case 4:
-                                    stats.incrementField(Statistics.Field.HTML4_FRAMESET_SCHEMA);
-                                    break;
-                                case 7:
-                                    stats.incrementField(Statistics.Field.XHTML1_COMPOUND_SCHEMA);
-                                    break;
-                                case 8:
-                                    stats.incrementField(Statistics.Field.SVG_SCHEMA);
-                                    break;
-                                default:
-                                    stats.incrementField(Statistics.Field.LOGIC_ERROR);
-                                    break;
-                            }
+                        stats.incrementField(Statistics.Field.PRESET_SCHEMA);
+                        /*
+                         * XXX WARNING WARNING: These mappings correspond to
+                         * values in the presets.txt file in the validator
+                         * source repo. They might be bogus if a custom
+                         * presets file is used instead.
+                         */
+                        switch (i) {
+                            case 0:
+                            case 5:
+                                stats.incrementField(Statistics.Field.HTML5_SCHEMA);
+                                break;
+                            case 1:
+                            case 6:
+                                stats.incrementField(Statistics.Field.HTML5_RDFA_LITE_SCHEMA);
+                                break;
+                            case 2:
+                                stats.incrementField(Statistics.Field.HTML4_STRICT_SCHEMA);
+                                break;
+                            case 3:
+                                stats.incrementField(Statistics.Field.HTML4_TRANSITIONAL_SCHEMA);
+                                break;
+                            case 4:
+                                stats.incrementField(Statistics.Field.HTML4_FRAMESET_SCHEMA);
+                                break;
+                            case 7:
+                                stats.incrementField(Statistics.Field.XHTML1_COMPOUND_SCHEMA);
+                                break;
+                            case 8:
+                                stats.incrementField(Statistics.Field.SVG_SCHEMA);
+                                break;
+                            default:
+                                stats.incrementField(Statistics.Field.LOGIC_ERROR);
+                                break;
                         }
                         break;
                     }
                 }
-                if (!preset && !externalSchema) {
+                if (!preset) {
                     stats.incrementField(Statistics.Field.BUILT_IN_NON_PRESET);
                 }
             }
             if ("".equals(schemaUrls)) {
                 stats.incrementField(Statistics.Field.AUTO_SCHEMA);
-                if (externalSchema) {
-                    stats.incrementField(Statistics.Field.LOGIC_ERROR);
-                }
-            } else if (externalSchema) {
-                if (externalSchematron) {
-                    stats.incrementField(Statistics.Field.EXTERNAL_SCHEMA_SCHEMATRON);
-                } else {
-                    stats.incrementField(Statistics.Field.EXTERNAL_SCHEMA_NON_SCHEMATRON);
-                }
-            } else if (externalSchematron) {
-                stats.incrementField(Statistics.Field.LOGIC_ERROR);
             }
             if (request.getAttribute(
                     "http://validator.nu/properties/self-closing-tag-found") != null
@@ -1927,37 +1910,20 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
         int i = Arrays.binarySearch(preloadedSchemaUrls, url);
         if (i > -1) {
             Schema rv = preloadedSchemas[i];
-            if (options.contains(WrapProperty.ATTRIBUTE_OWNER)) {
-                if (rv instanceof CheckerSchema) {
-                    errorHandler.error(new SAXParseException(
-                            "A non-schema checker cannot be used as an attribute schema.",
-                            null, url, -1, -1));
-                    throw new IncorrectSchemaException();
-                } else {
-                    // ugly fall through
-                }
-            } else {
+            if (!options.contains(WrapProperty.ATTRIBUTE_OWNER)) {
                 return rv;
             }
+            if (rv instanceof CheckerSchema) {
+                errorHandler.error(new SAXParseException(
+                        "A non-schema checker cannot be used as an attribute schema.",
+                        null, url, -1, -1));
+                throw new IncorrectSchemaException();
+            }
         }
-
-        externalSchema  = true;
-
-        TypedInputSource schemaInput = (TypedInputSource) entityResolver.resolveEntity(
-                null, url);
-        SchemaReader sr = null;
-        if ("application/relax-ng-compact-syntax".equals(schemaInput.getType())) {
-            sr = CompactSchemaReader.getInstance();
-        } else {
-            sr = new AutoSchemaReader();
-        }
-        Schema sch = sr.createSchema(schemaInput, options);
-
-        if (Statistics.STATISTICS != null && "com.thaiopensource.validate.schematron.SchemaImpl".equals(sch.getClass().getName())) {
-            externalSchematron  = true;
-        }
-
-        return sch;
+        // A schema from a request-supplied URL is never loaded: Compiling one can run arbitrary code.
+        errorHandler.schemaError(
+                new SAXException("Only built-in schemas are supported."));
+        throw new CannotFindPresetSchemaException();
     }
 
     /**
