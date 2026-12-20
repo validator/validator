@@ -246,7 +246,6 @@ DEALINGS IN THE SOFTWARE.
       <zipfileset src="css-validator/css-validator.jar" unless:true="${jar-without-deps}"/>
 
       <zipfileset src="${jing-shaded-jar}" unless:true="${jar-without-deps}"/>
-      <zipfileset src="jing-trang/lib/saxon9.jar" unless:true="${jar-without-deps}"/>
 
       <zipfileset src="${depsDir}/commons-codec-${commons-codec-version}.jar" unless:true="${jar-without-deps}"/>
       <zipfileset src="${depsDir}/commons-fileupload2-core-${commons-fileupload-version}.jar" unless:true="${jar-without-deps}"/>
@@ -332,7 +331,6 @@ DEALINGS IN THE SOFTWARE.
       <lib file="${jarsDir}/langdetect.jar"/>
       <lib file="css-validator/css-validator.jar"/>
       <lib file="${jing-shaded-jar}"/>
-      <lib file="jing-trang/lib/saxon9.jar"/>
       <lib file="${depsDir}/commons-codec-${commons-codec-version}.jar"/>
       <lib file="${depsDir}/commons-fileupload2-core-${commons-fileupload-version}.jar"/>
       <lib file="${depsDir}/commons-fileupload2-jakarta-servlet6-${commons-fileupload-version}.jar"/>
@@ -787,7 +785,6 @@ DEALINGS IN THE SOFTWARE.
       <dependency groupId="isorelax" artifactId="isorelax" version="20030108"/>
       <dependency groupId="jakarta.servlet" artifactId="jakarta.servlet-api" version="${jakarta.servlet-api-version}"/>
       <dependency groupId="ch.qos.reload4j" artifactId="reload4j" version="${reload4j-version}" optional="true"/>
-      <dependency groupId="net.sf.saxon" artifactId="Saxon-HE" version="9.6.0-4"/>
       <dependency groupId="org.eclipse.jetty" artifactId="jetty-client" version="${jetty-version}"/>
       <dependency groupId="org.eclipse.jetty" artifactId="jetty-http" version="${jetty-version}"/>
       <dependency groupId="org.eclipse.jetty" artifactId="jetty-io" version="${jetty-version}"/>

@@ -440,7 +440,7 @@ def extrasJarPaths():
 
 def dependencyJarPaths():
     pathList = findFilesWithExtension(dependencyDir, "jar")
-    for jar in ["saxon9.jar", "isorelax.jar"]:
+    for jar in ["isorelax.jar"]:
         pathList += [os.path.join(jingTrangDir, "lib", jar)]
     ensureDirExists(extrasDir)
     pathList += findFilesWithExtension(extrasDir, "jar")
