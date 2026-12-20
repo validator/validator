@@ -7,7 +7,6 @@
   <depends module="rng-parse"/>
   <depends module="rng-validate"/>
   <depends module="nvdl"/>
-  <depends module="schematron"/>
   <depends module="picl"/>
   <jar>
     <manifest>
@@ -24,8 +23,6 @@
 	     provider="com.thaiopensource.relaxng.jarv.VerifierFactoryLoaderImpl"/>
     <service type="com.thaiopensource.validate.SchemaReaderFactory">
       <provider classname="com.thaiopensource.validate.jarv.JarvSchemaReaderFactory"/>
-      <provider classname="com.thaiopensource.validate.schematron.NewSaxonSchemaReaderFactory"/>
-      <provider classname="com.thaiopensource.validate.schematron.SchematronSchemaReaderFactory"/>
     </service>
     <service type="com.thaiopensource.validate.auto.SchemaReceiverFactory">
       <provider classname="com.thaiopensource.validate.rng.SAXSchemaReceiverFactory"/>
