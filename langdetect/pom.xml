@@ -11,7 +11,7 @@
 
     <name>langdetect</name>
     <description>Fork of the com.cybozu.labs.langdetect language-detection library</description>
-    <url>https://github.com/validator/language-detection</url>
+    <url>https://github.com/validator/validator/tree/main/langdetect</url>
     <licenses>
       <license>
         <name>Apache License, Version 2.0</name>
@@ -38,12 +38,12 @@
 
     <issueManagement>
       <system>GitHub Issues</system>
-      <url>https://github.com/validator/language-detection/issues</url>
+      <url>https://github.com/validator/validator/issues</url>
     </issueManagement>
     <scm>
-      <connection>scm:git:git://github.com/validator/language-detection.git</connection>
-      <developerConnection>scm:git:git://github.com/validator/language-detection.git</developerConnection>
-      <url>https://github.com/validator/language-detection</url>
+      <connection>scm:git:https://github.com/validator/validator.git</connection>
+      <developerConnection>scm:git:https://github.com/validator/validator.git</developerConnection>
+      <url>https://github.com/validator/validator/tree/main/langdetect</url>
     </scm>
 
     <dependencies>

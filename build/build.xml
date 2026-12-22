@@ -760,8 +760,8 @@ DEALINGS IN THE SOFTWARE.
         distribution="repo"
         url="https://raw.githubusercontent.com/validator/validator/main/LICENSE"/>
       <scm
-        connection="scm:git:git://github.com/validator/validator.git"
-        developerConnection="scm:git:git://github.com/validator/validator.git"
+        connection="scm:git:https://github.com/validator/validator.git"
+        developerConnection="scm:git:https://github.com/validator/validator.git"
         url="https://github.com/validator/validator"/>
       <issueManagement
         system="GitHub Issues"
