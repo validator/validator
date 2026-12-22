@@ -1,5 +1,8 @@
 # The Nu Html Checker (vnu)
 
+> [!CAUTION]
+> **If you run your own instance of the checker as a web service, upgrade it to 26.12.22 or later.** Earlier versions have a critical vulnerability that lets anyone who can send requests to the service run commands on your server. See [the security advisory](https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr) for details and workarounds.
+
 With the Nu Html Checker (vnu), you can:
 
 - [catch unintended mistakes in your HTML, CSS, and SVG][1]
