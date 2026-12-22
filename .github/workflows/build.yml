@@ -670,6 +670,10 @@ jobs:
           max_attempts=3
           attempt=1
           until python checker.py maven-release; do
+            if [ $? -eq 3 ]; then
+              echo "::error::Maven Central didn't accept the release"
+              exit 1
+            fi
             if [ $attempt -ge $max_attempts ]; then
               echo "::error::Maven release failed after $max_attempts attempts"
               exit 1

@@ -30,10 +30,10 @@ import xml.etree.ElementTree as ET
 try:
     from urllib.request import urlopen, Request
     from urllib.error import URLError, HTTPError
-    from http.client import BadStatusLine
+    from http.client import BadStatusLine, HTTPException
 except ImportError:
     from urllib2 import urlopen, Request, URLError, HTTPError
-    from httplib import BadStatusLine
+    from httplib import BadStatusLine, HTTPException
 import socket
 import re
 try:
@@ -154,6 +154,12 @@ os.environ["PYTHONIOENCODING"] = "utf-8"
 javaTargetVersion = '11'
 dockerCmd = 'docker'
 curlCmd = 'curl'
+mavenPublisherUrl = 'https://central.sonatype.com/api/v1/publisher'
+# The release workflow doesn't retry after this exit status, since a retry
+# would upload the same bundle again.
+mavenDeploymentFailedStatus = 3
+mavenPollSeconds = 15
+mavenValidationTimeoutSeconds = 20 * 60
 makeCmd = 'make'
 tarCmd = 'tar'
 scpCmd = 'scp'
@@ -1191,12 +1197,46 @@ class Release():
         if self.checkMavenCentralVersion():
             return
         self.createMavenBundle()
-        cmd = f"""{curlCmd} --request POST \
-             --form "bundle=@{distDir}/validator-{self.version}-bundle.jar" \
-             --header "Authorization: Bearer {os.getenv("MAVEN_USER_TOKEN")}" \
-             "https://central.sonatype.com/api/v1/publisher/upload?name=validator-{self.version}&publishingType=AUTOMATIC"
-             """  # nopep8
-        runCmdFromString(cmd)
+        bundle = f"{distDir}/validator-{self.version}-bundle.jar"
+        print(f"Uploading {bundle} to Maven Central", flush=True)
+        deploymentId = subprocess.check_output([
+            curlCmd, "--fail-with-body", "--silent", "--show-error",
+            "--request", "POST", "--form", f"bundle=@{bundle}",
+            "--header", "@-",
+            f"{mavenPublisherUrl}/upload?name=validator-{self.version}"
+            "&publishingType=AUTOMATIC"],
+            input=b"Authorization: Bearer %s"
+            % os.getenv("MAVEN_USER_TOKEN", "").encode()).decode().strip()
+        print(f"Deployment ID: {deploymentId}", flush=True)
+        self.waitForMavenCentralValidation(deploymentId)
+
+    def waitForMavenCentralValidation(self, deploymentId):
+        """Exit with mavenDeploymentFailedStatus if the deployment fails."""
+        request = Request(
+            f"{mavenPublisherUrl}/status?id={deploymentId}", data=b"",
+            headers={"Authorization":
+                     f"Bearer {os.getenv('MAVEN_USER_TOKEN')}"})
+        state = None
+        deadline = time.time() + mavenValidationTimeoutSeconds
+        while time.time() < deadline:
+            try:
+                with urlopen(request, timeout=30) as response:
+                    deployment = json.loads(response.read())
+            except (OSError, HTTPException, ValueError) as e:
+                print(f"Could not get the deployment status: {e}", flush=True)
+            else:
+                if deployment.get("deploymentState") != state:
+                    state = deployment.get("deploymentState")
+                    print(f"Deployment state: {state}", flush=True)
+                if state in ("PUBLISHING", "PUBLISHED"):
+                    return
+                if state == "FAILED":
+                    print("Maven Central rejected the deployment:")
+                    print(json.dumps(deployment.get("errors"), indent=2))
+                    sys.exit(mavenDeploymentFailedStatus)
+            time.sleep(mavenPollSeconds)
+        print("Timed out waiting for Maven Central to check the deployment.")
+        sys.exit(mavenDeploymentFailedStatus)
 
     def installNpm(self,):
         print("npmjs package version: " + self.version)
