@@ -675,6 +675,10 @@ DEALINGS IN THE SOFTWARE.
     </jar>
   </target>
 
+  <!-- Only JDK 23 and later have the option to leave out the fonts. -->
+  <condition property="javadoc-fonts-param" value="--no-fonts" else="">
+    <javaversion atleast="23"/>
+  </condition>
   <target name="validator-javadoc-jar"
           depends="
           validator-emitters,
@@ -692,7 +696,7 @@ DEALINGS IN THE SOFTWARE.
           jing-javadoc-jar,
           langdetect-javadoc-jar">
     <property name="javadoc-dir" value="${dist}/javadoc" />
-    <javadoc destdir="${javadoc-dir}" additionalparam="-Xdoclint:none" classpathref="validator.classpath">
+    <javadoc destdir="${javadoc-dir}" additionalparam="-Xdoclint:none ${javadoc-fonts-param}" classpathref="validator.classpath">
       <fileset dir="${validator.basedir}/src">
         <exclude name="META-INF/**"/>
         <exclude name="nu/validator/datatype/data/encodings.json"/>
@@ -902,7 +906,7 @@ DEALINGS IN THE SOFTWARE.
     <ant dir="${cssvalidator.basedir}" antfile="build.xml" target="clean" inheritAll="false"/>
   </target>
   <target name="cssvalidator-javadoc-jar">
-    <javadoc destdir="${javadoc-dir}" additionalparam="-html5 -Xdoclint:none">
+    <javadoc destdir="${javadoc-dir}" additionalparam="-html5 -Xdoclint:none ${javadoc-fonts-param}">
       <fileset dir="${cssvalidator-src}"/>
     </javadoc>
     <jar destfile="${cssvalidator-javadoc-jar}">
@@ -948,7 +952,7 @@ DEALINGS IN THE SOFTWARE.
   </target>
   <target name="galimatias-javadoc-jar">
     <javadoc destdir="${javadoc-dir}"
-             additionalparam="-html5 -Xdoclint:none"
+             additionalparam="-html5 -Xdoclint:none ${javadoc-fonts-param}"
              classpathref="galimatias.classpath">
       <fileset dir="${galimatias-src}"/>
     </javadoc>
@@ -1018,7 +1022,7 @@ DEALINGS IN THE SOFTWARE.
   </target>
   <target name="htmlparser-javadoc-jar" depends="htmlparser-process-sources">
     <javadoc destdir="${javadoc-dir}"
-             additionalparam="-html5 -Xdoclint:none"
+             additionalparam="-html5 -Xdoclint:none ${javadoc-fonts-param}"
              classpathref="htmlparser.classpath">
       <fileset dir="${htmlparser.build.basedir}/realsrc">
         <include name="**/*.java"/>
@@ -1065,7 +1069,7 @@ DEALINGS IN THE SOFTWARE.
     <delete file="${jing-shaded-jar}"/>
   </target>
   <target name="jing-javadoc-jar">
-    <javadoc destdir="${javadoc-dir}" additionalparam="-html5 -Xdoclint:none">
+    <javadoc destdir="${javadoc-dir}" additionalparam="-html5 -Xdoclint:none ${javadoc-fonts-param}">
       <fileset dir="${jing-util-src}"/>
       <fileset dir="${jing-datatype-src}"/>
       <fileset dir="${jing-validate-src}"/>
@@ -1128,7 +1132,7 @@ DEALINGS IN THE SOFTWARE.
   </target>
   <target name="langdetect-javadoc-jar">
     <javadoc destdir="${javadoc-dir}"
-             additionalparam="-html5 -Xdoclint:none"
+             additionalparam="-html5 -Xdoclint:none ${javadoc-fonts-param}"
              classpathref="langdetect.classpath">
       <fileset dir="${langdetect-src}"/>
     </javadoc>
