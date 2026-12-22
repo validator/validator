@@ -1105,7 +1105,11 @@ class Release():
         # Write back the modified content
         with open(moduleInfoPath, 'w') as f:
             f.write('\n'.join(filteredLines))
-            f.write('\n    uses org.eclipse.jetty.http.HttpFieldPreEncoder;\n')
+            # An unqualified export makes vnu a default root module, so the
+            # image's java finds nu.validator.servlet.Main by class name alone.
+            f.write('\n    exports nu.validator.client;\n')
+            f.write('    exports nu.validator.servlet;\n')
+            f.write('    uses org.eclipse.jetty.http.HttpFieldPreEncoder;\n')
             f.write('    uses jakarta.json.spi.JsonProvider;\n')
             f.write('}\n')
         runCmd([javacCmd, '-nowarn', '--patch-module', 'vnu=' + vnuJar,
