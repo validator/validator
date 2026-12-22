@@ -1291,7 +1291,7 @@ class Release():
             sys.exit(1)
         args = getRunArgs(str(int(heapSize) * 1024))
         daemon = subprocess.Popen([javaCmd, ] + args)
-        waitUntilServiceIsReady()
+        waitUntilServiceIsReady(daemon)
         self.checkUrlWithService(url)
         daemon.terminate()
         waitUntilServiceIsDown()
@@ -1312,7 +1312,7 @@ class Release():
         args = getRunArgs(str(int(heapSize) * 1024), "image")
         daemon = subprocess.Popen([os.path.join(distDir, self.vnuImageDirname,
                                                 "bin", "java")] + args)
-        waitUntilServiceIsReady()
+        waitUntilServiceIsReady(daemon)
         self.checkUrlWithService(url)
         daemon.terminate()
         waitUntilServiceIsDown()
@@ -1496,7 +1496,7 @@ class Release():
             stopPort = _s.getsockname()[1]
         args.append(str(stopPort))
         daemon = subprocess.Popen([javaCmd, ] + args)
-        waitUntilServiceIsReady()
+        waitUntilServiceIsReady(daemon)
         try:
             playwrightCmd = playwrightCommand() + ["test",
                              "--project=chromium"]
@@ -2189,16 +2189,18 @@ def splitHostSpec(spec):
     return (spec[0:index], spec[index:])
 
 
-def waitUntilServiceIsReady():
+def waitUntilServiceIsReady(daemon):
     if shutil.which("nc"):
-        isReady = False
-        while (isReady is False):
-            isReady = True
+        while True:
+            if daemon.poll() is not None:
+                print("The checker service exited with status %d before"
+                      " it was ready." % daemon.returncode)
+                sys.exit(1)
             try:
                 subprocess.run(["nc", "-z", bindAddress, portNumber],
                                check=True)
+                return
             except Exception:
-                isReady = False
                 time.sleep(1)
     else:
         # TODO: Support an equivalent command on Windows
