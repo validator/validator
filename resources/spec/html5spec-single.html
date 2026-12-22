@@ -13,7 +13,7 @@
   <script crossorigin="" defer="" src="https://resources.whatwg.org/commit-snapshot-shortcut-key.js"></script>
   <header id="head" class="head with-buttons">
    <a href="https://whatwg.org/" class="logo"><img width="100" alt="WHATWG" crossorigin="" class="darkmode-aware" src="https://resources.whatwg.org/logo.svg" height="100"></a>
-   <hgroup><h1 class="allcaps">HTML</h1><p id="living-standard">Living Standard — Last Updated <span class="pubdate">16 December 2026</span></p></hgroup>
+   <hgroup><h1 class="allcaps">HTML</h1><p id="living-standard">Living Standard — Last Updated <span class="pubdate">21 December 2026</span></p></hgroup>
    
    <nav>
     
@@ -32,7 +32,7 @@
     <div>
      <a href="https://github.com/whatwg/html" class="changes"><span><strong>Contribute on GitHub</strong> <code>whatwg/html repository</code></span></a>
      <a href="https://github.com/whatwg/html/commits" class="changes"><span><strong>Commits</strong> <code>on GitHub</code></span></a>
-     <a id="commit-snapshot-link" href="/commit-snapshots/25e12555fc0c5d7156fa37c4f558dec238393625/" class="changes" title="You can also press the 'y' key"><span><strong>Snapshot</strong> <code>as of this commit</code></span></a>
+     <a id="commit-snapshot-link" href="/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/" class="changes" title="You can also press the 'y' key"><span><strong>Snapshot</strong> <code>as of this commit</code></span></a>
     </div>
     <div>
      <a href="https://github.com/whatwg/html/issues" class="feedback"><span><strong>Open Issues</strong> <code>filed on GitHub</code></span></a>
@@ -4818,7 +4818,7 @@ a<c- p="">.</c->setAttribute<c- p="">(</c-><c- t="">'href'</c-><c- p="">,</c-> <
   define the <dfn id="cors-settings-attribute-credentials-mode" data-export="">CORS settings attribute credentials mode</dfn> for a given <a href="#cors-settings-attribute" id="cors-settings-attributes:cors-settings-attribute-3">CORS
   settings attribute</a> to be determined by switching on the attribute's state:</p>
 
-  <dl class="switch"><dt><a href="#attr-crossorigin-none" id="cors-settings-attributes:attr-crossorigin-none">No CORS</a></dt><dt><a href="#attr-crossorigin-anonymous" id="cors-settings-attributes:attr-crossorigin-anonymous-2">Anonymous</a></dt><dd>"<code>same-origin</code>"</dd><dt><a href="#attr-crossorigin-none" id="cors-settings-attributes:attr-crossorigin-none-2">Use Credentials</a></dt><dd>"<code>include</code>"</dd></dl>
+  <dl class="switch"><dt><a href="#attr-crossorigin-none" id="cors-settings-attributes:attr-crossorigin-none">No CORS</a></dt><dt><a href="#attr-crossorigin-anonymous" id="cors-settings-attributes:attr-crossorigin-anonymous-2">Anonymous</a></dt><dd>"<code>same-origin</code>"</dd><dt><a href="#attr-crossorigin-use-credentials" id="cors-settings-attributes:attr-crossorigin-use-credentials">Use Credentials</a></dt><dd>"<code>include</code>"</dd></dl>
   </div>
 
 
@@ -7581,13 +7581,19 @@ o<c- p="">.</c->myself <c- o="">=</c-> o<c- p="">;</c-></code></pre>
   <a href="#html-parser" id="reporting-document-loading-status:html-parser-2">HTML parser</a> or an <a href="#xml-parser" id="reporting-document-loading-status:xml-parser">XML parser</a> that has not yet been <a href="#stop-parsing" id="reporting-document-loading-status:stop-parsing">stopped</a> or <a href="#abort-a-parser" id="reporting-document-loading-status:abort-a-parser">aborted</a>.</p>
   </div>
 
+  <p>A <code id="reporting-document-loading-status:document-9"><a href="#document">Document</a></code> has <dfn id="active-streaming-html-parsers">active streaming HTML parsers</dfn>, an <a href="https://infra.spec.whatwg.org/#ordered-set" id="reporting-document-loading-status:set" data-x-internal="set">ordered set</a> of <a href="#html-parser" id="reporting-document-loading-status:html-parser-3">HTML parsers</a>, initially
+  empty.</p>
+
+  <p>A <code id="reporting-document-loading-status:document-10"><a href="#document">Document</a></code> has a boolean <dfn id="concept-document-destroyed">destroyed</dfn>,
+  initially false.</p>
+
   <hr>
 
-  <p>A <code id="reporting-document-loading-status:document-9"><a href="#document">Document</a></code> has a <a href="#document-load-timing-info" id="reporting-document-loading-status:document-load-timing-info">document load timing info</a> <dfn data-dfn-for="Document" id="load-timing-info" data-export="">load timing info</dfn>.</p>
+  <p>A <code id="reporting-document-loading-status:document-11"><a href="#document">Document</a></code> has a <a href="#document-load-timing-info" id="reporting-document-loading-status:document-load-timing-info">document load timing info</a> <dfn data-dfn-for="Document" id="load-timing-info" data-export="">load timing info</dfn>.</p>
 
-  <p>A <code id="reporting-document-loading-status:document-10"><a href="#document">Document</a></code> has a <a href="#document-unload-timing-info" id="reporting-document-loading-status:document-unload-timing-info">document unload timing info</a> <dfn data-dfn-for="Document" id="previous-document-unload-timing" data-export="">previous document unload timing</dfn>.</p>
+  <p>A <code id="reporting-document-loading-status:document-12"><a href="#document">Document</a></code> has a <a href="#document-unload-timing-info" id="reporting-document-loading-status:document-unload-timing-info">document unload timing info</a> <dfn data-dfn-for="Document" id="previous-document-unload-timing" data-export="">previous document unload timing</dfn>.</p>
 
-  <p>A <code id="reporting-document-loading-status:document-11"><a href="#document">Document</a></code> has a boolean <dfn id="was-created-via-cross-origin-redirects" data-export="">was created via cross-origin redirects</dfn>,
+  <p>A <code id="reporting-document-loading-status:document-13"><a href="#document">Document</a></code> has a boolean <dfn id="was-created-via-cross-origin-redirects" data-export="">was created via cross-origin redirects</dfn>,
   initially false.</p>
 
   <p>The <dfn id="document-load-timing-info" data-export="">document load timing info</dfn> <a id="reporting-document-loading-status:struct" href="https://infra.spec.whatwg.org/#struct" data-x-internal="struct">struct</a> has the following <a href="https://infra.spec.whatwg.org/#struct-item" id="reporting-document-loading-status:struct-item" data-x-internal="struct-item">items</a>:</p>
@@ -24698,7 +24704,7 @@ Noodliness do you wish to reach out for?<c- p="">&lt;/</c-><c- f="">p</c-><c- p=
 
   <div data-algorithm="">
   <p>Whenever an <code id="the-embed-element:the-embed-element-5"><a href="#the-embed-element">embed</a></code> element that was not <a href="#concept-embed-active" id="the-embed-element:concept-embed-active">potentially active</a> becomes <a href="#concept-embed-active" id="the-embed-element:concept-embed-active-2">potentially active</a>, and whenever a <a href="#concept-embed-active" id="the-embed-element:concept-embed-active-3">potentially active</a> <code id="the-embed-element:the-embed-element-6"><a href="#the-embed-element">embed</a></code> element that is
-  remaining <a href="#concept-embed-active" id="the-embed-element:concept-embed-active-4">potentially active</a> has its <code id="the-embed-element:attr-embed-type-6"><a href="#attr-embed-type">src</a></code> attribute set, changed, or removed or its <code id="the-embed-element:attr-embed-type-7"><a href="#attr-embed-type">type</a></code> attribute set, changed, or removed, the user agent must
+  remaining <a href="#concept-embed-active" id="the-embed-element:concept-embed-active-4">potentially active</a> has its <code id="the-embed-element:attr-embed-src-8"><a href="#attr-embed-src">src</a></code> attribute set, changed, or removed or its <code id="the-embed-element:attr-embed-type-6"><a href="#attr-embed-type">type</a></code> attribute set, changed, or removed, the user agent must
   <a href="#queue-an-element-task" id="the-embed-element:queue-an-element-task">queue an element task</a> on the <dfn id="embed-task-source">embed task source</dfn> given the element
   to run <a href="#the-embed-element-setup-steps" id="the-embed-element:the-embed-element-setup-steps">the <code>embed</code> element setup steps</a> for that element.</p>
   </div>
@@ -24709,10 +24715,10 @@ Noodliness do you wish to reach out for?<c- p="">&lt;/</c-><c- f="">p</c-><c- p=
 
   <ol><li><p>If another <a href="#concept-task" id="the-embed-element:concept-task">task</a> has since been queued to run <a href="#the-embed-element-setup-steps" id="the-embed-element:the-embed-element-setup-steps-2">the
    <code>embed</code> element setup steps</a> for <var>element</var>, then return.</p></li><li>
-    <p>If <var>element</var> has a <code id="the-embed-element:attr-embed-src-8"><a href="#attr-embed-src">src</a></code> attribute set:</p>
+    <p>If <var>element</var> has a <code id="the-embed-element:attr-embed-src-9"><a href="#attr-embed-src">src</a></code> attribute set:</p>
 
     <ol><li><p>Let <var>url</var> be the result of <a href="#encoding-parsing-a-url" id="the-embed-element:encoding-parsing-a-url">encoding-parsing a URL</a> given
-     <var>element</var>'s <code id="the-embed-element:attr-embed-src-9"><a href="#attr-embed-src">src</a></code> attribute's value, relative to
+     <var>element</var>'s <code id="the-embed-element:attr-embed-src-10"><a href="#attr-embed-src">src</a></code> attribute's value, relative to
      <var>element</var>'s <a id="the-embed-element:node-document-2" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>.</p></li><li><p>If <var>url</var> is failure, then return.</p></li><li><p>Let <var>request</var> be a new <a href="https://fetch.spec.whatwg.org/#concept-request" id="the-embed-element:concept-request" data-x-internal="concept-request">request</a> whose
      <a href="https://fetch.spec.whatwg.org/#concept-request-url" id="the-embed-element:concept-request-url" data-x-internal="concept-request-url">URL</a> is <var>url</var>, <a href="https://fetch.spec.whatwg.org/#concept-request-client" id="the-embed-element:concept-request-client" data-x-internal="concept-request-client">client</a> is <var>element</var>'s <a id="the-embed-element:node-document-3" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node
      document</a>'s <a href="#relevant-settings-object" id="the-embed-element:relevant-settings-object">relevant settings object</a>, <a href="https://fetch.spec.whatwg.org/#concept-request-destination" id="the-embed-element:concept-request-destination" data-x-internal="concept-request-destination">destination</a> is "<code>embed</code>",
@@ -24739,7 +24745,7 @@ Noodliness do you wish to reach out for?<c- p="">&lt;/</c-><c- f="">p</c-><c- p=
             document</a>, with <i id="the-embed-element:navigation-response"><a href="#navigation-response">response</a></i> set to
             <var>response</var>, and <i id="the-embed-element:navigation-hh"><a href="#navigation-hh">historyHandling</a></i> set to "<code id="the-embed-element:navigationhistorybehavior-replace"><a href="#navigationhistorybehavior-replace">replace</a></code>".</p>
 
-            <p class="note"><var>element</var>'s <code id="the-embed-element:attr-embed-src-10"><a href="#attr-embed-src">src</a></code> attribute
+            <p class="note"><var>element</var>'s <code id="the-embed-element:attr-embed-src-11"><a href="#attr-embed-src">src</a></code> attribute
             does not get updated if the <a href="#content-navigable" id="the-embed-element:content-navigable-3">content navigable</a> gets further navigated to
             other locations.</p>
            </li><li><p><var>element</var> now <a href="#represents" id="the-embed-element:represents-2">represents</a> its <a href="#content-navigable" id="the-embed-element:content-navigable-4">content
@@ -24758,9 +24764,9 @@ Noodliness do you wish to reach out for?<c- p="">&lt;/</c-><c- f="">p</c-><c- p=
   <var>element</var> (an <code id="the-embed-element:the-embed-element-8"><a href="#the-embed-element">embed</a></code> element) and <var>response</var> (a
   <a href="https://fetch.spec.whatwg.org/#concept-response" id="the-embed-element:concept-response-2" data-x-internal="concept-response">response</a>):</p>
 
-  <ol><li><p>If <var>element</var> has a <code id="the-embed-element:attr-embed-type-8"><a href="#attr-embed-type">type</a></code> attribute, and that
+  <ol><li><p>If <var>element</var> has a <code id="the-embed-element:attr-embed-type-7"><a href="#attr-embed-type">type</a></code> attribute, and that
    attribute's value is a type that a <a href="#plugin" id="the-embed-element:plugin-2">plugin</a> supports, then return the value of the
-   <code id="the-embed-element:attr-embed-type-9"><a href="#attr-embed-type">type</a></code> attribute.</p></li><li>
+   <code id="the-embed-element:attr-embed-type-8"><a href="#attr-embed-type">type</a></code> attribute.</p></li><li>
     <p>If the <a href="https://url.spec.whatwg.org/#concept-url-path" id="the-embed-element:concept-url-path" data-x-internal="concept-url-path">path</a> component of <var>response</var>'s
     <a href="https://fetch.spec.whatwg.org/#concept-response-url" id="the-embed-element:concept-response-url-2" data-x-internal="concept-response-url">URL</a> matches a pattern that a <a href="#plugin" id="the-embed-element:plugin-3">plugin</a>
     supports, then return the type that that plugin can handle.</p>
@@ -26435,8 +26441,8 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
 
   <div data-algorithm="">
   <p>The <dfn id="concept-media-load-resource" data-export="">resource fetch algorithm</dfn> for a
-  <a href="#media-element" id="loading-the-media-resource:media-element-38">media element</a> and a given <a id="loading-the-media-resource:url-record" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a> or <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object">media provider
-  object</a> is as follows:</p>
+  <a href="#media-element" id="loading-the-media-resource:media-element-38">media element</a>, given <var>input</var> (a <a id="loading-the-media-resource:url-record" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a> or a <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object">media
+  provider object</a>), is as follows:</p>
 
   <ol><li>
     <p>If the <a href="#will-lazy-load-element-steps" id="loading-the-media-resource:will-lazy-load-element-steps">will lazy load element steps</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-39">media element</a> return
@@ -26446,32 +26452,33 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
      labeled <i>Let mode be remote</i>.</p></li><li><p>Set the <a href="#media-element" id="loading-the-media-resource:media-element-40">media element</a>'s <a href="#lazy-load-resumption-steps" id="loading-the-media-resource:lazy-load-resumption-steps-3">lazy load resumption steps</a> to
      <var>resumptionSteps</var>.</p></li><li><p><a href="#start-intersection-observing-a-lazy-loading-element" id="loading-the-media-resource:start-intersection-observing-a-lazy-loading-element">Start intersection-observing a lazy loading element</a> for the <a href="#media-element" id="loading-the-media-resource:media-element-41">media
      element</a>.</p></li><li><p>Return.</p></li></ol>
-   </li><li><p>Let <var>mode</var> be <i>remote</i>.</p></li><li>
-    <p>If the algorithm was invoked with <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object-2">media provider object</a>, then set
-    <var>mode</var> to <i>local</i>.</p>
+   </li><li><p>Let <var>mode</var> be <i>remote</i>.</p></li><li><p>Let <var>currentMediaResource</var> be the resource given by <var>input</var>.</p></li><li>
+    <p>If <var>input</var> is a <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object-2">media provider object</a>, then set <var>mode</var> to
+    <i>local</i>.</p>
 
     <p>Otherwise:</p>
 
-    <ol><li><p>Let <var>isTopLevelSelfFetch</var> be false.</p></li><li><p>Let <var>settingsObject</var> be the <a href="#media-element" id="loading-the-media-resource:media-element-42">media element</a>'s
+    <ol><li><p><a id="loading-the-media-resource:assert" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: <var>input</var> is a <a id="loading-the-media-resource:url-record-2" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a>.</p></li><li><p>Let <var>isTopLevelSelfFetch</var> be false.</p></li><li><p>Let <var>settingsObject</var> be the <a href="#media-element" id="loading-the-media-resource:media-element-42">media element</a>'s
      <a id="loading-the-media-resource:node-document-3" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#relevant-settings-object" id="loading-the-media-resource:relevant-settings-object">relevant settings object</a>.</p></li><li><p>Let <var>global</var> be the <a href="#media-element" id="loading-the-media-resource:media-element-43">media element</a>'s
      <a id="loading-the-media-resource:node-document-4" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#concept-relevant-global" id="loading-the-media-resource:concept-relevant-global">relevant global object</a>.</p></li><li>
       <p>If all of the following conditions are true:</p>
 
       <ul><li><p><var>global</var> is a <code id="loading-the-media-resource:window"><a href="#window">Window</a></code> object;</p></li><li><p><var>global</var>'s <a href="#window-navigable" id="loading-the-media-resource:window-navigable">navigable</a> is not
-       null;</p></li><li><p><var>global</var>'s <a href="#window-navigable" id="loading-the-media-resource:window-navigable-2">navigable</a>'s <a href="#nav-parent" id="loading-the-media-resource:nav-parent">parent</a> is null; and</p></li><li><p><var>settingsObject</var>'s <a href="#concept-environment-creation-url" id="loading-the-media-resource:concept-environment-creation-url">creation URL</a> <a href="https://url.spec.whatwg.org/#concept-url-equals" id="loading-the-media-resource:concept-url-equals" data-x-internal="concept-url-equals">equals</a> the <a id="loading-the-media-resource:url-record-2" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a>,</p></li></ul>
+       null;</p></li><li><p><var>global</var>'s <a href="#window-navigable" id="loading-the-media-resource:window-navigable-2">navigable</a>'s <a href="#nav-parent" id="loading-the-media-resource:nav-parent">parent</a> is null; and</p></li><li><p><var>settingsObject</var>'s <a href="#concept-environment-creation-url" id="loading-the-media-resource:concept-environment-creation-url">creation URL</a> <a href="https://url.spec.whatwg.org/#concept-url-equals" id="loading-the-media-resource:concept-url-equals" data-x-internal="concept-url-equals">equals</a> <var>input</var>,</p></li></ul>
 
       <p>then set <var>isTopLevelSelfFetch</var> to true.</p>
      </li><li><p>Let <var>stringOrEnvironment</var> be "<code>top-level-self-fetch</code>" if
      <var>isTopLevelSelfFetch</var> is true; otherwise <var>settingsObject</var>.</p></li><li><p>Let <var>object</var> be the result of <a href="https://w3c.github.io/FileAPI/#blob-url-obtain-object" id="loading-the-media-resource:blob-url-obtain-object" data-x-internal="blob-url-obtain-object">obtaining
-     a blob object</a> using the <a id="loading-the-media-resource:url-record-3" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a>'s <a href="https://url.spec.whatwg.org/#concept-url-blob-entry" id="loading-the-media-resource:concept-url-blob-entry" data-x-internal="concept-url-blob-entry">blob URL entry</a> and
-     <var>stringOrEnvironment</var>.</p></li><li><p>If <var>object</var> is a <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object-3">media provider object</a>, then set <var>mode</var>
-     to <i>local</i>.</p></li></ol>
-   </li><li><p>If <var>mode</var> is <i>remote</i>, then let the <var>current media resource</var> be the
-   resource given by the <a id="loading-the-media-resource:url-record-4" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a> passed to this algorithm; otherwise, let the
-   <var>current media resource</var> be the resource given by the <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object-4">media provider
-   object</a>. Either way, the <var>current media resource</var> is now the element's <a href="#media-resource" id="loading-the-media-resource:media-resource-4">media
-   resource</a>.</p></li><li><p>Remove all <a href="#media-resource-specific-text-track" id="loading-the-media-resource:media-resource-specific-text-track">media-resource-specific text
-   tracks</a> from the <a href="#media-element" id="loading-the-media-resource:media-element-44">media element</a>'s <a href="#list-of-pending-text-tracks" id="loading-the-media-resource:list-of-pending-text-tracks">list of pending text tracks</a>, if
+     a blob object</a> using <var>input</var>'s <a href="https://url.spec.whatwg.org/#concept-url-blob-entry" id="loading-the-media-resource:concept-url-blob-entry" data-x-internal="concept-url-blob-entry">blob URL entry</a> and
+     <var>stringOrEnvironment</var>.</p></li><li>
+      <p>If <var>object</var> is a <a href="#media-provider-object" id="loading-the-media-resource:media-provider-object-3">media provider object</a>:</p>
+
+      <ol><li><p>Set <var>mode</var> to <i>local</i>.</p></li><li><p>Set <var>currentMediaResource</var> to the resource given by
+       <var>object</var>.</p></li></ol>
+     </li></ol>
+   </li><li><p>Set the <a href="#media-element" id="loading-the-media-resource:media-element-44">media element</a>'s <a href="#media-resource" id="loading-the-media-resource:media-resource-4">media resource</a> to
+   <var>currentMediaResource</var>.</p></li><li><p>Remove all <a href="#media-resource-specific-text-track" id="loading-the-media-resource:media-resource-specific-text-track">media-resource-specific text
+   tracks</a> from the <a href="#media-element" id="loading-the-media-resource:media-element-45">media element</a>'s <a href="#list-of-pending-text-tracks" id="loading-the-media-resource:list-of-pending-text-tracks">list of pending text tracks</a>, if
    any.</p>
 
 
@@ -26484,22 +26491,22 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
         intends to not attempt to fetch the resource until the user requests it explicitly (e.g. as
         a way to implement the <code id="loading-the-media-resource:attr-media-preload"><a href="#attr-media-preload">preload</a></code> attribute's <code id="loading-the-media-resource:attr-media-preload-none"><a href="#attr-media-preload-none">none</a></code> keyword).</p>
 
-        <ol><li><p>Set the <code id="loading-the-media-resource:dom-media-networkstate-9"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_idle-2"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code>.</p></li><li><p><a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-9">Queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-45">media element</a> to
-         <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-7" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-suspend"><a href="#event-media-suspend">suspend</a></code> at the element.</p></li><li><p><a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-10">Queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-46">media element</a> to set
+        <ol><li><p>Set the <code id="loading-the-media-resource:dom-media-networkstate-9"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_idle-2"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code>.</p></li><li><p><a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-9">Queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-46">media element</a> to
+         <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-7" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-suspend"><a href="#event-media-suspend">suspend</a></code> at the element.</p></li><li><p><a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-10">Queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-47">media element</a> to set
          the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-7">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-7">delaying the load event</a>.</p></li><li><p>Wait for the task to be run.</p></li><li><p>Wait for an <a id="loading-the-media-resource:implementation-defined" href="https://infra.spec.whatwg.org/#implementation-defined" data-x-internal="implementation-defined">implementation-defined</a> event (e.g., the user requesting
          that the media element begin playback).</p></li><li><p>Set the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-8">delaying-the-load-event flag</a> back to true (this <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-8">delays the load event</a> again, in case it hasn't been fired
          yet).</p>
 
          </li><li><p>Set the <code id="loading-the-media-resource:dom-media-networkstate-10"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_loading-4"><a href="#dom-media-network_loading">NETWORK_LOADING</a></code>.</p></li></ol>
-       </li><li><p>Let <var>destination</var> be "<code>audio</code>" if the <a href="#media-element" id="loading-the-media-resource:media-element-47">media
+       </li><li><p>Let <var>destination</var> be "<code>audio</code>" if the <a href="#media-element" id="loading-the-media-resource:media-element-48">media
        element</a> is an <code id="loading-the-media-resource:the-audio-element"><a href="#the-audio-element">audio</a></code> element, or "<code>video</code>"
        otherwise.</p>
 
        </li><li><p>Let <var>request</var> be the result of <a href="#create-a-potential-cors-request" id="loading-the-media-resource:create-a-potential-cors-request">creating a potential-CORS request</a> given
-       <var>current media resource</var>'s <a id="loading-the-media-resource:url-record-5" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a>, <var>destination</var>, and the
-       current state of the <a href="#media-element" id="loading-the-media-resource:media-element-48">media element</a>'s
+       <var>currentMediaResource</var>'s <a id="loading-the-media-resource:url-record-3" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url-record">URL record</a>, <var>destination</var>, and the
+       current state of the <a href="#media-element" id="loading-the-media-resource:media-element-49">media element</a>'s
        <code id="loading-the-media-resource:attr-script-crossorigin"><a href="#attr-script-crossorigin">crossorigin</a></code> content attribute.</p></li><li><p>Set <var>request</var>'s <a href="https://fetch.spec.whatwg.org/#concept-request-client" id="loading-the-media-resource:concept-request-client" data-x-internal="concept-request-client">client</a> to the
-       <a href="#media-element" id="loading-the-media-resource:media-element-49">media element</a>'s <a id="loading-the-media-resource:node-document-5" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#relevant-settings-object" id="loading-the-media-resource:relevant-settings-object-2">relevant settings
+       <a href="#media-element" id="loading-the-media-resource:media-element-50">media element</a>'s <a id="loading-the-media-resource:node-document-5" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#relevant-settings-object" id="loading-the-media-resource:relevant-settings-object-2">relevant settings
        object</a>.</p></li><li><p>Set <var>request</var>'s <a href="https://fetch.spec.whatwg.org/#request-initiator-type" id="loading-the-media-resource:concept-request-initiator-type" data-x-internal="concept-request-initiator-type">initiator
        type</a> to <var>destination</var>.</p></li><li><p>Let <var>byteRange</var>, which is "<code>entire resource</code>" or a
        (number, number or "<code>until end</code>") tuple, be the byte range required to satisfy
@@ -26521,9 +26528,9 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
         <i id="loading-the-media-resource:processresponse"><a data-x-internal="processresponse" href="https://fetch.spec.whatwg.org/#process-response">processResponse</a></i> set to the following steps given
         <var>response</var> (a <a href="https://fetch.spec.whatwg.org/#concept-response" id="loading-the-media-resource:concept-response-2" data-x-internal="concept-response">response</a>):</p>
 
-        <ol><li><p>Let <var>global</var> be the <a href="#media-element" id="loading-the-media-resource:media-element-50">media element</a>'s
+        <ol><li><p>Let <var>global</var> be the <a href="#media-element" id="loading-the-media-resource:media-element-51">media element</a>'s
          <a id="loading-the-media-resource:node-document-6" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#concept-relevant-global" id="loading-the-media-resource:concept-relevant-global-2">relevant global object</a>.</p></li><li><p>Let <var>updateMedia</var> be to <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-11">queue a media element task</a> given
-         the <a href="#media-element" id="loading-the-media-resource:media-element-51">media element</a> to run the first appropriate steps from the
+         the <a href="#media-element" id="loading-the-media-resource:media-element-52">media element</a> to run the first appropriate steps from the
          <a href="#media-data-processing-steps-list" id="loading-the-media-resource:media-data-processing-steps-list">media data processing steps list</a> below. (A new task is used for
          this so that the work described below occurs relative to the appropriate
          <a href="#media-element-event-task-source" id="loading-the-media-resource:media-element-event-task-source-2">media element event task source</a> rather than using the
@@ -26535,7 +26542,7 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
          the <i>final step</i> below. This might never happen, e.g. when streaming an infinite
          resource such as web radio, or if the resource is longer than the user agent's ability to
          cache data.</p></li><li><p>If the result of <a href="#verify-a-media-response" id="loading-the-media-resource:verify-a-media-response">verifying</a>
-         <var>response</var> given the <var>current media resource</var> and <var>byteRange</var>
+         <var>response</var> given <var>currentMediaResource</var> and <var>byteRange</var>
          is false, then abort these steps.</p></li><li><p>Otherwise, <a href="https://fetch.spec.whatwg.org/#body-incrementally-read" id="loading-the-media-resource:body-incrementally-read" data-x-internal="body-incrementally-read">incrementally read</a>
          <var>response</var>'s <a href="https://fetch.spec.whatwg.org/#concept-response-body" id="loading-the-media-resource:concept-response-body" data-x-internal="concept-response-body">body</a> given
          <var>updateMedia</var>, <var>processEndOfMedia</var>, an empty algorithm, and
@@ -26548,15 +26555,15 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
 
         <p>The <dfn id="stall-timeout" data-export="">media element stall timeout</dfn> is an
         <a id="loading-the-media-resource:implementation-defined-3" href="https://infra.spec.whatwg.org/#implementation-defined" data-x-internal="implementation-defined">implementation-defined</a> length of time, which should be about three seconds.
-        When a <a href="#media-element" id="loading-the-media-resource:media-element-52">media element</a> that is actively attempting to obtain <a href="#media-data" id="loading-the-media-resource:media-data-4">media
+        When a <a href="#media-element" id="loading-the-media-resource:media-element-53">media element</a> that is actively attempting to obtain <a href="#media-data" id="loading-the-media-resource:media-data-4">media
         data</a> has failed to receive any data for a duration equal to the <a href="#stall-timeout" id="loading-the-media-resource:stall-timeout">media element
         stall timeout</a>, the user agent must <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-12">queue a media element task</a> given the
-        <a href="#media-element" id="loading-the-media-resource:media-element-53">media element</a> to:</p>
+        <a href="#media-element" id="loading-the-media-resource:media-element-54">media element</a> to:</p>
 
         <ol><li><p>Set the element's <a href="#is-currently-stalled" id="loading-the-media-resource:is-currently-stalled-2">is currently stalled</a> to true.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-8" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-stalled"><a href="#event-media-stalled">stalled</a></code> at the element.</p></li></ol>
 
         <p>User agents may allow users to selectively block or slow <a href="#media-data" id="loading-the-media-resource:media-data-5">media data</a> downloads.
-        When a <a href="#media-element" id="loading-the-media-resource:media-element-54">media element</a>'s download has been blocked altogether, the user agent must
+        When a <a href="#media-element" id="loading-the-media-resource:media-element-55">media element</a>'s download has been blocked altogether, the user agent must
         act as if it was stalled (as opposed to acting as if the connection was closed). The rate of the
         download may also be throttled automatically by the user agent, e.g. to balance the download
         with other connections sharing the same bandwidth.</p>
@@ -26564,11 +26571,11 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
         <p id="resourceSuspend">User agents may decide to not download more content at any time,
         e.g. after buffering five minutes of a one hour media resource, while waiting for the user
         to decide whether to play the resource or not, while waiting for user input in an
-        interactive resource, or when the user navigates away from the page. When a <a href="#media-element" id="loading-the-media-resource:media-element-55">media
+        interactive resource, or when the user navigates away from the page. When a <a href="#media-element" id="loading-the-media-resource:media-element-56">media
         element</a>'s download has been suspended, the user agent must <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-13">queue a media
-        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-56">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-11"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_idle-3"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> and <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-9" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-suspend-2"><a href="#event-media-suspend">suspend</a></code> at the element. If and when downloading of the
+        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-57">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-11"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_idle-3"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> and <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-9" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-suspend-2"><a href="#event-media-suspend">suspend</a></code> at the element. If and when downloading of the
         resource resumes, the user agent must <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-14">queue a media element task</a> given the
-        <a href="#media-element" id="loading-the-media-resource:media-element-57">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-12"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_loading-5"><a href="#dom-media-network_loading">NETWORK_LOADING</a></code>. Between the queuing of these
+        <a href="#media-element" id="loading-the-media-resource:media-element-58">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-12"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_loading-5"><a href="#dom-media-network_loading">NETWORK_LOADING</a></code>. Between the queuing of these
         tasks, the load is suspended (so <code id="loading-the-media-resource:event-media-progress"><a href="#event-media-progress">progress</a></code> events
         don't fire, as described above).</p>
 
@@ -26577,7 +26584,7 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
 
         <p>When a user agent decides to completely suspend a download, e.g., if it is waiting until
         the user starts playback before downloading any further content, the user agent must
-        <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-15">queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-58">media element</a> to set the
+        <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-15">queue a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-59">media element</a> to set the
         element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-9">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-9">delaying the load event</a>.</p>
 
         <p>Although the above steps give an algorithm for issuing requests, the user agent may use
@@ -26591,7 +26598,7 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
 
         <p>While the load is not suspended (see below), every 350ms (±200ms) or for every byte
         received, whichever is <em>least</em> frequent, <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-16">queue a media element task</a>
-        given the <a href="#media-element" id="loading-the-media-resource:media-element-59">media element</a> to:
+        given the <a href="#media-element" id="loading-the-media-resource:media-element-60">media element</a> to:
 
         </p><ol><li><p>Set the element's <a href="#is-currently-stalled" id="loading-the-media-resource:is-currently-stalled-3">is currently stalled</a> to false.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-10" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-progress-2"><a href="#event-media-progress">progress</a></code> at the element.</p></li></ol>
 
@@ -26606,23 +26613,23 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
         earlier.</p>
        </li></ol>
      </dd><dt>Otherwise (<var>mode</var> is <i>local</i>)</dt><dd>
-      <p>The resource described by the <var>current media resource</var>, if any, contains the
+      <p>The resource described by <var>currentMediaResource</var>, if any, contains the
       <a href="#media-data" id="loading-the-media-resource:media-data-6">media data</a>. It is <a href="#cors-same-origin" id="loading-the-media-resource:cors-same-origin-2">CORS-same-origin</a>.</p>
 
-      <p>If the <var>current media resource</var> is a raw data stream (e.g. from a
+      <p>If <var>currentMediaResource</var> is a raw data stream (e.g., from a
       <code id="loading-the-media-resource:file"><a data-x-internal="file" href="https://w3c.github.io/FileAPI/#dfn-file">File</a></code> object), then to determine the format of the <a href="#media-resource" id="loading-the-media-resource:media-resource-7">media resource</a>,
       the user agent must use the <a href="https://mimesniff.spec.whatwg.org/#rules-for-sniffing-audio-and-video-specifically" id="loading-the-media-resource:content-type-sniffing:-video-2" data-x-internal="content-type-sniffing:-video">rules for sniffing
       audio and video specifically</a>. Otherwise, if the data stream is pre-decoded, then the
       format is the format given by the relevant specification.</p>
 
-      <p>Whenever new data for the <var>current media resource</var> becomes available, <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-17">queue
-      a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-60">media element</a> to run the first appropriate
+      <p>Whenever new data for <var>currentMediaResource</var> becomes available, <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-17">queue
+      a media element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-61">media element</a> to run the first appropriate
       steps from the <a href="#media-data-processing-steps-list" id="loading-the-media-resource:media-data-processing-steps-list-2">media data processing steps list</a> below.</p>
 
-      <p>When the <var>current media resource</var> is permanently exhausted (e.g. all the bytes of
+      <p>When <var>currentMediaResource</var> is permanently exhausted (e.g., all the bytes of
       a <code id="loading-the-media-resource:blob"><a data-x-internal="blob" href="https://w3c.github.io/FileAPI/#dfn-Blob">Blob</a></code> have been processed), if there were no decoding errors, then the user
-      agent must move on to the <i>final step</i> below. This might never happen, e.g. if the
-      <var>current media resource</var> is a <code id="loading-the-media-resource:mediastream"><a data-x-internal="mediastream" href="https://w3c.github.io/mediacapture-main/getusermedia.html#idl-def-mediastream">MediaStream</a></code>.</p>
+      agent must move on to the <i>final step</i> below. This might never happen, e.g., if
+      <var>currentMediaResource</var> is a <code id="loading-the-media-resource:mediastream"><a data-x-internal="mediastream" href="https://w3c.github.io/mediacapture-main/getusermedia.html#idl-def-mediastream">MediaStream</a></code>.</p>
      </dd></dl>
 
     <p>The <dfn id="media-data-processing-steps-list">media data processing steps list</dfn> is as follows:</p>
@@ -26631,7 +26638,8 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
      user agent to give up trying to fetch the resource</dt><dt>If the <a href="#media-data" id="loading-the-media-resource:media-data-8">media data</a> can be fetched but is found by inspection to be in an
      unsupported format, or can otherwise not be rendered at all</dt><dd>
       <p>DNS errors, HTTP 4xx and 5xx errors (and equivalents in other protocols), and other fatal
-      network errors that occur before the user agent has established whether the <var>current media resource</var> is usable, as well as the file using an unsupported
+      network errors that occur before the user agent has established whether
+      <var>currentMediaResource</var> is usable, as well as the file using an unsupported
       container format, or using unsupported codecs for all the data, must cause the user agent to
       execute the following steps:</p>
 
@@ -26639,19 +26647,18 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
       </li></ol>
      </dd><dt id="found-another-audio-track">If the <a href="#media-resource" id="loading-the-media-resource:media-resource-8">media resource</a> is found to have an audio
      track</dt><dd>
-      <ol><li><p>Create an <code id="loading-the-media-resource:audiotrack"><a href="#audiotrack">AudioTrack</a></code> object to represent the audio track.</p></li><li><p>Update the <a href="#media-element" id="loading-the-media-resource:media-element-61">media element</a>'s <code id="loading-the-media-resource:dom-media-audiotracks"><a href="#dom-media-audiotracks">audioTracks</a></code> attribute's <code id="loading-the-media-resource:audiotracklist"><a href="#audiotracklist">AudioTrackList</a></code>
+      <ol><li><p>Create an <code id="loading-the-media-resource:audiotrack"><a href="#audiotrack">AudioTrack</a></code> object to represent the audio track.</p></li><li><p>Update the <a href="#media-element" id="loading-the-media-resource:media-element-62">media element</a>'s <code id="loading-the-media-resource:dom-media-audiotracks"><a href="#dom-media-audiotracks">audioTracks</a></code> attribute's <code id="loading-the-media-resource:audiotracklist"><a href="#audiotracklist">AudioTrackList</a></code>
        object with the new <code id="loading-the-media-resource:audiotrack-2"><a href="#audiotrack">AudioTrack</a></code> object.</p></li><li><p>Let <var>enable</var> be <i>unknown</i>.</p></li><li>
-        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-9">media resource</a> or the <a id="loading-the-media-resource:url" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of the <var>current
-        media resource</var> indicate a particular set of audio tracks to enable, or if the user
-        agent has information that would facilitate the selection of specific audio tracks to
-        improve the user's experience: if this audio track is one of the ones to enable, then
-        set <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var>
-        to <i>false</i>.</p>
+        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-9">media resource</a> or the <a id="loading-the-media-resource:url" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of
+        <var>currentMediaResource</var> indicate a particular set of audio tracks to enable, or if
+        the user agent has information that would facilitate the selection of specific audio tracks
+        to improve the user's experience: if this audio track is one of the ones to enable, then set
+        <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var> to <i>false</i>.</p>
 
         <p class="example">This could be triggered by <a id="loading-the-media-resource:media-fragment-syntax" href="https://www.w3.org/TR/media-frags/#media-fragment-syntax" data-x-internal="media-fragment-syntax">media fragment syntax</a>, but it
         could also be triggered e.g. by the user agent selecting a 5.1 surround sound audio track
         over a stereo audio track.</p>
-       </li><li><p>If <var>enable</var> is still <i>unknown</i>, then, if the <a href="#media-element" id="loading-the-media-resource:media-element-62">media
+       </li><li><p>If <var>enable</var> is still <i>unknown</i>, then, if the <a href="#media-element" id="loading-the-media-resource:media-element-63">media
        element</a> does not yet have an <a href="#dom-audiotrack-enabled" id="loading-the-media-resource:dom-audiotrack-enabled">enabled</a>
        audio track, then set <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var> to <i>false</i>.</p></li><li><p>If <var>enable</var> is <i>true</i>, then enable this audio track,
        otherwise, do not enable this audio track.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-11" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-addtrack"><a href="#event-media-addtrack">addtrack</a></code> at this <code id="loading-the-media-resource:audiotracklist-2"><a href="#audiotracklist">AudioTrackList</a></code> object,
@@ -26659,17 +26666,16 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
        attribute initialized to the new <code id="loading-the-media-resource:audiotrack-3"><a href="#audiotrack">AudioTrack</a></code> object.</p></li></ol>
      </dd><dt id="found-another-video-track">If the <a href="#media-resource" id="loading-the-media-resource:media-resource-10">media resource</a> is found to have a video
      track</dt><dd>
-      <ol><li><p>Create a <code id="loading-the-media-resource:videotrack"><a href="#videotrack">VideoTrack</a></code> object to represent the video track.</p></li><li><p>Update the <a href="#media-element" id="loading-the-media-resource:media-element-63">media element</a>'s <code id="loading-the-media-resource:dom-media-videotracks"><a href="#dom-media-videotracks">videoTracks</a></code> attribute's <code id="loading-the-media-resource:videotracklist"><a href="#videotracklist">VideoTrackList</a></code>
+      <ol><li><p>Create a <code id="loading-the-media-resource:videotrack"><a href="#videotrack">VideoTrack</a></code> object to represent the video track.</p></li><li><p>Update the <a href="#media-element" id="loading-the-media-resource:media-element-64">media element</a>'s <code id="loading-the-media-resource:dom-media-videotracks"><a href="#dom-media-videotracks">videoTracks</a></code> attribute's <code id="loading-the-media-resource:videotracklist"><a href="#videotracklist">VideoTrackList</a></code>
        object with the new <code id="loading-the-media-resource:videotrack-2"><a href="#videotrack">VideoTrack</a></code> object.</p></li><li><p>Let <var>enable</var> be <i>unknown</i>.</p></li><li>
-        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-11">media resource</a> or the <a id="loading-the-media-resource:url-2" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of the <var>current
-        media resource</var> indicate a particular set of video tracks to enable, or if the user
-        agent has information that would facilitate the selection of specific video tracks to
-        improve the user's experience: if this video track is the first such video track, then
-        set <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var>
-        to <i>false</i>.</p>
+        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-11">media resource</a> or the <a id="loading-the-media-resource:url-2" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of
+        <var>currentMediaResource</var> indicate a particular set of video tracks to enable, or if
+        the user agent has information that would facilitate the selection of specific video tracks
+        to improve the user's experience: if this video track is the first such video track, then
+        set <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var> to <i>false</i>.</p>
 
         <p class="example">This could again be triggered by <a id="loading-the-media-resource:media-fragment-syntax-2" href="https://www.w3.org/TR/media-frags/#media-fragment-syntax" data-x-internal="media-fragment-syntax">media fragment syntax</a>.</p>
-       </li><li><p>If <var>enable</var> is still <i>unknown</i>, then, if the <a href="#media-element" id="loading-the-media-resource:media-element-64">media
+       </li><li><p>If <var>enable</var> is still <i>unknown</i>, then, if the <a href="#media-element" id="loading-the-media-resource:media-element-65">media
        element</a> does not yet have a <a href="#dom-videotrack-selected" id="loading-the-media-resource:dom-videotrack-selected">selected</a>
        video track, then set <var>enable</var> to <i>true</i>, otherwise, set <var>enable</var> to <i>false</i>.</p></li><li><p>If <var>enable</var> is <i>true</i>, then select this track and unselect any
        previously selected video tracks, otherwise, do not select this video track. If other tracks
@@ -26696,10 +26702,10 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
         above. If it is not known (e.g. a stream that is in principle infinite), update the <code id="loading-the-media-resource:dom-media-duration-3"><a href="#dom-media-duration">duration</a></code> attribute to the value positive Infinity.</p>
 
         <p class="note">The user agent <a href="#durationChange">will</a> <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-18">queue a media
-        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-65">media element</a> to <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-13" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-durationchange-2"><a href="#event-media-durationchange">durationchange</a></code> at the element at this point.</p>
+        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-66">media element</a> to <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-13" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-durationchange-2"><a href="#event-media-durationchange">durationchange</a></code> at the element at this point.</p>
        </li><li>
         <p>For <code id="loading-the-media-resource:the-video-element-2"><a href="#the-video-element">video</a></code> elements, set the <code id="loading-the-media-resource:dom-video-videowidth"><a href="#dom-video-videowidth">videoWidth</a></code> and <code id="loading-the-media-resource:dom-video-videoheight"><a href="#dom-video-videoheight">videoHeight</a></code> attributes, and <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-19">queue a media
-        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-66">media element</a> to <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-14" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-resize"><a href="#event-media-resize">resize</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-67">media element</a>.</p>
+        element task</a> given the <a href="#media-element" id="loading-the-media-resource:media-element-67">media element</a> to <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-14" data-x-internal="concept-event-fire">fire an event</a> named <code id="loading-the-media-resource:event-media-resize"><a href="#event-media-resize">resize</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-68">media element</a>.</p>
 
         <p class="note">Further <code id="loading-the-media-resource:event-media-resize-2"><a href="#event-media-resize">resize</a></code> events will be fired
         if the dimensions subsequently change.</p>
@@ -26708,12 +26714,12 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
 
         <p class="note">A <code id="loading-the-media-resource:event-media-loadedmetadata"><a href="#event-media-loadedmetadata">loadedmetadata</a></code> DOM event
         <a href="#fire-loadedmetadata">will be fired</a> as part of setting the <code id="loading-the-media-resource:dom-media-readystate-3"><a href="#dom-media-readystate">readyState</a></code> attribute to a new value.</p>
-       </li><li><p>Let <var>jumped</var> be false.</p></li><li><p>If the <a href="#media-element" id="loading-the-media-resource:media-element-68">media element</a>'s <a href="#default-playback-start-position" id="loading-the-media-resource:default-playback-start-position">default playback start position</a> is
-       greater than zero, then <a href="#dom-media-seek" id="loading-the-media-resource:dom-media-seek">seek</a> to that time, and let <var>jumped</var> be true.</p></li><li><p>Set the <a href="#media-element" id="loading-the-media-resource:media-element-69">media element</a>'s <a href="#default-playback-start-position" id="loading-the-media-resource:default-playback-start-position-2">default playback
+       </li><li><p>Let <var>jumped</var> be false.</p></li><li><p>If the <a href="#media-element" id="loading-the-media-resource:media-element-69">media element</a>'s <a href="#default-playback-start-position" id="loading-the-media-resource:default-playback-start-position">default playback start position</a> is
+       greater than zero, then <a href="#dom-media-seek" id="loading-the-media-resource:dom-media-seek">seek</a> to that time, and let <var>jumped</var> be true.</p></li><li><p>Set the <a href="#media-element" id="loading-the-media-resource:media-element-70">media element</a>'s <a href="#default-playback-start-position" id="loading-the-media-resource:default-playback-start-position-2">default playback
        start position</a> to zero.</p></li><li><p>Let the <var>initial playback position</var> be 0.</p></li><li>
-        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-14">media resource</a> or the <a id="loading-the-media-resource:url-3" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of the <var>current
-        media resource</var> indicate a particular start time, then set the <var>initial playback
-        position</var> to that time and, if <var>jumped</var> is still false, <a href="#dom-media-seek" id="loading-the-media-resource:dom-media-seek-2">seek</a> to that time.</p>
+        <p>If either the <a href="#media-resource" id="loading-the-media-resource:media-resource-14">media resource</a> or the <a id="loading-the-media-resource:url-3" href="https://url.spec.whatwg.org/#concept-url" data-x-internal="url">URL</a> of
+        <var>currentMediaResource</var> indicate a particular start time, then set the <var>initial
+        playback position</var> to that time and, if <var>jumped</var> is still false, <a href="#dom-media-seek" id="loading-the-media-resource:dom-media-seek-2">seek</a> to that time.</p>
 
         <p class="example">For example, with media formats that support <a id="loading-the-media-resource:media-fragment-syntax-3" href="https://www.w3.org/TR/media-frags/#media-fragment-syntax" data-x-internal="media-fragment-syntax">media fragment
         syntax</a>, the <a href="https://url.spec.whatwg.org/#concept-url-fragment" id="loading-the-media-resource:concept-url-fragment" data-x-internal="concept-url-fragment">fragment</a> can be used to
@@ -26735,36 +26741,38 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
       <a href="#media-resource" id="loading-the-media-resource:media-resource-16">media resource</a> and go through this step before playing.</p> 
      </dd><dt>Once the entire <a href="#media-resource" id="loading-the-media-resource:media-resource-17">media resource</a> has been fetched (but potentially before any of
      it has been decoded)</dt><dd>
-      <p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-15" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-progress-3"><a href="#event-media-progress">progress</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-70">media element</a>.</p>
+      <p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-15" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-progress-3"><a href="#event-media-progress">progress</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-71">media element</a>.</p>
 
       <p>Set the <code id="loading-the-media-resource:dom-media-networkstate-14"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_idle-5"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> and <a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-16" data-x-internal="concept-event-fire">fire an event</a> named
-      <code id="loading-the-media-resource:event-media-suspend-5"><a href="#event-media-suspend">suspend</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-71">media element</a>.</p>
+      <code id="loading-the-media-resource:event-media-suspend-5"><a href="#event-media-suspend">suspend</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-72">media element</a>.</p>
 
       <p>If the user agent ever discards any <a href="#media-data" id="loading-the-media-resource:media-data-11">media data</a> and then needs to resume the
       network activity to obtain it again, then it must <a href="#queue-a-media-element-task" id="loading-the-media-resource:queue-a-media-element-task-20">queue a media element task</a>
-      given the <a href="#media-element" id="loading-the-media-resource:media-element-72">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-15"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_loading-6"><a href="#dom-media-network_loading">NETWORK_LOADING</a></code>.</p>
+      given the <a href="#media-element" id="loading-the-media-resource:media-element-73">media element</a> to set the <code id="loading-the-media-resource:dom-media-networkstate-15"><a href="#dom-media-networkstate">networkState</a></code> to <code id="loading-the-media-resource:dom-media-network_loading-6"><a href="#dom-media-network_loading">NETWORK_LOADING</a></code>.</p>
 
       <p class="note">If the user agent can keep the <a href="#media-resource" id="loading-the-media-resource:media-resource-18">media resource</a> loaded, then the
       algorithm will continue to its <i>final step</i> below, which aborts the algorithm.</p>
      </dd><dt>If the connection is interrupted after some <a href="#media-data" id="loading-the-media-resource:media-data-12">media data</a> has been received,
      causing the user agent to give up trying to fetch the resource</dt><dd>
-      <p>Fatal network errors that occur after the user agent has established whether the <var>current media resource</var> is usable (i.e. once the <a href="#media-element" id="loading-the-media-resource:media-element-73">media element</a>'s
+      <p>Fatal network errors that occur after the user agent has established whether
+      <var>currentMediaResource</var> is usable (i.e., once the <a href="#media-element" id="loading-the-media-resource:media-element-74">media element</a>'s
       <code id="loading-the-media-resource:dom-media-readystate-5"><a href="#dom-media-readystate">readyState</a></code> attribute is no longer <code id="loading-the-media-resource:dom-media-have_nothing-2"><a href="#dom-media-have_nothing">HAVE_NOTHING</a></code>) must cause the user agent to execute the
       following steps:</p>
 
       <ol><li><p>The user agent should cancel the fetching process.</p></li><li><p>Set the <code id="loading-the-media-resource:dom-media-error-3"><a href="#dom-media-error">error</a></code> attribute to the result of
        <a href="#creating-a-mediaerror" id="loading-the-media-resource:creating-a-mediaerror-2">creating a <code>MediaError</code></a> with <code id="loading-the-media-resource:dom-mediaerror-media_err_network"><a href="#dom-mediaerror-media_err_network">MEDIA_ERR_NETWORK</a></code>.</p></li><li><p>Set the element's <code id="loading-the-media-resource:dom-media-networkstate-16"><a href="#dom-media-networkstate">networkState</a></code> attribute
-       to the <code id="loading-the-media-resource:dom-media-network_idle-6"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> value.</p></li><li><p>Set the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-11">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-11">delaying the load event</a>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-17" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-error-2"><a href="#event-media-error">error</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-74">media element</a>.</p></li><li><p>Abort the overall <a href="#concept-media-load-algorithm" id="loading-the-media-resource:concept-media-load-algorithm-4">resource selection
+       to the <code id="loading-the-media-resource:dom-media-network_idle-6"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> value.</p></li><li><p>Set the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-11">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-11">delaying the load event</a>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-17" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-error-2"><a href="#event-media-error">error</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-75">media element</a>.</p></li><li><p>Abort the overall <a href="#concept-media-load-algorithm" id="loading-the-media-resource:concept-media-load-algorithm-4">resource selection
        algorithm</a>.</p></li></ol>
      </dd><dt id="fatal-decode-error">If the <a href="#media-data" id="loading-the-media-resource:media-data-13">media data</a> is corrupted</dt><dd>
       <p>Fatal errors in decoding the <a href="#media-data" id="loading-the-media-resource:media-data-14">media data</a> that occur after the user agent has
-      established whether the <var>current media resource</var> is usable (i.e. once the <a href="#media-element" id="loading-the-media-resource:media-element-75">media element</a>'s
-      <code id="loading-the-media-resource:dom-media-readystate-6"><a href="#dom-media-readystate">readyState</a></code> attribute is no longer <code id="loading-the-media-resource:dom-media-have_nothing-3"><a href="#dom-media-have_nothing">HAVE_NOTHING</a></code>) must cause the
-      user agent to execute the following steps:</p>
+      established whether <var>currentMediaResource</var> is usable (i.e., once the <a href="#media-element" id="loading-the-media-resource:media-element-76">media
+      element</a>'s <code id="loading-the-media-resource:dom-media-readystate-6"><a href="#dom-media-readystate">readyState</a></code> attribute is no longer
+      <code id="loading-the-media-resource:dom-media-have_nothing-3"><a href="#dom-media-have_nothing">HAVE_NOTHING</a></code>) must cause the user agent to
+      execute the following steps:</p>
 
       <ol><li><p>The user agent should cancel the fetching process.</p></li><li><p>Set the <code id="loading-the-media-resource:dom-media-error-4"><a href="#dom-media-error">error</a></code> attribute to the result of
        <a href="#creating-a-mediaerror" id="loading-the-media-resource:creating-a-mediaerror-3">creating a <code>MediaError</code></a> with <code id="loading-the-media-resource:dom-mediaerror-media_err_decode"><a href="#dom-mediaerror-media_err_decode">MEDIA_ERR_DECODE</a></code>.</p></li><li><p>Set the element's <code id="loading-the-media-resource:dom-media-networkstate-17"><a href="#dom-media-networkstate">networkState</a></code> attribute
-       to the <code id="loading-the-media-resource:dom-media-network_idle-7"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> value.</p></li><li><p>Set the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-12">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-12">delaying the load event</a>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-18" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-error-3"><a href="#event-media-error">error</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-76">media element</a>.</p></li><li><p>Abort the overall <a href="#concept-media-load-algorithm" id="loading-the-media-resource:concept-media-load-algorithm-5">resource selection
+       to the <code id="loading-the-media-resource:dom-media-network_idle-7"><a href="#dom-media-network_idle">NETWORK_IDLE</a></code> value.</p></li><li><p>Set the element's <a href="#delaying-the-load-event-flag" id="loading-the-media-resource:delaying-the-load-event-flag-12">delaying-the-load-event flag</a> to false. This stops <a href="#delay-the-load-event" id="loading-the-media-resource:delay-the-load-event-12">delaying the load event</a>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-18" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-error-3"><a href="#event-media-error">error</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-77">media element</a>.</p></li><li><p>Abort the overall <a href="#concept-media-load-algorithm" id="loading-the-media-resource:concept-media-load-algorithm-5">resource selection
        algorithm</a>.</p></li></ol>
      </dd><dt>If the <a href="#media-data" id="loading-the-media-resource:media-data-15">media data</a> fetching process is aborted by the user</dt><dd>
       <p>The fetching process is aborted by the user, e.g. because the user
@@ -26773,8 +26781,8 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
       these steps are running, as the steps above handle that particular kind of abort.</p>
 
       <ol><li><p>The user agent should cancel the fetching process.</p></li><li><p>Set the <code id="loading-the-media-resource:dom-media-error-5"><a href="#dom-media-error">error</a></code> attribute to the result of
-       <a href="#creating-a-mediaerror" id="loading-the-media-resource:creating-a-mediaerror-4">creating a <code>MediaError</code></a> with <code id="loading-the-media-resource:dom-mediaerror-media_err_aborted"><a href="#dom-mediaerror-media_err_aborted">MEDIA_ERR_ABORTED</a></code>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-19" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-abort-2"><a href="#event-media-abort">abort</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-77">media element</a>.</p></li><li>
-        <p>If the <a href="#media-element" id="loading-the-media-resource:media-element-78">media element</a>'s <code id="loading-the-media-resource:dom-media-readystate-7"><a href="#dom-media-readystate">readyState</a></code>
+       <a href="#creating-a-mediaerror" id="loading-the-media-resource:creating-a-mediaerror-4">creating a <code>MediaError</code></a> with <code id="loading-the-media-resource:dom-mediaerror-media_err_aborted"><a href="#dom-mediaerror-media_err_aborted">MEDIA_ERR_ABORTED</a></code>.</p></li><li><p><a href="https://dom.spec.whatwg.org/#concept-event-fire" id="loading-the-media-resource:concept-event-fire-19" data-x-internal="concept-event-fire">Fire an event</a> named <code id="loading-the-media-resource:event-media-abort-2"><a href="#event-media-abort">abort</a></code> at the <a href="#media-element" id="loading-the-media-resource:media-element-78">media element</a>.</p></li><li>
+        <p>If the <a href="#media-element" id="loading-the-media-resource:media-element-79">media element</a>'s <code id="loading-the-media-resource:dom-media-readystate-7"><a href="#dom-media-readystate">readyState</a></code>
         attribute has a value equal to <code id="loading-the-media-resource:dom-media-have_nothing-4"><a href="#dom-media-have_nothing">HAVE_NOTHING</a></code>, set
         the element's <code id="loading-the-media-resource:dom-media-networkstate-18"><a href="#dom-media-networkstate">networkState</a></code> attribute to the
         <code id="loading-the-media-resource:dom-media-network_empty-3"><a href="#dom-media-network_empty">NETWORK_EMPTY</a></code> value, set the element's
@@ -26807,11 +26815,11 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
   </div>
 
   <div data-algorithm="">
-  <p>When a <a href="#media-element" id="loading-the-media-resource:media-element-79">media element</a> is to <dfn id="forget-the-media-element's-media-resource-specific-tracks">forget the media element's media-resource-specific
-  tracks</dfn>, the user agent must remove from the <a href="#media-element" id="loading-the-media-resource:media-element-80">media element</a>'s <a href="#list-of-text-tracks" id="loading-the-media-resource:list-of-text-tracks">list of text
+  <p>When a <a href="#media-element" id="loading-the-media-resource:media-element-80">media element</a> is to <dfn id="forget-the-media-element's-media-resource-specific-tracks">forget the media element's media-resource-specific
+  tracks</dfn>, the user agent must remove from the <a href="#media-element" id="loading-the-media-resource:media-element-81">media element</a>'s <a href="#list-of-text-tracks" id="loading-the-media-resource:list-of-text-tracks">list of text
   tracks</a> all the <a href="#media-resource-specific-text-track" id="loading-the-media-resource:media-resource-specific-text-track-3">media-resource-specific
-  text tracks</a>, then empty the <a href="#media-element" id="loading-the-media-resource:media-element-81">media element</a>'s <code id="loading-the-media-resource:dom-media-audiotracks-2"><a href="#dom-media-audiotracks">audioTracks</a></code> attribute's <code id="loading-the-media-resource:audiotracklist-3"><a href="#audiotracklist">AudioTrackList</a></code> object,
-  then empty the <a href="#media-element" id="loading-the-media-resource:media-element-82">media element</a>'s <code id="loading-the-media-resource:dom-media-videotracks-2"><a href="#dom-media-videotracks">videoTracks</a></code>
+  text tracks</a>, then empty the <a href="#media-element" id="loading-the-media-resource:media-element-82">media element</a>'s <code id="loading-the-media-resource:dom-media-audiotracks-2"><a href="#dom-media-audiotracks">audioTracks</a></code> attribute's <code id="loading-the-media-resource:audiotracklist-3"><a href="#audiotracklist">AudioTrackList</a></code> object,
+  then empty the <a href="#media-element" id="loading-the-media-resource:media-element-83">media element</a>'s <code id="loading-the-media-resource:dom-media-videotracks-2"><a href="#dom-media-videotracks">videoTracks</a></code>
   attribute's <code id="loading-the-media-resource:videotracklist-3"><a href="#videotracklist">VideoTrackList</a></code> object. No events (in particular, no <code id="loading-the-media-resource:event-media-removetrack"><a href="#event-media-removetrack">removetrack</a></code> events) are fired as part of this; the <code id="loading-the-media-resource:event-media-error-4"><a href="#event-media-error">error</a></code> and <code id="loading-the-media-resource:event-media-emptied-3"><a href="#event-media-emptied">emptied</a></code>
   events, fired by the algorithms that invoke this one, can be used instead.</p>
   </div>
@@ -26836,7 +26844,7 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
          This state does not provide a hint regarding how aggressively to actually download the media resource if buffering starts anyway (e.g. once the user hits "play").
     </td></tr><tr><td><dfn data-dfn-for="audio/preload,video/preload" id="attr-media-preload-metadata" data-dfn-type="attr-value"><code>metadata</code></dfn>
      </td><td><dfn id="attr-media-preload-metadata-state">Metadata</dfn>
-     </td><td>Hints to the user agent that the author does not expect the user to need the media resource, but that fetching the resource metadata (dimensions, track list, duration, etc.), and maybe even the first few frames, is reasonable. If the user agent precisely fetches no more than the metadata, then the <a href="#media-element" id="loading-the-media-resource:media-element-83">media element</a> will end up with its <code id="loading-the-media-resource:dom-media-readystate-8"><a href="#dom-media-readystate">readyState</a></code> attribute set to <code id="loading-the-media-resource:dom-media-have_metadata-2"><a href="#dom-media-have_metadata">HAVE_METADATA</a></code>; typically though, some frames will be obtained as well and it will probably be <code id="loading-the-media-resource:dom-media-have_current_data-2"><a href="#dom-media-have_current_data">HAVE_CURRENT_DATA</a></code> or <code id="loading-the-media-resource:dom-media-have_future_data"><a href="#dom-media-have_future_data">HAVE_FUTURE_DATA</a></code>.
+     </td><td>Hints to the user agent that the author does not expect the user to need the media resource, but that fetching the resource metadata (dimensions, track list, duration, etc.), and maybe even the first few frames, is reasonable. If the user agent precisely fetches no more than the metadata, then the <a href="#media-element" id="loading-the-media-resource:media-element-84">media element</a> will end up with its <code id="loading-the-media-resource:dom-media-readystate-8"><a href="#dom-media-readystate">readyState</a></code> attribute set to <code id="loading-the-media-resource:dom-media-have_metadata-2"><a href="#dom-media-have_metadata">HAVE_METADATA</a></code>; typically though, some frames will be obtained as well and it will probably be <code id="loading-the-media-resource:dom-media-have_current_data-2"><a href="#dom-media-have_current_data">HAVE_CURRENT_DATA</a></code> or <code id="loading-the-media-resource:dom-media-have_future_data"><a href="#dom-media-have_future_data">HAVE_FUTURE_DATA</a></code>.
          When the media resource is playing, hints to the user agent that bandwidth is to be considered scarce, e.g. suggesting throttling the download so that the media data is obtained at the slowest possible rate that still maintains consistent playback.
   </td></tr></tbody></table>
 
@@ -28870,7 +28878,7 @@ zero or more <code id="the-audio-element:the-track-element"><a href="#the-track-
   selection</dfn> for a <a href="#media-element" id="sourcing-out-of-band-text-tracks:media-element-12">media element</a>, the user agent must run the following steps:</p>
 
   <ol><li><p><a href="#perform-automatic-text-track-selection" id="sourcing-out-of-band-text-tracks:perform-automatic-text-track-selection">Perform automatic text track selection</a> for <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-subtitles-2"><a href="#dom-texttrack-kind-subtitles">subtitles</a></code> and <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-captions-2"><a href="#dom-texttrack-kind-captions">captions</a></code>.</p></li><li><p><a href="#perform-automatic-text-track-selection" id="sourcing-out-of-band-text-tracks:perform-automatic-text-track-selection-2">Perform automatic text track selection</a> for <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-descriptions-2"><a href="#dom-texttrack-kind-descriptions">descriptions</a></code>.</p></li><li><p>If there are any <a href="#text-track" id="sourcing-out-of-band-text-tracks:text-track-8">text tracks</a> in the <a href="#media-element" id="sourcing-out-of-band-text-tracks:media-element-13">media
-   element</a>'s <a href="#list-of-text-tracks" id="sourcing-out-of-band-text-tracks:list-of-text-tracks-4">list of text tracks</a> whose <a href="#text-track-kind" id="sourcing-out-of-band-text-tracks:text-track-kind-4">text track kind</a> is <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-metadata-2"><a href="#dom-texttrack-kind-metadata">chapters</a></code> or <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-metadata-3"><a href="#dom-texttrack-kind-metadata">metadata</a></code> that correspond to <code id="sourcing-out-of-band-text-tracks:the-track-element-8"><a href="#the-track-element">track</a></code>
+   element</a>'s <a href="#list-of-text-tracks" id="sourcing-out-of-band-text-tracks:list-of-text-tracks-4">list of text tracks</a> whose <a href="#text-track-kind" id="sourcing-out-of-band-text-tracks:text-track-kind-4">text track kind</a> is <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-chapters-2"><a href="#dom-texttrack-kind-chapters">chapters</a></code> or <code id="sourcing-out-of-band-text-tracks:dom-texttrack-kind-metadata-2"><a href="#dom-texttrack-kind-metadata">metadata</a></code> that correspond to <code id="sourcing-out-of-band-text-tracks:the-track-element-8"><a href="#the-track-element">track</a></code>
    elements with a <code id="sourcing-out-of-band-text-tracks:attr-track-default"><a href="#attr-track-default">default</a></code> attribute set whose <a href="#text-track-mode" id="sourcing-out-of-band-text-tracks:text-track-mode-2">text
    track mode</a> is set to <a href="#text-track-disabled" id="sourcing-out-of-band-text-tracks:text-track-disabled-2">disabled</a>, then set the
    <a href="#text-track-mode" id="sourcing-out-of-band-text-tracks:text-track-mode-3">text track mode</a> of all such tracks to <a href="#text-track-hidden" id="sourcing-out-of-band-text-tracks:text-track-hidden">hidden</a>.</p></li><li><p>Set the element's <a href="#did-perform-automatic-track-selection" id="sourcing-out-of-band-text-tracks:did-perform-automatic-track-selection-2">did-perform-automatic-track-selection</a> flag to
@@ -72064,8 +72072,20 @@ forwardButton<c- p="">.</c->disabled <c- o="">=</c-> <c- o="">!</c->navigation<c
   <a href="#navigable-container" id="garbage-collection-and-browsing-contexts:navigable-container">navigable container</a>):</p>
 
   <ol><li><p>Let <var>navigable</var> be <var>container</var>'s <a href="#content-navigable" id="garbage-collection-and-browsing-contexts:content-navigable">content
-   navigable</a>.</p></li><li><p>If <var>navigable</var> is null, then return.</p></li><li><p>Set <var>container</var>'s <a href="#content-navigable" id="garbage-collection-and-browsing-contexts:content-navigable-2">content navigable</a> to null.</p></li><li><p><a href="#inform-the-navigation-api-about-child-navigable-destruction" id="garbage-collection-and-browsing-contexts:inform-the-navigation-api-about-child-navigable-destruction">Inform the navigation API about child navigable destruction</a> given
-   <var>navigable</var>.</p></li><li><p><a href="#destroy-a-document-and-its-descendants" id="garbage-collection-and-browsing-contexts:destroy-a-document-and-its-descendants">Destroy a document and its descendants</a> given <var>navigable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document">active document</a>.</p></li><li><p>Let <var>parentDocState</var> be <var>container</var>'s <a href="#node-navigable" id="garbage-collection-and-browsing-contexts:node-navigable">node navigable</a>'s
+   navigable</a>.</p></li><li><p>If <var>navigable</var> is null, then return.</p></li><li><p>Set <var>container</var>'s <a href="#content-navigable" id="garbage-collection-and-browsing-contexts:content-navigable-2">content navigable</a> to null.</p></li><li>
+    <p><a href="https://infra.spec.whatwg.org/#list-iterate" id="garbage-collection-and-browsing-contexts:list-iterate" data-x-internal="list-iterate">For each</a> <var>descendantNavigable</var> of
+    <var>navigable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document">active document</a>'s <a href="#inclusive-descendant-navigables" id="garbage-collection-and-browsing-contexts:inclusive-descendant-navigables">inclusive
+    descendant navigables</a>:</p>
+
+    <ol><li><p>Let <var>descendantDocument</var> be <var>descendantNavigable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-2">active document</a>.</p></li><li><p>If <var>descendantDocument</var>'s <a href="#relevant-agent" id="garbage-collection-and-browsing-contexts:relevant-agent">relevant agent</a> is <var>container</var>'s
+     <a href="#relevant-agent" id="garbage-collection-and-browsing-contexts:relevant-agent-2">relevant agent</a>, then <a href="#mark-a-document-as-destroyed" id="garbage-collection-and-browsing-contexts:mark-a-document-as-destroyed">mark a document as destroyed</a> given
+     <var>descendantDocument</var>.</p></li></ol>
+
+    <p class="note">This happens before any events fire during destruction (such as from
+    <a href="#inform-the-navigation-api-about-child-navigable-destruction" id="garbage-collection-and-browsing-contexts:inform-the-navigation-api-about-child-navigable-destruction">inform the navigation API about child navigable destruction</a>), so that script run by
+    those events cannot keep streaming into a document that is being destroyed.</p>
+   </li><li><p><a href="#inform-the-navigation-api-about-child-navigable-destruction" id="garbage-collection-and-browsing-contexts:inform-the-navigation-api-about-child-navigable-destruction-2">Inform the navigation API about child navigable destruction</a> given
+   <var>navigable</var>.</p></li><li><p><a href="#destroy-a-document-and-its-descendants" id="garbage-collection-and-browsing-contexts:destroy-a-document-and-its-descendants">Destroy a document and its descendants</a> given <var>navigable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-3">active document</a>.</p></li><li><p>Let <var>parentDocState</var> be <var>container</var>'s <a href="#node-navigable" id="garbage-collection-and-browsing-contexts:node-navigable">node navigable</a>'s
    <a href="#nav-active-history-entry" id="garbage-collection-and-browsing-contexts:nav-active-history-entry">active session history entry</a>'s <a href="#she-document-state" id="garbage-collection-and-browsing-contexts:she-document-state">document state</a>.</p></li><li><p><a href="https://infra.spec.whatwg.org/#list-remove" id="garbage-collection-and-browsing-contexts:list-remove" data-x-internal="list-remove">Remove</a> the <a href="#nested-history" id="garbage-collection-and-browsing-contexts:nested-history">nested history</a> from
    <var>parentDocState</var>'s <a href="#document-state-nested-histories" id="garbage-collection-and-browsing-contexts:document-state-nested-histories">nested
    histories</a> whose <a href="#nested-history-id" id="garbage-collection-and-browsing-contexts:nested-history-id">id</a> equals
@@ -72083,7 +72103,7 @@ forwardButton<c- p="">.</c->disabled <c- o="">=</c-> <c- o="">!</c->navigation<c
   <a href="#top-level-traversable" id="garbage-collection-and-browsing-contexts:top-level-traversable">top-level traversable</a>):</p>
 
   <ol><li><p>Let <var>browsingContext</var> be <var>traversable</var>'s <a href="#nav-bc" id="garbage-collection-and-browsing-contexts:nav-bc">active browsing context</a>.</p></li><li>
-    <p><a href="https://infra.spec.whatwg.org/#list-iterate" id="garbage-collection-and-browsing-contexts:list-iterate" data-x-internal="list-iterate">For each</a> <var>historyEntry</var> in
+    <p><a href="https://infra.spec.whatwg.org/#list-iterate" id="garbage-collection-and-browsing-contexts:list-iterate-2" data-x-internal="list-iterate">For each</a> <var>historyEntry</var> in
     <var>traversable</var>'s <a href="#tn-session-history-entries" id="garbage-collection-and-browsing-contexts:tn-session-history-entries">session history
     entries</a> <span class="XXX">in what order?</span>:</p>
 
@@ -72107,13 +72127,13 @@ forwardButton<c- p="">.</c->disabled <c- o="">=</c-> <c- o="">!</c->navigation<c
   <p>To <dfn id="definitely-close-a-top-level-traversable">definitely close</dfn>
   <var>traversable</var> (a <a href="#top-level-traversable" id="garbage-collection-and-browsing-contexts:top-level-traversable-3">top-level traversable</a>):</p>
 
-  <ol><li><p>Let <var>toUnload</var> be <var>traversable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-2">active
-   document</a>'s <a href="#inclusive-descendant-navigables" id="garbage-collection-and-browsing-contexts:inclusive-descendant-navigables">inclusive descendant navigables</a>.</p></li><li><p>If the result of <a href="#checking-if-unloading-is-canceled" id="garbage-collection-and-browsing-contexts:checking-if-unloading-is-canceled">checking if unloading is canceled</a> for <var>toUnload</var> is
+  <ol><li><p>Let <var>toUnload</var> be <var>traversable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-4">active
+   document</a>'s <a href="#inclusive-descendant-navigables" id="garbage-collection-and-browsing-contexts:inclusive-descendant-navigables-2">inclusive descendant navigables</a>.</p></li><li><p>If the result of <a href="#checking-if-unloading-is-canceled" id="garbage-collection-and-browsing-contexts:checking-if-unloading-is-canceled">checking if unloading is canceled</a> for <var>toUnload</var> is
    not "<code>continue</code>", then return.</p></li><li>
     <p><a href="#tn-append-session-history-traversal-steps" id="garbage-collection-and-browsing-contexts:tn-append-session-history-traversal-steps-2">Append the following session history
     traversal steps</a> to <var>traversable</var>:</p>
 
-    <ol><li><p>Let <var>afterAllUnloads</var> be an algorithm step which <a href="#destroy-a-top-level-traversable" id="garbage-collection-and-browsing-contexts:destroy-a-top-level-traversable-2">destroys</a> <var>traversable</var>.</p></li><li><p><a href="#unload-a-document-and-its-descendants" id="garbage-collection-and-browsing-contexts:unload-a-document-and-its-descendants">Unload a document and its descendants</a> given <var>traversable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-3">active document</a>, null, and <var>afterAllUnloads</var>.</p></li></ol>
+    <ol><li><p>Let <var>afterAllUnloads</var> be an algorithm step which <a href="#destroy-a-top-level-traversable" id="garbage-collection-and-browsing-contexts:destroy-a-top-level-traversable-2">destroys</a> <var>traversable</var>.</p></li><li><p><a href="#unload-a-document-and-its-descendants" id="garbage-collection-and-browsing-contexts:unload-a-document-and-its-descendants">Unload a document and its descendants</a> given <var>traversable</var>'s <a href="#nav-document" id="garbage-collection-and-browsing-contexts:nav-document-5">active document</a>, null, and <var>afterAllUnloads</var>.</p></li></ol>
    </li></ol>
   </div>
 
@@ -76773,7 +76793,7 @@ document<c- p="">.</c->domain <c- o="">=</c-> <c- t="">'example.com'</c-><c- p="
   (a <code id="destroying-documents:document"><a href="#document">Document</a></code>):</p>
 
   <ol><li><p><a id="destroying-documents:assert" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: this is running as part of a <a href="#concept-task" id="destroying-documents:concept-task">task</a>
-   queued on <var>document</var>'s <a href="#relevant-agent" id="destroying-documents:relevant-agent">relevant agent</a>'s <a href="#concept-agent-event-loop" id="destroying-documents:concept-agent-event-loop">event loop</a>.</p></li><li><p><a href="#abort-a-document" id="destroying-documents:abort-a-document">Abort</a> <var>document</var>.</p></li><li><p>Set <var>document</var>'s <i id="destroying-documents:concept-document-salvageable"><a href="#concept-document-salvageable">salvageable</a></i> state
+   queued on <var>document</var>'s <a href="#relevant-agent" id="destroying-documents:relevant-agent">relevant agent</a>'s <a href="#concept-agent-event-loop" id="destroying-documents:concept-agent-event-loop">event loop</a>.</p></li><li><p><a href="#mark-a-document-as-destroyed" id="destroying-documents:mark-a-document-as-destroyed">Mark a document as destroyed</a> given <var>document</var>.</p></li><li><p><a href="#abort-a-document" id="destroying-documents:abort-a-document">Abort</a> <var>document</var>.</p></li><li><p>Set <var>document</var>'s <i id="destroying-documents:concept-document-salvageable"><a href="#concept-document-salvageable">salvageable</a></i> state
    to false.</p></li><li><p>Run any <a href="#unloading-document-cleanup-steps" id="destroying-documents:unloading-document-cleanup-steps">unloading document cleanup steps</a> for <var>document</var> that
    are defined by this specification and <a href="#other-applicable-specifications" id="destroying-documents:other-applicable-specifications">other applicable specifications</a>.</p></li><li><p>Remove any <a href="#concept-task" id="destroying-documents:concept-task-2">tasks</a> whose <a href="#concept-task-document" id="destroying-documents:concept-task-document">document</a> is <var>document</var> from any <a href="#task-queue" id="destroying-documents:task-queue">task
    queue</a> (without running those tasks).</p></li><li><p>Set <var>document</var>'s <a href="#concept-document-bc" id="destroying-documents:concept-document-bc">browsing context</a> to
@@ -76788,8 +76808,17 @@ document<c- p="">.</c->domain <c- o="">=</c-> <c- t="">'example.com'</c-><c- p="
   accessible to script, in the case where we are <a href="#destroy-a-child-navigable" id="destroying-documents:destroy-a-child-navigable">destroying a child navigable</a>.</p>
 
   <div data-algorithm="">
+  <p>To <dfn id="mark-a-document-as-destroyed">mark a document as destroyed</dfn> given <var>document</var> (a
+  <code id="destroying-documents:document-3"><a href="#document">Document</a></code>):</p>
+
+  <ol><li><p>Set <var>document</var>'s <a href="#concept-document-destroyed" id="destroying-documents:concept-document-destroyed">destroyed</a> to
+   true.</p></li><li><p><a href="https://infra.spec.whatwg.org/#list-iterate" id="destroying-documents:list-iterate-2" data-x-internal="list-iterate">For each</a> <var>parser</var> of a <a href="https://infra.spec.whatwg.org/#list-clone" id="destroying-documents:list-clone" data-x-internal="list-clone">clone</a> of <var>document</var>'s <a href="#active-streaming-html-parsers" id="destroying-documents:active-streaming-html-parsers">active streaming HTML parsers</a>: if
+   <var>parser</var>'s <a href="#document-destroyed-steps" id="destroying-documents:document-destroyed-steps">document destroyed steps</a> are non-null, then run them.</p></li></ol>
+  </div>
+
+  <div data-algorithm="">
   <p>To <dfn id="destroy-a-document-and-its-descendants">destroy a document and its descendants</dfn> given <var>document</var> (a
-  <code id="destroying-documents:document-3"><a href="#document">Document</a></code>) and an optional <var>afterAllDestruction</var> (a set of steps), perform
+  <code id="destroying-documents:document-4"><a href="#document">Document</a></code>) and an optional <var>afterAllDestruction</var> (a set of steps), perform
   the following steps <a href="#in-parallel" id="destroying-documents:in-parallel">in parallel</a>:</p>
 
   <ol><li>
@@ -76802,7 +76831,7 @@ document<c- p="">.</c->domain <c- o="">=</c-> <c- t="">'example.com'</c-><c- p="
      <a href="#build-not-restored-reasons-for-a-top-level-traversable-and-its-descendants" id="destroying-documents:build-not-restored-reasons-for-a-top-level-traversable-and-its-descendants">build not restored reasons for a top-level traversable and its descendants</a>
      given <var>document</var>'s <a href="#node-navigable" id="destroying-documents:node-navigable-3">node navigable</a>.</p></li></ol>
    </li><li><p>Let <var>childNavigables</var> be <var>document</var>'s <a href="#child-navigable" id="destroying-documents:child-navigable">child navigables</a>.</p></li><li><p>Let <var>numberDestroyed</var> be 0.</p></li><li>
-    <p><a href="https://infra.spec.whatwg.org/#list-iterate" id="destroying-documents:list-iterate-2" data-x-internal="list-iterate">For each</a> <var>childNavigable</var> of
+    <p><a href="https://infra.spec.whatwg.org/#list-iterate" id="destroying-documents:list-iterate-3" data-x-internal="list-iterate">For each</a> <var>childNavigable</var> of
     <var>childNavigables</var> <span class="XXX">in what order?</span>, <a href="#queue-a-global-task" id="destroying-documents:queue-a-global-task">queue a
     global task</a> on the <a href="#navigation-and-traversal-task-source" id="destroying-documents:navigation-and-traversal-task-source">navigation and traversal task source</a> given
     <var>childNavigable</var>'s <a href="#nav-window" id="destroying-documents:nav-window">active window</a> to perform the
@@ -84205,7 +84234,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
       <ol><li><p><a href="#parse-html-from-a-string" id="the-domparser-interface:parse-html-from-a-string">Parse HTML from a string</a> given <var>document</var> and
        <var>compliantString</var>.</p></li></ol>
 
-      <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="the-domparser-interface:concept-document-bc">browsing context</a>, <a href="#concept-n-script" id="the-domparser-interface:concept-n-script">scripting is disabled</a>.</p>
+      <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="the-domparser-interface:concept-document-bc">browsing context</a>, <a href="#concept-n-noscript" id="the-domparser-interface:concept-n-noscript">scripting is disabled</a>.</p>
      </dd><dt><dfn id="dom-domparsersupportedtype-otherwise">Otherwise</dfn></dt><dd>
       <ol><li><p>Create an <a href="#xml-parser" id="the-domparser-interface:xml-parser">XML parser</a> <var>parser</var>, associated with
        <var>document</var>, and with <a href="#xml-scripting-support-disabled" id="the-domparser-interface:xml-scripting-support-disabled">XML scripting support disabled</a>.</p></li><li><p>Parse <var>compliantString</var> using <var>parser</var>.</p>
@@ -84614,8 +84643,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
     <p>Let <var>document</var> be a new <code id="html-parsing-methods:document-9"><a href="#document">Document</a></code>, whose <a href="https://dom.spec.whatwg.org/#concept-document-content-type" id="html-parsing-methods:concept-document-content-type" data-x-internal="concept-document-content-type">content type</a> is "<code>text/html</code>" and <a href="https://dom.spec.whatwg.org/#concept-document-origin" id="html-parsing-methods:concept-document-origin" data-x-internal="concept-document-origin">origin</a> is
     <a id="html-parsing-methods:this-36" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-global" id="html-parsing-methods:concept-relevant-global-10">relevant global object</a>'s <a href="#concept-document-window" id="html-parsing-methods:concept-document-window">associated <code>Document</code></a>'s <a href="https://dom.spec.whatwg.org/#concept-document-origin" id="html-parsing-methods:concept-document-origin-2" data-x-internal="concept-document-origin">origin</a>.</p>
 
-    <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="html-parsing-methods:concept-document-bc">browsing context</a>, <a href="#concept-n-script" id="html-parsing-methods:concept-n-script">scripting
-    is disabled</a>.</p>
+    <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="html-parsing-methods:concept-document-bc">browsing context</a>, <a href="#concept-n-noscript" id="html-parsing-methods:concept-n-noscript">scripting is disabled</a>.</p>
    </li><li><p>Set <var>document</var>'s <a href="https://dom.spec.whatwg.org/#document-allow-declarative-shadow-roots" id="html-parsing-methods:concept-document-allow-declarative-shadow-roots" data-x-internal="concept-document-allow-declarative-shadow-roots">allow declarative shadow roots</a> to
    true.</p></li><li><p>Let <var>sanitizerConfig</var> be the result of <a href="#get-a-sanitizer-config-from-options" id="html-parsing-methods:get-a-sanitizer-config-from-options">getting a sanitizer config from options</a> given <var>options</var> and
    true.</p></li><li>
@@ -84637,8 +84665,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
     <p>Let <var>document</var> be a new <code id="html-parsing-methods:document-10"><a href="#document">Document</a></code>, whose <a href="https://dom.spec.whatwg.org/#concept-document-content-type" id="html-parsing-methods:concept-document-content-type-2" data-x-internal="concept-document-content-type">content type</a> is "<code>text/html</code>" and <a href="https://dom.spec.whatwg.org/#concept-document-origin" id="html-parsing-methods:concept-document-origin-3" data-x-internal="concept-document-origin">origin</a> is
     <a id="html-parsing-methods:this-37" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-global" id="html-parsing-methods:concept-relevant-global-11">relevant global object</a>'s <a href="#concept-document-window" id="html-parsing-methods:concept-document-window-2">associated <code>Document</code></a>'s <a href="https://dom.spec.whatwg.org/#concept-document-origin" id="html-parsing-methods:concept-document-origin-4" data-x-internal="concept-document-origin">origin</a>.</p>
 
-    <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="html-parsing-methods:concept-document-bc-2">browsing context</a>, <a href="#concept-n-script" id="html-parsing-methods:concept-n-script-2">scripting
-    is disabled</a>.</p>
+    <p class="note">Since <var>document</var> does not have a <a href="#concept-document-bc" id="html-parsing-methods:concept-document-bc-2">browsing context</a>, <a href="#concept-n-noscript" id="html-parsing-methods:concept-n-noscript-2">scripting is disabled</a>.</p>
    </li><li><p>Set <var>document</var>'s <a href="https://dom.spec.whatwg.org/#document-allow-declarative-shadow-roots" id="html-parsing-methods:concept-document-allow-declarative-shadow-roots-2" data-x-internal="concept-document-allow-declarative-shadow-roots">allow declarative shadow roots</a> to
    true.</p></li><li><p>Let <var>sanitizerConfig</var> be the result of <a href="#get-a-sanitizer-config-from-options" id="html-parsing-methods:get-a-sanitizer-config-from-options-2">getting a sanitizer config from options</a> given <var>compliantOptions</var> and
    false.</p></li><li><p><a href="#parse-html-from-a-string" id="html-parsing-methods:parse-html-from-a-string-2">Parse HTML from a string</a> given <var>document</var>, <var>compliantHTML</var>,
@@ -84877,6 +84904,13 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
    <code id="html-streaming-methods:domexception-32"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> if that next sibling is no longer a child of <var>node</var>'s former
    <a id="html-streaming-methods:parent-22" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a>.</p></dd></dl>
 
+  <p class="note">All of these methods throw an <a id="html-streaming-methods:invalidstateerror" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a>
+  <code id="html-streaming-methods:domexception-33"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> if the <a id="html-streaming-methods:node-document" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a> of the element that provides context
+  for the HTML parser has been <a href="#concept-document-destroyed" id="html-streaming-methods:concept-document-destroyed">destroyed</a> (for
+  example, because its <code id="html-streaming-methods:the-iframe-element"><a href="#the-iframe-element">iframe</a></code> was removed). The stream errors with an
+  <a id="html-streaming-methods:invalidstateerror-2" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="html-streaming-methods:domexception-34"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> if that document is
+  destroyed while streaming.</p>
+
   <p class="note">Chunks written to the stream are converted to strings; to stream bytes (such as
   from a <code>Response</code> body), pipe them through a <code>TextDecoderStream</code> first. Writing a chunk settles without waiting for
   parser-blocking script fetches, whereas closing the stream waits until all input has been parsed
@@ -84908,7 +84942,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
 
   <ol><li><p>Let <var>target</var> be the <a href="#target-for-html-insertion" id="html-streaming-methods:target-for-html-insertion-2">target for HTML insertion</a> given
    <a id="html-streaming-methods:this-3" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>.</p></li><li><p>If <var>target</var> is an <code id="html-streaming-methods:the-html-element-11"><a href="#the-html-element">html</a></code> element, then throw a
-   <a id="html-streaming-methods:hierarchyrequesterror-21" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-33"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-2">stream HTML</a> given <var>target</var>, null,
+   <a id="html-streaming-methods:hierarchyrequesterror-21" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-35"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-2">stream HTML</a> given <var>target</var>, null,
    <var>options</var>, <a href="#fragment-parser-mode-safe" id="html-streaming-methods:fragment-parser-mode-safe-2">Safe</a>, and <a id="html-streaming-methods:this-4" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s
    <a href="#concept-relevant-realm" id="html-streaming-methods:concept-relevant-realm-2">relevant realm</a>.</p></li></ol>
   </div>
@@ -84919,7 +84953,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
 
   <ol><li><p>Let <var>target</var> be the <a href="#target-for-html-insertion" id="html-streaming-methods:target-for-html-insertion-3">target for HTML insertion</a> given
    <a id="html-streaming-methods:this-5" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>.</p></li><li><p>If <var>target</var> is an <code id="html-streaming-methods:the-html-element-12"><a href="#the-html-element">html</a></code> element, then throw a
-   <a id="html-streaming-methods:hierarchyrequesterror-22" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-34"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-3">stream HTML</a> given <var>target</var>,
+   <a id="html-streaming-methods:hierarchyrequesterror-22" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-36"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-3">stream HTML</a> given <var>target</var>,
    <var>target</var>'s <a id="html-streaming-methods:first-child-7" href="https://dom.spec.whatwg.org/#concept-tree-first-child" data-x-internal="first-child">first child</a>, <var>options</var>, <a href="#fragment-parser-mode-safe" id="html-streaming-methods:fragment-parser-mode-safe-3">Safe</a>, and <a id="html-streaming-methods:this-6" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-realm" id="html-streaming-methods:concept-relevant-realm-3">relevant realm</a>.</p></li></ol>
   </div>
 
@@ -84943,7 +84977,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
    with <a id="html-streaming-methods:this-10" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-global" id="html-streaming-methods:concept-relevant-global-2">relevant global object</a>, <var>options</var>, true, and
    "<code>Element streamAppendHTMLUnsafe</code>".</p></li><li><p>Let <var>target</var> be the <a href="#target-for-html-insertion" id="html-streaming-methods:target-for-html-insertion-5">target for HTML insertion</a> given
    <a id="html-streaming-methods:this-11" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>.</p></li><li><p>If <var>target</var> is an <code id="html-streaming-methods:the-html-element-13"><a href="#the-html-element">html</a></code> element, then throw a
-   <a id="html-streaming-methods:hierarchyrequesterror-23" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-35"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-5">stream HTML</a> given <var>target</var>, null,
+   <a id="html-streaming-methods:hierarchyrequesterror-23" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-37"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-5">stream HTML</a> given <var>target</var>, null,
    <var>compliantOptions</var>, <a href="#fragment-parser-mode-unsafe" id="html-streaming-methods:fragment-parser-mode-unsafe-2">Unsafe</a>, and
    <a id="html-streaming-methods:this-12" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-realm" id="html-streaming-methods:concept-relevant-realm-5">relevant realm</a>.</p></li></ol>
   </div>
@@ -84956,7 +84990,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
    with <a id="html-streaming-methods:this-13" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-global" id="html-streaming-methods:concept-relevant-global-3">relevant global object</a>, <var>options</var>, true, and
    "<code>Element streamPrependHTMLUnsafe</code>".</p></li><li><p>Let <var>target</var> be the <a href="#target-for-html-insertion" id="html-streaming-methods:target-for-html-insertion-6">target for HTML insertion</a> given
    <a id="html-streaming-methods:this-14" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>.</p></li><li><p>If <var>target</var> is an <code id="html-streaming-methods:the-html-element-14"><a href="#the-html-element">html</a></code> element, then throw a
-   <a id="html-streaming-methods:hierarchyrequesterror-24" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-36"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-6">stream HTML</a> given <var>target</var>,
+   <a id="html-streaming-methods:hierarchyrequesterror-24" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-38"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return the result of running <a href="#stream-html" id="html-streaming-methods:stream-html-6">stream HTML</a> given <var>target</var>,
    <var>target</var>'s <a id="html-streaming-methods:first-child-8" href="https://dom.spec.whatwg.org/#concept-tree-first-child" data-x-internal="first-child">first child</a>, <var>compliantOptions</var>, <a href="#fragment-parser-mode-unsafe" id="html-streaming-methods:fragment-parser-mode-unsafe-3">Unsafe</a>, and <a id="html-streaming-methods:this-15" href="https://webidl.spec.whatwg.org/#this" data-x-internal="this">this</a>'s <a href="#concept-relevant-realm" id="html-streaming-methods:concept-relevant-realm-6">relevant realm</a>.</p></li></ol>
   </div>
 
@@ -85081,7 +85115,7 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
 
   <ol><li><p>Let <var>parent</var> be the <a href="#parent-for-html-insertion" id="html-streaming-methods:parent-for-html-insertion">parent for HTML insertion</a> given
    <var>node</var>.</p></li><li><p>If <var>parent</var> is null or an <code id="html-streaming-methods:the-html-element-15"><a href="#the-html-element">html</a></code> element, then throw a
-   <a id="html-streaming-methods:hierarchyrequesterror-25" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-37"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return <var>parent</var>.</p></li></ol>
+   <a id="html-streaming-methods:hierarchyrequesterror-25" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-39"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Return <var>parent</var>.</p></li></ol>
   </div>
 
   <div data-algorithm="">
@@ -85096,7 +85130,8 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
    context element</a> given <var>target</var>.</p></li><li><p>If <var>context</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-local-name" id="html-streaming-methods:concept-element-local-name" data-x-internal="concept-element-local-name">local name</a> is
    "<code id="html-streaming-methods:the-script-element-14"><a href="#the-script-element">script</a></code>" and <var>context</var>'s <a href="https://dom.spec.whatwg.org/#concept-element-namespace" id="html-streaming-methods:concept-element-namespace" data-x-internal="concept-element-namespace">namespace</a> is the <a id="html-streaming-methods:html-namespace-2" href="https://infra.spec.whatwg.org/#html-namespace" data-x-internal="html-namespace-2">HTML namespace</a> or the
    <a id="html-streaming-methods:svg-namespace" href="https://infra.spec.whatwg.org/#svg-namespace" data-x-internal="svg-namespace">SVG namespace</a>, then throw a <a id="html-streaming-methods:notsupportederror-13" href="https://webidl.spec.whatwg.org/#notsupportederror" data-x-internal="notsupportederror">"<code>NotSupportedError</code>"</a>
-   <code id="html-streaming-methods:domexception-38"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Let <var>safe</var> be true if <var>mode</var> is <a href="#fragment-parser-mode-safe" id="html-streaming-methods:fragment-parser-mode-safe-10">Safe</a>; otherwise false.</p></li><li><p>Let <var>sanitizerConfig</var> be the result of <a href="#get-a-sanitizer-config-from-options" id="html-streaming-methods:get-a-sanitizer-config-from-options">getting a sanitizer config from options</a> given <var>options</var> and
+   <code id="html-streaming-methods:domexception-40"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>If <var>context</var>'s <a id="html-streaming-methods:node-document-2" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>'s <a href="#concept-document-destroyed" id="html-streaming-methods:concept-document-destroyed-2">destroyed</a> is true, then throw an
+   <a id="html-streaming-methods:invalidstateerror-3" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="html-streaming-methods:domexception-41"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>.</p></li><li><p>Let <var>safe</var> be true if <var>mode</var> is <a href="#fragment-parser-mode-safe" id="html-streaming-methods:fragment-parser-mode-safe-10">Safe</a>; otherwise false.</p></li><li><p>Let <var>sanitizerConfig</var> be the result of <a href="#get-a-sanitizer-config-from-options" id="html-streaming-methods:get-a-sanitizer-config-from-options">getting a sanitizer config from options</a> given <var>options</var> and
    <var>safe</var>.</p></li><li><p>Let <var>runScripts</var> be <var>options</var>'s <a href="https://w3c.github.io/trusted-types/dist/spec/#trustedhtmlparseroptions-runscripts" id="html-streaming-methods:tt-trustedhtmlparseroptions-runscripts" data-x-internal="tt-trustedhtmlparseroptions-runscripts">runScripts</a> if <var>options</var> is a
    <code id="html-streaming-methods:tt-trustedhtmlparseroptions-12"><a data-x-internal="tt-trustedhtmlparseroptions" href="https://w3c.github.io/trusted-types/dist/spec/#trusted-html-parser-options">TrustedHTMLParserOptions</a></code>; otherwise
    <var>options</var>["<code id="html-streaming-methods:dom-sethtmlunsafeoptions-runscripts-11"><a href="#dom-sethtmlunsafeoptions-runscripts">runScripts</a></code>"] <a href="https://infra.spec.whatwg.org/#map-with-default" id="html-streaming-methods:map-with-default" data-x-internal="map-with-default">with default</a> false.</p></li><li><p><a id="html-streaming-methods:assert" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: <var>runScripts</var> is false or <var>mode</var> is not <a href="#fragment-parser-mode-safe" id="html-streaming-methods:fragment-parser-mode-safe-11">Safe</a>.</p></li><li><p>Let <var>document</var> be a <code id="html-streaming-methods:document-7"><a href="#document">Document</a></code> node whose <a href="https://dom.spec.whatwg.org/#concept-document-type" id="html-streaming-methods:concept-document-type" data-x-internal="concept-document-type">type</a> is "<code>html</code>".</p></li><li>
@@ -85106,23 +85141,34 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
 
     <p class="note">As a <a href="#script-created-parser" id="html-streaming-methods:script-created-parser-2">script-created parser</a>, <var>parser</var> only reaches the end
     of its <a href="#input-stream" id="html-streaming-methods:input-stream">input stream</a> when the <a href="#explicit-eof-character" id="html-streaming-methods:explicit-eof-character">explicit "EOF" character</a> is appended upon
-    closing the stream. Because style sheets are inserted into <var>target</var>'s <a id="html-streaming-methods:node-document" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node
+    closing the stream. Because style sheets are inserted into <var>target</var>'s <a id="html-streaming-methods:node-document-3" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node
     document</a> rather than <var>document</var>, <var>document</var> never <a href="#has-a-style-sheet-that-is-blocking-scripts" id="html-streaming-methods:has-a-style-sheet-that-is-blocking-scripts">has a style
     sheet that is blocking scripts</a>.</p>
    </li><li><p>Let <var>stream</var> be a <a id="html-streaming-methods:new" href="https://webidl.spec.whatwg.org/#new" data-x-internal="new">new</a> <code id="html-streaming-methods:writablestream-19"><a data-x-internal="writablestream" href="https://streams.spec.whatwg.org/#writablestream">WritableStream</a></code> created in
    <var>realm</var>.</p></li><li><p>Let <var>writeError</var> be null.</p></li><li>
-    <p>If <var>referenceChild</var> is non-null, then set <var>parser</var>'s <a href="#invalid-reference-child-steps" id="html-streaming-methods:invalid-reference-child-steps">invalid
-    reference child steps</a> to the following steps given <var>child</var> (a
-    node):</p>
+    <p>Let <var>errorStream</var> be the following steps given <var>error</var> (a
+    <code id="html-streaming-methods:domexception-42"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code>):</p>
 
-    <ol><li><p>If <var>child</var> is not <var>referenceChild</var>, or <var>referenceChild</var>'s
-     <a id="html-streaming-methods:parent-23" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is <var>target</var>, then return.</p></li><li><p>Set <var>parser</var>'s <a href="#invalid-reference-child-steps" id="html-streaming-methods:invalid-reference-child-steps-2">invalid reference child steps</a> to null.</p></li><li><p>Let <var>error</var> be a <a id="html-streaming-methods:new-2" href="https://webidl.spec.whatwg.org/#new" data-x-internal="new">new</a>
-     <a id="html-streaming-methods:hierarchyrequesterror-26" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-39"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> created in
-     <var>realm</var>.</p></li><li><p>Set <var>writeError</var> to <var>error</var>.</p></li><li><p><a href="https://streams.spec.whatwg.org/#writablestream-error" id="html-streaming-methods:writablestream-error" data-x-internal="writablestream-error">Error</a> <var>stream</var> with
+    <ol><li><p>Set <var>parser</var>'s <a href="#invalid-reference-child-steps" id="html-streaming-methods:invalid-reference-child-steps">invalid reference child steps</a> to null.</p></li><li><p>Set <var>parser</var>'s <a href="#document-destroyed-steps" id="html-streaming-methods:document-destroyed-steps">document destroyed steps</a> to null.</p></li><li><p>Set <var>writeError</var> to <var>error</var>.</p></li><li><p><a href="https://streams.spec.whatwg.org/#writablestream-error" id="html-streaming-methods:writablestream-error" data-x-internal="writablestream-error">Error</a> <var>stream</var> with
      <var>error</var>.</p></li><li><p>If <var>parser</var>'s <a href="#fragment-parser-close-promise" id="html-streaming-methods:fragment-parser-close-promise">fragment parser close promise</a> is non-null, then
      reject <var>parser</var>'s <a href="#fragment-parser-close-promise" id="html-streaming-methods:fragment-parser-close-promise-2">fragment parser close promise</a> with <var>error</var> and
      set <var>parser</var>'s <a href="#fragment-parser-close-promise" id="html-streaming-methods:fragment-parser-close-promise-3">fragment parser close promise</a> to null.</p></li><li><p><a href="#abort-a-fragment-parser" id="html-streaming-methods:abort-a-fragment-parser">Abort</a> <var>parser</var>.</p></li></ol>
    </li><li>
+    <p>If <var>referenceChild</var> is non-null, then set <var>parser</var>'s <a href="#invalid-reference-child-steps" id="html-streaming-methods:invalid-reference-child-steps-2">invalid
+    reference child steps</a> to the following steps given <var>child</var> (a node):</p>
+
+    <ol><li><p>If <var>child</var> is not <var>referenceChild</var>, or <var>referenceChild</var>'s
+     <a id="html-streaming-methods:parent-23" href="https://dom.spec.whatwg.org/#concept-tree-parent" data-x-internal="parent">parent</a> is <var>target</var>, then return.</p></li><li><p>Run <var>errorStream</var> given a <a id="html-streaming-methods:new-2" href="https://webidl.spec.whatwg.org/#new" data-x-internal="new">new</a>
+     <a id="html-streaming-methods:hierarchyrequesterror-26" href="https://webidl.spec.whatwg.org/#hierarchyrequesterror" data-x-internal="hierarchyrequesterror">"<code>HierarchyRequestError</code>"</a> <code id="html-streaming-methods:domexception-43"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> created in
+     <var>realm</var>.</p></li></ol>
+   </li><li>
+    <p>Set <var>parser</var>'s <a href="#document-destroyed-steps" id="html-streaming-methods:document-destroyed-steps-2">document destroyed steps</a> to the following steps:</p>
+
+    <ol><li><p>Run <var>errorStream</var> given a <a id="html-streaming-methods:new-3" href="https://webidl.spec.whatwg.org/#new" data-x-internal="new">new</a>
+     <a id="html-streaming-methods:invalidstateerror-4" href="https://webidl.spec.whatwg.org/#invalidstateerror" data-x-internal="invalidstateerror">"<code>InvalidStateError</code>"</a> <code id="html-streaming-methods:domexception-44"><a data-x-internal="domexception" href="https://webidl.spec.whatwg.org/#dfn-DOMException">DOMException</a></code> created in
+     <var>realm</var>.</p></li></ol>
+   </li><li><p><a href="https://infra.spec.whatwg.org/#set-append" id="html-streaming-methods:set-append" data-x-internal="set-append">Append</a> <var>parser</var> to <var>parser</var>'s
+   <a href="#fragment-context-document" id="html-streaming-methods:fragment-context-document">fragment context document</a>'s <a href="#active-streaming-html-parsers" id="html-streaming-methods:active-streaming-html-parsers">active streaming HTML parsers</a>.</p></li><li>
     <p>Let <var>writeAlgorithm</var> be the following steps given <var>chunk</var>:</p>
 
     <ol><li><p>Let <var>chunkString</var> be the result of <a href="https://webidl.spec.whatwg.org/#es-type-mapping" id="html-streaming-methods:concept-idl-convert" data-x-internal="concept-idl-convert">converting</a> <var>chunk</var> to a <code id="html-streaming-methods:idl-domstring"><a data-x-internal="idl-domstring" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a></code>. If this throws an exception <var>e</var>, catch it,
@@ -86909,21 +86955,20 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
    <var>global</var>.</p></li><li><p>If <var>previousId</var> was given, let <var>id</var> be <var>previousId</var>;
    otherwise, let <var>id</var> be an <a id="timers:implementation-defined" href="https://infra.spec.whatwg.org/#implementation-defined" data-x-internal="implementation-defined">implementation-defined</a> integer that is greater
    than zero and does not already <a href="https://infra.spec.whatwg.org/#map-exists" id="timers:map-exists" data-x-internal="map-exists">exist</a> in <var>global</var>'s
-   <a href="#map-of-settimeout-and-setinterval-ids" id="timers:map-of-settimeout-and-setinterval-ids-2">map of setTimeout and setInterval IDs</a>.</p></li><li>
-    <p>If the <a id="timers:surrounding-agent" href="https://tc39.es/ecma262/#surrounding-agent" data-x-internal="surrounding-agent">surrounding agent</a>'s <a href="#concept-agent-event-loop" id="timers:concept-agent-event-loop">event
-    loop</a>'s <a href="#currently-running-task" id="timers:currently-running-task">currently running task</a> is a task that was created by this algorithm,
-    then let <var>nestingLevel</var> be the <a href="#concept-task" id="timers:concept-task">task</a>'s <a href="#timer-nesting-level" id="timers:timer-nesting-level">timer
-    nesting level</a>. Otherwise, let <var>nestingLevel</var> be 0.</p>
+   <a href="#map-of-settimeout-and-setinterval-ids" id="timers:map-of-settimeout-and-setinterval-ids-2">map of setTimeout and setInterval IDs</a>.</p></li><li><p>Let <var>runningTask</var> be the <a id="timers:surrounding-agent" href="https://tc39.es/ecma262/#surrounding-agent" data-x-internal="surrounding-agent">surrounding agent</a>'s <a href="#concept-agent-event-loop" id="timers:concept-agent-event-loop">event loop</a>'s <a href="#currently-running-task" id="timers:currently-running-task">currently running
+   task</a>.</p></li><li>
+    <p>If <var>runningTask</var> is not null and has a <a href="#timer-nesting-level" id="timers:timer-nesting-level">timer nesting level</a>, then let
+    <var>nestingLevel</var> be <var>runningTask</var>'s <a href="#timer-nesting-level" id="timers:timer-nesting-level-2">timer nesting level</a>.
+    Otherwise, let <var>nestingLevel</var> be 0.</p>
 
-    <p class="note">The task's <a href="#timer-nesting-level" id="timers:timer-nesting-level-2">timer nesting level</a> is used both for nested calls to
+    <p class="note">The task's <a href="#timer-nesting-level" id="timers:timer-nesting-level-3">timer nesting level</a> is used both for nested calls to
     <code id="timers:dom-settimeout-7"><a href="#dom-settimeout">setTimeout()</a></code>, and for the repeating timers created by
     <code id="timers:dom-setinterval-7"><a href="#dom-setinterval">setInterval()</a></code>. (Or, indeed, for any combination of the
     two.) In other words, it represents nested invocations of this algorithm, not of a particular
     method.</p>
    </li><li><p>If <var>timeout</var> is less than 0, then set <var>timeout</var> to 0.</p></li><li><p>If <var>nestingLevel</var> is greater than 5, and <var>timeout</var> is less than 4, then
    set <var>timeout</var> to 4.</p></li><li><p>Let <var>initiating script</var> be the <a href="#active-script" id="timers:active-script">active script</a>.</p></li><li><p>Let <var>uniqueHandle</var> be null.</p></li><li>
-    <p>Let <var>task</var> be a <a href="#concept-task" id="timers:concept-task-2">task</a> that runs the following
-    substeps:</p>
+    <p>Let <var>timerSteps</var> be the following steps:</p>
 
     <ol><li><p><a id="timers:assert" href="https://infra.spec.whatwg.org/#assert" data-x-internal="assert">Assert</a>: <var>uniqueHandle</var> is a <a href="#unique-internal-value" id="timers:unique-internal-value-2">unique internal value</a>,
      not null.</p></li><li><p>If <var>id</var> does not <a href="https://infra.spec.whatwg.org/#map-exists" id="timers:map-exists-2" data-x-internal="map-exists">exist</a> in <var>global</var>'s
@@ -86975,8 +87020,14 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->frame<c- p="
      steps</a> again, given <var>global</var>, <var>handler</var>, <var>timeout</var>,
      <var>arguments</var>, true, and <var>id</var>.</p></li><li><p>Otherwise, <a href="https://infra.spec.whatwg.org/#map-remove" id="timers:map-remove-2" data-x-internal="map-remove">remove</a> <var>global</var>'s <a href="#map-of-settimeout-and-setinterval-ids" id="timers:map-of-settimeout-and-setinterval-ids-7">map of
      setTimeout and setInterval IDs</a>[<var>id</var>].</p></li></ol>
-   </li><li><p>Increment <var>nestingLevel</var> by one.</p></li><li><p>Set <var>task</var>'s <dfn id="timer-nesting-level">timer nesting level</dfn> to <var>nestingLevel</var>.</p></li><li><p>Let <var>completionStep</var> be an algorithm step which <a href="#queue-a-global-task" id="timers:queue-a-global-task">queues a global task</a> on the <dfn id="timer-task-source" data-export="">timer task source</dfn> given
-   <var>global</var> to run <var>task</var>.</p></li><li><p>Set <var>uniqueHandle</var> to the result of <a href="#run-steps-after-a-timeout" id="timers:run-steps-after-a-timeout">running steps after a timeout</a> given <var>global</var>, "<code>setTimeout/setInterval</code>", <var>timeout</var>, and
+   </li><li><p>Increment <var>nestingLevel</var> by one.</p></li><li>
+    <p>Let <var>completionStep</var> be an algorithm step which <a href="#queue-a-global-task" id="timers:queue-a-global-task">queues a global task</a> on the <dfn id="timer-task-source" data-export="">timer task source</dfn> given
+    <var>global</var> to run these steps:</p>
+
+    <ol><li><p>Set the <a id="timers:surrounding-agent-2" href="https://tc39.es/ecma262/#surrounding-agent" data-x-internal="surrounding-agent">surrounding agent</a>'s <a href="#concept-agent-event-loop" id="timers:concept-agent-event-loop-2">event
+     loop</a>'s <a href="#currently-running-task" id="timers:currently-running-task-2">currently running task</a>'s <dfn id="timer-nesting-level">timer nesting level</dfn> to
+     <var>nestingLevel</var>.</p></li><li><p>Perform <var>timerSteps</var>.</p></li></ol>
+   </li><li><p>Set <var>uniqueHandle</var> to the result of <a href="#run-steps-after-a-timeout" id="timers:run-steps-after-a-timeout">running steps after a timeout</a> given <var>global</var>, "<code>setTimeout/setInterval</code>", <var>timeout</var>, and
    <var>completionStep</var>.</p></li><li><p><a href="https://infra.spec.whatwg.org/#map-set" id="timers:map-set" data-x-internal="map-set">Set</a> <var>global</var>'s <a href="#map-of-settimeout-and-setinterval-ids" id="timers:map-of-settimeout-and-setinterval-ids-8">map of setTimeout and
    setInterval IDs</a>[<var>id</var>] to <var>uniqueHandle</var>.</p></li><li><p>Return <var>id</var>.</p></li></ol>
   </div>
@@ -88198,7 +88249,7 @@ console<c- p="">.</c->log<c- p="">(</c-><c- u="">"2"</c-><c- p="">);</c-></code>
 <c- b="">enum</c-> <dfn id="imagedatapixelformat" data-dfn-type="enum"><c- g="">ImageDataPixelFormat</c-></dfn> { <c- s="">"</c-><a href="#dom-imagedatapixelformat-rgba-unorm8" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8"><c- s="">rgba-unorm8</c-></a><c- s="">"</c->, <c- s="">"</c-><a href="#dom-imagedatapixelformat-rgba-float16" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-float16"><c- s="">rgba-float16</c-></a><c- s="">"</c-> };
 
 <c- b="">dictionary</c-> <dfn id="imagedatasettings" data-dfn-type="dictionary"><c- g="">ImageDataSettings</c-></dfn> {
-  <a href="#predefinedcolorspace" id="the-imagedata-interface:predefinedcolorspace"><c- n="">PredefinedColorSpace</c-></a> <a href="#dom-predefinedcolorspace-srgb" id="the-imagedata-interface:dom-predefinedcolorspace-srgb"><c- g="">colorSpace</c-></a>;
+  <a href="#predefinedcolorspace" id="the-imagedata-interface:predefinedcolorspace"><c- n="">PredefinedColorSpace</c-></a> <a href="#dom-imagedatasettings-colorspace" id="the-imagedata-interface:dom-imagedatasettings-colorspace"><c- g="">colorSpace</c-></a>;
   <a href="#imagedatapixelformat" id="the-imagedata-interface:imagedatapixelformat"><c- n="">ImageDataPixelFormat</c-></a> <a href="#dom-imagedatasettings-pixelformat" id="the-imagedata-interface:dom-imagedatasettings-pixelformat"><c- g="">pixelFormat</c-></a> = "<a href="#dom-imagedatapixelformat-rgba-unorm8" id="the-imagedata-interface:dom-imagedatapixelformat-rgba-unorm8-2">rgba-unorm8</a>";
 };
 
@@ -88318,11 +88369,11 @@ console<c- p="">.</c->log<c- p="">(</c-><c- u="">"2"</c-><c- p="">);</c-></code>
    <var>rows</var>.</p></li><li><p>Initialize the
    <dfn data-dfn-for="ImageData" id="dom-imagedata-pixelformat" data-dfn-type="attribute"><code>pixelFormat</code></dfn>
    attribute of <var>imageData</var> to
-   <var>settings</var>["<dfn data-dfn-for="ImageDataSettings" id="dom-imagedatasettings-pixelformat" data-dfn-type="dict-member"><code>pixelFormat</code></dfn>"].</p></li><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-colorspace"><a href="#dom-imagedatasettings-colorspace">colorSpace</a></code>"]
+   <var>settings</var>["<dfn data-dfn-for="ImageDataSettings" id="dom-imagedatasettings-pixelformat" data-dfn-type="dict-member"><code>pixelFormat</code></dfn>"].</p></li><li><p>If <var>settings</var>["<code id="the-imagedata-interface:dom-imagedatasettings-colorspace-2"><a href="#dom-imagedatasettings-colorspace">colorSpace</a></code>"]
    <a href="https://infra.spec.whatwg.org/#map-exists" id="the-imagedata-interface:map-exists" data-x-internal="map-exists">exists</a>, then initialize the <dfn data-dfn-for="ImageData" id="dom-imagedata-colorspace" data-dfn-type="attribute"><code>colorSpace</code></dfn> attribute of <var>imageData</var> to
    <var>settings</var>["<dfn data-dfn-for="ImageDataSettings" id="dom-imagedatasettings-colorspace" data-dfn-type="dict-member"><code>colorSpace</code></dfn>"].</p></li><li><p>Otherwise, if <var>defaultColorSpace</var> was given, then initialize the <code id="the-imagedata-interface:dom-imagedata-colorspace-3"><a href="#dom-imagedata-colorspace">colorSpace</a></code> attribute of <var>imageData</var> to
    <var>defaultColorSpace</var>.</p></li><li><p>Otherwise, initialize the <code id="the-imagedata-interface:dom-imagedata-colorspace-4"><a href="#dom-imagedata-colorspace">colorSpace</a></code>
-   attribute of <var>imageData</var> to "<code id="the-imagedata-interface:dom-predefinedcolorspace-srgb-2"><a href="#dom-predefinedcolorspace-srgb">srgb</a></code>".</p></li></ol>
+   attribute of <var>imageData</var> to "<code id="the-imagedata-interface:dom-predefinedcolorspace-srgb"><a href="#dom-predefinedcolorspace-srgb">srgb</a></code>".</p></li></ol>
   </div>
 
   <div data-algorithm="">
@@ -92001,14 +92052,14 @@ worker<c- p="">.</c->port<c- p="">.</c->postMessage<c- p="">({</c-> foo<c- o="">
     <code id="worker-processing-model:sharedworkerglobalscope-2"><a href="#sharedworkerglobalscope">SharedWorkerGlobalScope</a></code> object created in the previous step.</p>
    </li><li><p><a href="#set-up-a-worker-environment-settings-object" id="worker-processing-model:set-up-a-worker-environment-settings-object">Set up a worker environment settings object</a> with <var>realm execution
    context</var>, <var>outside settings</var>, and <var>unsafeWorkerCreationTime</var>, and let
-   <var>inside settings</var> be the result.</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-workerglobalscope-name" id="worker-processing-model:concept-workerglobalscope-name">name</a> to <var>options</var>["<code id="worker-processing-model:dom-workeroptions-name"><a href="#dom-workeroptions-name">name</a></code>"].</p></li><li><p><a href="https://infra.spec.whatwg.org/#set-append" id="worker-processing-model:set-append" data-x-internal="set-append">Append</a> <var>owner</var> to <var>worker global
+   <var>inside settings</var> be the result.</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-workerglobalscope-name" id="worker-processing-model:concept-workerglobalscope-name">name</a> to <var>options</var>["<code id="worker-processing-model:dom-workeroptions-name"><a href="#dom-workeroptions-name">name</a></code>"].</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-workerglobalscope-type" id="worker-processing-model:concept-workerglobalscope-type">type</a> to <var>options</var>["<code id="worker-processing-model:dom-workeroptions-type"><a href="#dom-workeroptions-type">type</a></code>"].</p></li><li><p><a href="https://infra.spec.whatwg.org/#set-append" id="worker-processing-model:set-append" data-x-internal="set-append">Append</a> <var>owner</var> to <var>worker global
    scope</var>'s <a href="#concept-WorkerGlobalScope-owner-set" id="worker-processing-model:concept-WorkerGlobalScope-owner-set">owner set</a>.</p></li><li>
     <p>If <var>is shared</var> is true:</p>
 
     <ol><li><p>Set <var>worker global scope</var>'s <a href="#concept-sharedworkerglobalscope-constructor-storage-key" id="worker-processing-model:concept-sharedworkerglobalscope-constructor-storage-key">constructor storage key</a>
      to the result of running <a id="worker-processing-model:obtain-a-storage-key-for-non-storage-purposes" href="https://storage.spec.whatwg.org/#obtain-a-storage-key-for-non-storage-purposes" data-x-internal="obtain-a-storage-key-for-non-storage-purposes">obtain a storage key for non-storage purposes</a> given
      <var>outside settings</var>.</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-sharedworkerglobalscope-constructor-url" id="worker-processing-model:concept-sharedworkerglobalscope-constructor-url">constructor URL</a> to
-     <var>url</var>.</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-workerglobalscope-type" id="worker-processing-model:concept-workerglobalscope-type">type</a> to <var>options</var>["<code id="worker-processing-model:dom-workeroptions-type"><a href="#dom-workeroptions-type">type</a></code>"].</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-sharedworkerglobalscope-credentials" id="worker-processing-model:concept-sharedworkerglobalscope-credentials">credentials</a> to
+     <var>url</var>.</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-sharedworkerglobalscope-credentials" id="worker-processing-model:concept-sharedworkerglobalscope-credentials">credentials</a> to
      <var>options</var>["<code id="worker-processing-model:dom-workeroptions-credentials"><a href="#dom-workeroptions-credentials">credentials</a></code>"].</p></li><li><p>Set <var>worker global scope</var>'s <a href="#concept-sharedworkerglobalscope-extended-lifetime" id="worker-processing-model:concept-sharedworkerglobalscope-extended-lifetime">extended lifetime</a> to
      <var>options</var>["<code id="worker-processing-model:dom-sharedworkeroptions-extendedlifetime"><a href="#dom-sharedworkeroptions-extendedlifetime">extendedLifetime</a></code>"].</p></li></ol>
    </li><li><p>Let <var>destination</var> be "<code>sharedworker</code>" if <var>is
@@ -96333,19 +96384,21 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
 
   <p>An <code id="other-parsing-state-flags:element"><a data-x-internal="element" href="https://dom.spec.whatwg.org/#interface-element">Element</a></code>-or-null <dfn id="fragment-context-element">fragment context element</dfn>, initially null.</p>
 
+  <p>A <code id="other-parsing-state-flags:document"><a href="#document">Document</a></code>-or-null <dfn id="fragment-context-document">fragment context document</dfn>, initially null.</p>
+
   <p>A boolean <dfn id="allow-declarative-shadow-roots">allow declarative shadow roots</dfn> (initially false).</p>
 
-  <p>A boolean <dfn id="parser-scripting-disabled">parser scripting disabled</dfn>, initially true if <a href="#concept-n-noscript" id="other-parsing-state-flags:concept-n-noscript">scripting is disabled</a> for the <code id="other-parsing-state-flags:document"><a href="#document">Document</a></code> with which
+  <p>A boolean <dfn id="parser-scripting-disabled">parser scripting disabled</dfn>, initially true if <a href="#concept-n-noscript" id="other-parsing-state-flags:concept-n-noscript">scripting is disabled</a> for the <code id="other-parsing-state-flags:document-2"><a href="#document">Document</a></code> with which
   the parser is associated, and false otherwise.</p>
 
   <p class="note"><a href="#initialize-an-html-fragment-parser" id="other-parsing-state-flags:initialize-an-html-fragment-parser">Initializing an HTML fragment
   parser</a> sets this based on the context element's <a id="other-parsing-state-flags:node-document" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a> instead, as
-  scripting is always disabled for the <code id="other-parsing-state-flags:document-2"><a href="#document">Document</a></code> with which a fragment parser is
+  scripting is always disabled for the <code id="other-parsing-state-flags:document-3"><a href="#document">Document</a></code> with which a fragment parser is
   associated.</p>
 
-  <p>A <code id="other-parsing-state-flags:document-3"><a href="#document">Document</a></code>-or-null <dfn id="script-target-document">script target document</dfn>, initially null. When
-  non-null, it is the <code id="other-parsing-state-flags:document-4"><a href="#document">Document</a></code> in which <code id="other-parsing-state-flags:the-script-element"><a href="#the-script-element">script</a></code> elements created by the
-  parser are intended to execute (which is the parser's associated <code id="other-parsing-state-flags:document-5"><a href="#document">Document</a></code> when a
+  <p>A <code id="other-parsing-state-flags:document-4"><a href="#document">Document</a></code>-or-null <dfn id="script-target-document">script target document</dfn>, initially null. When
+  non-null, it is the <code id="other-parsing-state-flags:document-5"><a href="#document">Document</a></code> in which <code id="other-parsing-state-flags:the-script-element"><a href="#the-script-element">script</a></code> elements created by the
+  parser are intended to execute (which is the parser's associated <code id="other-parsing-state-flags:document-6"><a href="#document">Document</a></code> when a
   fragment parser does not run scripts).</p>
 
   <p>A boolean <dfn id="fragment-parser-running">fragment parser running</dfn>, initially false. It is true while <a href="#run-a-fragment-parser" id="other-parsing-state-flags:run-a-fragment-parser">run a
@@ -96388,6 +96441,9 @@ window<c- p="">.</c->fakeWorklet1<c- p="">.</c->addModule<c- p="">(</c-><c- u=""
   <code id="other-parsing-state-flags:node"><a data-x-internal="node" href="https://dom.spec.whatwg.org/#interface-node">Node</a></code>. When non-null, they are run given the <a href="#insertion-location-reference-child" id="other-parsing-state-flags:insertion-location-reference-child">reference child</a> when the parser's
   <a href="#adjusted-insertion-location" id="other-parsing-state-flags:adjusted-insertion-location">adjusted insertion location</a> or <a href="#stream-html" id="other-parsing-state-flags:stream-html">stream HTML</a> detects that it is no longer
   a <a href="https://dom.spec.whatwg.org/#concept-tree-child" id="other-parsing-state-flags:concept-tree-child" data-x-internal="concept-tree-child">child</a> of the <a href="#insertion-location-target-parent" id="other-parsing-state-flags:insertion-location-target-parent">target parent</a>.</p>
+
+  <p>An algorithm-or-null <dfn id="document-destroyed-steps">document destroyed steps</dfn>, initially null. When non-null, they
+  are run when the <a href="#fragment-context-document" id="other-parsing-state-flags:fragment-context-document">fragment context document</a> is <a href="#mark-a-document-as-destroyed" id="other-parsing-state-flags:mark-a-document-as-destroyed">marked as destroyed</a>.</p>
 
   <p>The <dfn id="pending-text">pending text</dfn> is null or a <a id="other-parsing-state-flags:tuple" href="https://infra.spec.whatwg.org/#tuple" data-x-internal="tuple">tuple</a> consisting of an <dfn id="pending-text-insertion-location">insertion location</dfn> (an <a href="#insertion-location" id="other-parsing-state-flags:insertion-location-2">insertion
   location</a>) and <dfn id="pending-text-data">data</dfn> (a string). It is initially
@@ -100676,7 +100732,8 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
     <p>If the parser's <a href="#fragment-context-element" id="the-end:fragment-context-element">fragment context element</a> is non-null (<a href="#fragment-case" id="the-end:fragment-case">fragment
     case</a>):</p>
 
-    <ol><li><p>If the parser's <a href="#fragment-parser-close-promise" id="the-end:fragment-parser-close-promise">fragment parser close promise</a> is non-null, then resolve
+    <ol><li><p>Set the parser's <a href="#document-destroyed-steps" id="the-end:document-destroyed-steps">document destroyed steps</a> to null.</p></li><li><p><a href="https://infra.spec.whatwg.org/#list-remove" id="the-end:list-remove" data-x-internal="list-remove">Remove</a> the parser from the parser's <a href="#fragment-context-document" id="the-end:fragment-context-document">fragment
+     context document</a>'s <a href="#active-streaming-html-parsers" id="the-end:active-streaming-html-parsers">active streaming HTML parsers</a>.</p></li><li><p>If the parser's <a href="#fragment-parser-close-promise" id="the-end:fragment-parser-close-promise">fragment parser close promise</a> is non-null, then resolve
      the parser's <a href="#fragment-parser-close-promise" id="the-end:fragment-parser-close-promise-2">fragment parser close promise</a> with undefined and set the parser's
      <a href="#fragment-parser-close-promise" id="the-end:fragment-parser-close-promise-3">fragment parser close promise</a> to null.</p></li><li><p>If the parser's <code id="the-end:document"><a href="#document">Document</a></code>'s <a href="#list-of-scripts-that-will-execute-when-the-document-has-finished-parsing" id="the-end:list-of-scripts-that-will-execute-when-the-document-has-finished-parsing">list of scripts that will execute when the
      document has finished parsing</a> is not empty, then <a href="#queue-a-global-task" id="the-end:queue-a-global-task">queue a global task</a> on the
@@ -100828,7 +100885,8 @@ document<c- p="">.</c->body<c- p="">.</c->appendChild<c- p="">(</c->text<c- p=""
   <p>To <dfn id="abort-a-fragment-parser">abort a fragment parser</dfn> given <var>parser</var> (an
   <a href="#html-parser" id="the-end:html-parser-3">HTML parser</a>):</p>
 
-  <ol><li><p>If <var>parser</var>'s <a href="#parser-aborted" id="the-end:parser-aborted-5">aborted</a> is true, then
+  <ol><li><p>Set <var>parser</var>'s <a href="#document-destroyed-steps" id="the-end:document-destroyed-steps-2">document destroyed steps</a> to null.</p></li><li><p><a href="https://infra.spec.whatwg.org/#list-remove" id="the-end:list-remove-2" data-x-internal="list-remove">Remove</a> <var>parser</var> from <var>parser</var>'s
+   <a href="#fragment-context-document" id="the-end:fragment-context-document-2">fragment context document</a>'s <a href="#active-streaming-html-parsers" id="the-end:active-streaming-html-parsers-2">active streaming HTML parsers</a>.</p></li><li><p>If <var>parser</var>'s <a href="#parser-aborted" id="the-end:parser-aborted-5">aborted</a> is true, then
    return.</p></li><li>
     <p>If <var>parser</var>'s <a href="#fragment-parser-running" id="the-end:fragment-parser-running-4">fragment parser running</a> is true:</p>
 
@@ -101699,7 +101757,8 @@ console<c- p="">.</c->assert<c- p="">(</c->parsedElement<c- p="">.</c->customEle
    <var>target</var>.</p></li><li><p>Let <var>contextDocument</var> be <var id="parsing-html-fragments:concept-frag-parse-context"><a href="#concept-frag-parse-context">contextElement</a></var>'s <a id="parsing-html-fragments:node-document" href="https://dom.spec.whatwg.org/#concept-node-document" data-x-internal="node-document">node document</a>.</p></li><li><p>If <var>contextDocument</var> is in <a id="parsing-html-fragments:quirks-mode" href="https://dom.spec.whatwg.org/#concept-document-quirks" data-x-internal="quirks-mode">quirks mode</a>, then set
    <var>tempDocument</var>'s <a href="https://dom.spec.whatwg.org/#concept-document-mode" id="parsing-html-fragments:concept-document-mode" data-x-internal="concept-document-mode">mode</a> to "<code>quirks</code>".</p></li><li><p>Otherwise, if <var>contextDocument</var> is in <a id="parsing-html-fragments:limited-quirks-mode" href="https://dom.spec.whatwg.org/#concept-document-limited-quirks" data-x-internal="limited-quirks-mode">limited-quirks mode</a>, then set
    <var>tempDocument</var>'s <a href="https://dom.spec.whatwg.org/#concept-document-mode" id="parsing-html-fragments:concept-document-mode-2" data-x-internal="concept-document-mode">mode</a> to "<code>limited-quirks</code>".</p></li><li><p>Let <var>parser</var> be a new <a href="#html-parser" id="parsing-html-fragments:html-parser">HTML parser</a>, associated with
-   <var>tempDocument</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#fragment-context-element" id="parsing-html-fragments:fragment-context-element">fragment context element</a> to <var id="parsing-html-fragments:concept-frag-parse-context-2"><a href="#concept-frag-parse-context">contextElement</a></var>.</p></li><li><p>Set <var>parser</var>'s <a href="#allow-declarative-shadow-roots" id="parsing-html-fragments:allow-declarative-shadow-roots">allow declarative shadow roots</a> to
+   <var>tempDocument</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#fragment-context-element" id="parsing-html-fragments:fragment-context-element">fragment context element</a> to <var id="parsing-html-fragments:concept-frag-parse-context-2"><a href="#concept-frag-parse-context">contextElement</a></var>.</p></li><li><p>Set <var>parser</var>'s <a href="#fragment-context-document" id="parsing-html-fragments:fragment-context-document">fragment context document</a> to
+   <var>contextDocument</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#allow-declarative-shadow-roots" id="parsing-html-fragments:allow-declarative-shadow-roots">allow declarative shadow roots</a> to
    <var>allowDeclarativeShadowRoots</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#parser-sanitizer-configuration" id="parsing-html-fragments:parser-sanitizer-configuration">parser sanitizer configuration</a> to
    <var>sanitizerConfig</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#script-target-document" id="parsing-html-fragments:script-target-document">script target document</a> to <var>contextDocument</var>
    if <var>runScripts</var> is true; otherwise <var>tempDocument</var>.</p></li><li><p>Set <var>parser</var>'s <a href="#parser-scripting-disabled" id="parsing-html-fragments:parser-scripting-disabled">parser scripting disabled</a> to true if <a href="#concept-n-noscript" id="parsing-html-fragments:concept-n-noscript">scripting is disabled</a> for <var>contextDocument</var>;
