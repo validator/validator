@@ -197,11 +197,11 @@ public class StyleSheet {
         HashMap<String, CssSelectors> rules = getRules();
         CssSelectors[] all = new CssSelectors[rules.size()];
         all = rules.values().toArray(all);
-        Arrays.sort(all);
-
         for (CssSelectors selector : all) {
             selector.markAsFinal();
         }
+        Arrays.sort(all);
+
         for (CssSelectors selector : all) {
             selector.findConflicts(ac, warnings, all);
         }

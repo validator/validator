@@ -36,6 +36,8 @@ import org.w3c.css.util.Util;
 import org.w3c.css.util.Warnings;
 import org.w3c.css.values.CssExpression;
 
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -74,7 +76,10 @@ public final class CssSelectors extends SelectorsList
     // true if the element is a block-level element
     private boolean isBlock;
 
+    // null until something needs it, since most selectors have no properties of their own
     CssStyle properties;
+
+    private final Class<?> styleClass;
 
     // all hashCode (for performance)
     private int hashElement;
@@ -95,23 +100,15 @@ public final class CssSelectors extends SelectorsList
      */
     public CssSelectors(ApplContext ac) {
         super(ac);
-        style = ac.getCssSelectorsStyle();
-        try {
-            properties = (CssStyle) style.getConstructor().newInstance();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        styleClass = ac.getCssSelectorsStyle();
+        style = styleClass;
         this.ac = ac;
     }
 
     private CssSelectors(Class<?> style) {
         super();
         CssSelectors.style = style;
-        try {
-            properties = (CssStyle) style.getConstructor().newInstance();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        styleClass = style;
         this.ac = null;
     }
 
@@ -452,6 +449,33 @@ public final class CssSelectors extends SelectorsList
      */
     public static final int MAX_NESTING_EXPANSION = 32;
 
+    // Each level of nesting can multiply the length of the resolved selectors.
+    private static final int MAX_RESOLVED_LENGTH = 4000;
+
+    /**
+     * Returns <code>true</code> if resolving a nested selector would give a
+     * selector too long to be worth using
+     *
+     * @param parents  the parent rule's (resolved) selectors
+     * @param selector the nested selector, or null for just the parents
+     */
+    public static boolean isTooLongToResolve(ArrayList<CssSelectors> parents, CssSelectors selector) {
+        int occurrences = 1;
+        for (CssSelectors s = selector; s != null; s = s.next) {
+            if (containsNesting(s.getSelectors())) {
+                occurrences++;
+            }
+        }
+        long length = 0;
+        for (CssSelectors parent : parents) {
+            length += (long) parent.toString().length() * occurrences;
+            if (length > MAX_RESOLVED_LENGTH) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // prefixes the compounds with a parent and the combinator, if any, and substitutes the
     // nesting selector: each nesting selector, and the parent implied by the combinator,
     // stands for any of the parents, so the resolved selectors are all the combinations
@@ -556,7 +580,8 @@ public final class CssSelectors extends SelectorsList
      * @param ac        the context
      * @param selectors the selectors
      * @param root      the scoping root
-     * @return the selectors, with the scoping root before :scope
+     * @return the selectors, with the scoping root before :scope, or null if
+     * that would make them too long to be worth using
      * @spec https://www.w3.org/TR/2024/WD-css-cascade-6-20240906/#scoped-rules
      */
     public static ArrayList<CssSelectors> qualifyScope(ApplContext ac, ArrayList<CssSelectors> selectors,
@@ -564,6 +589,7 @@ public final class CssSelectors extends SelectorsList
             throws InvalidParamException {
         ArrayList<CssSelectors> qualified = new ArrayList<>(selectors.size());
         String rootString = root.toString();
+        long added = 0;
         for (CssSelectors selector : selectors) {
             ArrayList<ArrayList<Selector>> compounds = getCompounds(selector);
             boolean changed = false;
@@ -572,6 +598,10 @@ public final class CssSelectors extends SelectorsList
                     Selector s = compound.get(i);
                     if ((s instanceof PseudoClassSelector) && "scope".equals(s.getName())
                             && ((i == 0) || !compound.get(i - 1).toString().equals(rootString))) {
+                        added += rootString.length();
+                        if (added > MAX_RESOLVED_LENGTH) {
+                            return null;
+                        }
                         compound.add(i++, root);
                         changed = true;
                     }
@@ -758,16 +788,22 @@ public final class CssSelectors extends SelectorsList
      */
     public void addProperty(CssProperty property, Warnings warnings) {
         Init = true;
-        if (properties != null) {
-            properties.setProperty(ac, property, warnings);
-        } else {
-            System.err.println("[ERROR] Invalid state in "
-                    + "org.w3c.css.parser.CssSelectors#addProperty");
-            System.err.println("[ERROR] Please report BUG");
-        }
+        getStyle().setProperty(ac, property, warnings);
     }
 
     public CssStyle getStyle() {
+        if (properties == null) {
+            try {
+                properties = (CssStyle) styleClass.getConstructor().newInstance();
+            } catch (InvocationTargetException e) {
+                if (e.getCause() instanceof Error) {
+                    throw (Error) e.getCause();
+                }
+                throw new LinkageError(styleClass.getName(), e);
+            } catch (ReflectiveOperationException e) {
+                throw new LinkageError(styleClass.getName(), e);
+            }
+        }
         return properties;
     }
 
@@ -779,13 +815,36 @@ public final class CssSelectors extends SelectorsList
         if (isToStringCached()) {
             return cachedRepresentation;
         }
-        StringBuilder sbrep = new StringBuilder();
-        if (next != null) {
-            sbrep.append(next.toString());
+        ArrayDeque<CssSelectors> chain = new ArrayDeque<>();
+        for (CssSelectors s = this; s != null; s = s.next) {
+            chain.push(s);
         }
-        sbrep.append(super.toString());
+        StringBuilder sbrep = new StringBuilder();
+        boolean changed = false;
+        for (CssSelectors s : chain) {
+            changed |= !s.isCompoundStringCached();
+            if (changed) {
+                s.cachedRepresentation = null;
+            }
+            sbrep.append(s.toCompoundString());
+        }
         cachedRepresentation = sbrep.toString();
         return cachedRepresentation;
+    }
+
+    private String toCompoundString() {
+        return super.toString();
+    }
+
+    /**
+     * Returns the number of compound selectors in this selector
+     */
+    public int countCompounds() {
+        int count = 0;
+        for (CssSelectors s = this; s != null; s = s.next) {
+            count++;
+        }
+        return count;
     }
 
     /**
@@ -799,12 +858,18 @@ public final class CssSelectors extends SelectorsList
         if (cachedRepresentation == null) {
             return false;
         }
-        if (isFinal) {
-            return true;
+        for (CssSelectors s = this; s != null; s = s.next) {
+            if (s.isFinal) {
+                return true;
+            }
+            if (!s.isCompoundStringCached()) {
+                return false;
+            }
         }
-        if (next != null) {
-            return super.isToStringCached() && next.isToStringCached();
-        }
+        return true;
+    }
+
+    private boolean isCompoundStringCached() {
         return super.isToStringCached();
     }
 
@@ -929,11 +994,7 @@ public final class CssSelectors extends SelectorsList
 
         if (Init) {
             // yes I invalidate all properties too !
-            try {
-                properties = (CssStyle) style.getConstructor().newInstance();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            properties = null;
         }
     }
 
@@ -1061,8 +1122,9 @@ public final class CssSelectors extends SelectorsList
 
     public void findConflicts(ApplContext ac, Warnings warnings,
                               CssSelectors[] allSelectors) {
-        CssStyle style = getStyle();
-        style.findConflicts(ac, warnings, this, allSelectors);
+        if (properties != null) {
+            properties.findConflicts(ac, warnings, this, allSelectors);
+        }
     }
 
     public static String toArrayString(ArrayList<CssSelectors> selectors) {

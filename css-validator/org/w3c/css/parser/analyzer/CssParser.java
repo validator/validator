@@ -231,6 +231,7 @@ public abstract class CssParser implements CssParserConstants {
         ReInit(isr);
         markRule = false;
         reinited = true;
+        conflictWork = 0;
         setApplContext(ac);
     }
 
@@ -610,6 +611,45 @@ public abstract class CssParser implements CssParserConstants {
         return end.kind == LBRACE;
     }
 
+    // Finding conflicts takes a copy of each property for each selector, and of the parents' selectors for each nested
+    // rule. So, the work can be far out of proportion to the size of the style sheet. Past this limit, the rest of the
+    // style sheet is checked as usual, but without looking for conflicts.
+    private static final long MAX_CONFLICT_WORK = 20000000;
+
+    private long conflictWork = 0;
+
+    private void countResolved(ArrayList<CssSelectors> selectors) {
+        for (CssSelectors selector : selectors) {
+            conflictWork += selector.countCompounds() * (selector.toString().length() + 100L);
+        }
+    }
+
+    private ArrayList<CssSelectors> getParentsToResolve(CssSelectors selector) throws InvalidParamException {
+        if (conflictWork < MAX_CONFLICT_WORK) {
+            if (!CssSelectors.isTooLongToResolve(nestingParents, selector)) {
+                return nestingParents;
+            }
+            conflictWork = MAX_CONFLICT_WORK;
+        }
+        CssSelectors nesting = new CssSelectors(ac);
+        nesting.addNesting();
+        ArrayList<CssSelectors> unresolved = new ArrayList<CssSelectors>(1);
+        unresolved.add(nesting);
+        return unresolved;
+    }
+
+    private ArrayList<CssSelectors> qualifyScope(ArrayList<CssSelectors> selectors) throws InvalidParamException {
+        if ((scopeRoot == null) || (conflictWork >= MAX_CONFLICT_WORK)) {
+            return selectors;
+        }
+        ArrayList<CssSelectors> qualified = CssSelectors.qualifyScope(ac, selectors, scopeRoot);
+        if (qualified == null) {
+            conflictWork = MAX_CONFLICT_WORK;
+            return selectors;
+        }
+        return qualified;
+    }
+
     private void addNestedSelector(ArrayList<CssSelectors> context_set,
                                    ArrayList<CssSelectors> display_set, CssSelectors selector) {
         if (selector == null) {
@@ -621,11 +661,10 @@ public abstract class CssParser implements CssParserConstants {
             // in @scope, a style rule containing :scope is not relative either
             boolean anchored = hasNestingSelector || (inScopeBody && selector.containsScope());
             ArrayList<CssSelectors> resolved = CssSelectors.resolveNesting(ac, getAtRule(),
-                                                                           nestingParents, selector,
+                                                                           getParentsToResolve(selector), selector,
                                                                            anchored, resolvedArguments);
-            if (scopeRoot != null) {
-                resolved = CssSelectors.qualifyScope(ac, resolved, scopeRoot);
-            }
+            resolved = qualifyScope(resolved);
+            countResolved(resolved);
             context_set.addAll(resolved);
         } catch (InvalidParamException e) {
             addError(e, selector.toString());
@@ -641,8 +680,11 @@ public abstract class CssParser implements CssParserConstants {
         ArrayList<CssSelectors> resolved = new ArrayList<CssSelectors>(selector_list.size());
         for (CssSelectors selector : selector_list) {
             if (selector.containsNesting() || selector.hasSubstitution(resolvedArguments)) {
-                resolved.addAll(CssSelectors.resolveNestingInArgument(ac, getAtRule(), nestingParents,
-                                                                      selector, resolvedArguments));
+                ArrayList<CssSelectors> argument =
+                        CssSelectors.resolveNestingInArgument(ac, getAtRule(), getParentsToResolve(selector),
+                                                              selector, resolvedArguments);
+                countResolved(argument);
+                resolved.addAll(argument);
             } else {
                 resolved.add(selector);
             }
@@ -708,12 +750,14 @@ public abstract class CssParser implements CssParserConstants {
             if ((start != null) && (nestingParents != null)) {
                 resolved = new ArrayList<CssSelectors>(start.size());
                 for (CssSelectors selector : start) {
-                    resolved.addAll(CssSelectors.resolveNestingInArgument(ac, getAtRule(), nestingParents,
+                    resolved.addAll(CssSelectors.resolveNestingInArgument(ac, getAtRule(),
+                                                                          getParentsToResolve(selector),
                                                                           selector, resolvedArguments));
                 }
+                countResolved(resolved);
             }
-            if ((resolved != null) && (scopeRoot != null)) {
-                resolved = CssSelectors.qualifyScope(ac, resolved, scopeRoot);
+            if (resolved != null) {
+                resolved = qualifyScope(resolved);
             }
             ArrayList<CssSelectors> argument = resolved;
             if ((argument == null) || argument.isEmpty()) {
@@ -741,6 +785,12 @@ public abstract class CssParser implements CssParserConstants {
         markRule = true;
         boolean first = true;
         for (CssSelectors sel : context_set) {
+            // The style sheet also stores each selector that this one starts with.
+            long work = (long) sel.countCompounds() * sel.toString().length() + 10L * value_set.size();
+            if (conflictWork + work > MAX_CONFLICT_WORK) {
+                continue;
+            }
+            conflictWork += work;
             if (first) {
                 handleRule(sel, value_set);
                 first = false;
@@ -5951,7 +6001,8 @@ nestingParents = parents;
     ArrayList<CssProperty> value_set;
     if (nestingParents != null) {
 try {
-            context_set = CssSelectors.copy(ac, getAtRule(), nestingParents);
+            context_set = CssSelectors.copy(ac, getAtRule(), getParentsToResolve(null));
+            countResolved(context_set);
         } catch (InvalidParamException e) {
             {if (true) throw new ParseException(e.getMessage());}
         }

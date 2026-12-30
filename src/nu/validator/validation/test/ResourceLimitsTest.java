@@ -204,10 +204,39 @@ public class ResourceLimitsTest {
                 html(String.format(style, "a{" + "b:c ".repeat(50000) + "}"),
                         ""),
                 false, "CSS");
+        expectFast("nested selector lists",
+                html(String.format(style, ".a,.b{".repeat(200) + "color:red"
+                        + "}".repeat(200)), ""),
+                false, "");
         expectFast("lexical errors in declarations",
                 html(String.format(style, "a{" + "b:c \\\n".repeat(20000) + "}"),
                         ""),
                 false, "CSS");
+        expectFast("deeply nested rules",
+                html(String.format(style, "a{".repeat(1000) + "color:red"
+                        + "}".repeat(1000)), ""),
+                false, "");
+        expectFast("nested scopes",
+                html(String.format(style, "@scope(:scope,:scope){".repeat(40)
+                        + "a{color:red}" + "}".repeat(40)), ""),
+                false, "");
+        expectFast("one long selector",
+                html(String.format(style, "a ".repeat(50000) + "{color:red}"),
+                        ""),
+                false, "");
+        StringBuilder list = new StringBuilder("a");
+        for (int i = 0; i < 5000; i++) {
+            list.append(",.c" + i);
+        }
+        expectFast("many media rules nested in a long selector list",
+                html(String.format(style, list + "{"
+                        + "@media screen{color:red}".repeat(2000) + "}"), ""),
+                false, "");
+        expectFast("many declarations nested in a long selector list",
+                html(String.format(style, list + "{"
+                        + "color:red;&:hover{color:red}".repeat(2000) + "}"),
+                        ""),
+                false, "");
         String nested = check(html(String.format(style,
                 "a{color:red; &:hover{color:blue} b:not(i){color:red}}"), ""),
                 false);
