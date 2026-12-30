@@ -393,6 +393,7 @@ public class PrudentHttpEntityResolver
                     throw new IOException(
                             "Port number must be less than 65536.");
             }
+            final Request sentRequest = jettyRequest;
             InputStreamResponseListener listener = new InputStreamResponseListener();
             jettyRequest.send(listener);
             org.eclipse.jetty.client.Response response = listener.get(
@@ -527,6 +528,7 @@ public class PrudentHttpEntityResolver
                         @Override
                         public void exceptionOccurred(Exception ex)
                                 throws IOException {
+                            abort(sentRequest, ex);
                             if (ex instanceof SystemIdIOException) {
                                 throw (SystemIdIOException) ex;
                             } else if (ex instanceof IOException) {
@@ -549,13 +551,22 @@ public class PrudentHttpEntityResolver
             return is;
         } catch (InterruptedException | java.util.concurrent.TimeoutException
                 | java.util.concurrent.ExecutionException e) {
+            abort(jettyRequest, e);
             if (e.getCause() instanceof PublicAddressResolver.ForbiddenAddressException) {
                 throw new IOException(e.getCause().getMessage() + ".", e);
             }
             throw new SystemIdIOException(systemId,
                     "HTTP request failed: " + e.getMessage(), e);
         } catch (IOException | RuntimeException | SAXException e) {
+            abort(jettyRequest, e);
             throw e;
+        }
+    }
+
+    // Otherwise, the rest of the response keeps the connection in use.
+    private static void abort(Request request, Exception e) {
+        if (request != null) {
+            request.abort(e);
         }
     }
 

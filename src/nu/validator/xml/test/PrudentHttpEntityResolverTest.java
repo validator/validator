@@ -32,14 +32,18 @@ import java.lang.reflect.Proxy;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import nu.validator.xml.PrudentHttpEntityResolver;
 
 import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
 
 /**
  * Unit tests for how PrudentHttpEntityResolver reports a redirect that the
@@ -62,8 +66,12 @@ public class PrudentHttpEntityResolverTest {
             "HTTP/1.1 302 Found\r\nContent-Length: 0\r\n"
                     + "Connection: close\r\n\r\n",
             "/to-ok", redirect("301", "/ok"),
+            "/too-long", unfinished("200 OK"),
+            "/endless-404", unfinished("404 Not Found"),
             "/ok", "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
                     + "Content-Length: 2\r\nConnection: close\r\n\r\nok");
+
+    private static final BlockingQueue<Boolean> CLOSED = new LinkedBlockingQueue<>();
 
     private static String base;
 
@@ -92,6 +100,9 @@ public class PrudentHttpEntityResolverTest {
                     ignoreStatus, "ok");
         }
 
+        expectClosed("/too-long", "Stream length exceeds limit.");
+        expectClosed("/endless-404", "HTTP resource not retrievable.");
+
         server.close();
         System.out.println();
         System.out.println(
@@ -99,9 +110,34 @@ public class PrudentHttpEntityResolverTest {
         System.exit(failed > 0 ? 1 : 0);
     }
 
+    private static void expectClosed(String path, String message)
+            throws Exception {
+        String failure = "none";
+        try {
+            new PrudentHttpEntityResolver(100, true, null).resolveEntity(null,
+                    base + path).getByteStream().readAllBytes();
+        } catch (IOException | SAXException e) {
+            failure = e.getMessage();
+        }
+        boolean ok = failure.contains(message) && CLOSED.take();
+        System.out.println((ok ? "PASS" : "FAIL")
+                + ": connection closed after " + path + " (" + failure + ")");
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+    }
+
     private static String redirect(String status, String location) {
         return "HTTP/1.1 " + status + " Moved\r\nLocation: " + location
                 + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+    }
+
+    private static String unfinished(String status) {
+        return "HTTP/1.1 " + status + "\r\nContent-Type: text/html\r\n"
+                + "Transfer-Encoding: chunked\r\n\r\n1f40\r\n"
+                + "a".repeat(8000) + "\r\n";
     }
 
     private static ServerSocket startServer() throws IOException {
@@ -127,6 +163,16 @@ public class PrudentHttpEntityResolverTest {
                     OutputStream out = socket.getOutputStream();
                     out.write(response.getBytes(StandardCharsets.ISO_8859_1));
                     out.flush();
+                    if (response.contains("chunked")) {
+                        socket.setSoTimeout(3000);
+                        try {
+                            CLOSED.add(reader.read() == -1);
+                        } catch (SocketTimeoutException e) {
+                            CLOSED.add(false);
+                        } catch (IOException e) {
+                            CLOSED.add(true);
+                        }
+                    }
                 } catch (IOException e) {
                     // The server socket was closed, or a client went away.
                 }
