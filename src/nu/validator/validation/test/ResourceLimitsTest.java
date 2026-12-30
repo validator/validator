@@ -164,8 +164,23 @@ public class ResourceLimitsTest {
         expect("few entities", few.isEmpty(), few);
 
         String spaces = " ".repeat(500000);
+        expectFast("spaces around a duration", html("", "<p><time datetime=\""
+                + spaces + "1" + spaces + "!\">x</time></p>"), false,
+                "datetime");
+        expectFast("spaces in durations",
+                html("", "<p><time datetime=\"" + "1h   ".repeat(500)
+                        + spaces + "!\">x</time></p>"),
+                false, "datetime");
         expectFast("message quoting a long attribute value",
                 html("", "<p dir=\"" + spaces + "\">x</p>"), false, "dir");
+        for (String value : new String[] { " 1h 30m ", "1.5s", "  2w 3d\n",
+                "2026-12-30", "PT4H18M3S", " 12:30 " }) {
+            String output = check(html("", "<p><time datetime=\"" + value
+                    + "\">x</time></p>"), false);
+            expect("datetime \"" + value.trim() + "\"", output.isEmpty(),
+                    output);
+        }
+
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");
