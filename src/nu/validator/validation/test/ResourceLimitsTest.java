@@ -28,6 +28,7 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
 import java.nio.charset.StandardCharsets;
 
+import org.w3c.css.parser.Errors;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
@@ -122,6 +123,7 @@ public class ResourceLimitsTest {
     }
 
     public static void main(String[] args) throws Exception {
+        THREADS.setThreadCpuTimeEnabled(true);
         String limit = "Entities expand to too much text.";
         expectFast("nested entities in an attribute",
                 xhtml(nestedEntities(10), "<p title=\"&a10;\">x</p>"), true,
@@ -257,6 +259,12 @@ public class ResourceLimitsTest {
                 false);
         expect("nested style rules", nested.isEmpty(), nested);
 
+        String stored = check(html(String.format(style, "}".repeat(10050)), ""),
+                false);
+        expect("more CSS errors than are stored",
+                stored.split("Parse Error").length - 1 == Errors.MAX_ERRORS
+                        && stored.contains("Too many errors."),
+                stored.substring(Math.max(0, stored.length() - 500)));
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");

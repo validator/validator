@@ -1754,6 +1754,12 @@ public class Assertions extends Checker {
         this.sourceIsCss = sourceIsCss;
     }
 
+    private void reportOmittedCssErrors(Errors errors) throws SAXException {
+        if (errors.getOmittedCount() > 0) {
+            err((sourceIsCss ? "" : "CSS: ") + "Too many errors. Not all of them are shown.");
+        }
+    }
+
     private boolean isProhibitedFromBeingNamed(String localName,
             List<String> roles, Attributes atts) {
         if (// https://github.com/validator/validator/issues/1334
@@ -2679,6 +2685,7 @@ public class Assertions extends Checker {
                         }
                     }
                 }
+                reportOmittedCssErrors(errors);
             }
             if ("article" == localName || "aside" == localName
                     || "nav" == localName || "section" == localName) {
@@ -3209,6 +3216,7 @@ public class Assertions extends Checker {
                                 err("CSS: " + message);
                             }
                         }
+                        reportOmittedCssErrors(errors);
                     } else if ("aria-dropeffect" == attLocal || "aria-grabbed" == attLocal) {
                         warn("The “" + attLocal + "” attribute is"
                                 + " deprecated and should not be used. Support for"

@@ -61,6 +61,12 @@ public class ParseException extends Exception {
     super(message);
   }
 
+  /** The stack trace would use many times the memory of the rest of a stored error. */
+  @Override
+  public synchronized Throwable fillInStackTrace() {
+    return this;
+  }
+
 
   /**
    * This is the last token that has been consumed successfully.  If

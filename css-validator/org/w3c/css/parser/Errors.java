@@ -16,15 +16,26 @@ import java.util.ArrayList;
  */
 public final class Errors {
 
+    /**
+     * The largest number of errors to store.
+     */
+    public static final int MAX_ERRORS = 10000;
+
     private ArrayList<CssError> errorData = new ArrayList<CssError>();
 
+    private int omittedCount = 0;
+
     /**
-     * Add an error.
+     * Add an error, or only count it if there are MAX_ERRORS already.
      *
      * @param error The new error.
      */
     public final void addError(CssError error) {
-        errorData.add(error);
+        if (errorData.size() < MAX_ERRORS) {
+            errorData.add(error);
+        } else {
+            omittedCount++;
+        }
     }
 
     /**
@@ -33,7 +44,17 @@ public final class Errors {
      * @param errors All errors
      */
     public final void addErrors(Errors errors) {
-        errorData.addAll(errors.errorData);
+        for (CssError error : errors.errorData) {
+            addError(error);
+        }
+        omittedCount += errors.omittedCount;
+    }
+
+    /**
+     * Get the number of errors that were counted but not stored.
+     */
+    public final int getOmittedCount() {
+        return omittedCount;
     }
 
     /**

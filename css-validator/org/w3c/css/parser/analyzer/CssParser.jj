@@ -806,8 +806,8 @@ public abstract class CssParser {
         markRule = true;
         boolean first = true;
         for (CssSelectors sel : context_set) {
-            // The style sheet also stores each selector that this one starts with.
-            long work = (long) sel.countCompounds() * sel.toString().length() + 10L * value_set.size();
+            // The style sheet also stores a style object, and each selector that this one starts with.
+            long work = 1000L + (long) sel.countCompounds() * sel.toString().length() + 10L * value_set.size();
             if (conflictWork + work > MAX_CONFLICT_WORK) {
                 continue;
             }

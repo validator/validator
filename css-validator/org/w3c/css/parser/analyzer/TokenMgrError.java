@@ -126,6 +126,12 @@ public class TokenMgrError extends Error
     return super.getMessage();
   }
 
+  /** The stack trace would use many times the memory of the rest of a stored error. */
+  @Override
+  public synchronized Throwable fillInStackTrace() {
+    return this;
+  }
+
   /*
    * Constructors of various flavors follow.
    */
