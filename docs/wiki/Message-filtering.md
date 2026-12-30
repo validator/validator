@@ -51,6 +51,11 @@ expressions is to OR multiple patterns together using the "`|`" character.
 Use the `filterurl` and `filterpattern` query parameters to filter out error messages and
 warning messages per-request when using the checker network API or the Web-base checker UI.
 
+The checker matches these patterns with [RE2], which doesn’t support lookahead, lookbehind,
+or backreferences.
+
+[RE2]: https://github.com/google/re2/wiki/Syntax
+
 ### Use the `filterurl` query param
 
 Use the `filterurl` query parameter to specify a URL for a filter file. Each line of the

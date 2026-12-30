@@ -440,6 +440,10 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
 
     private final Pattern filterPattern;
 
+    private RequestMessageFilter requestFilter;
+
+    private boolean requestFilterProblemReported = false;
+
     private final SourceCode sourceCode;
 
     private final MessageEmitter emitter;
@@ -522,6 +526,10 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         this.batchMode = batchMode;
         this.imageCollector = imageCollector;
         this.request = null;
+    }
+
+    public void setRequestFilter(RequestMessageFilter requestFilter) {
+        this.requestFilter = requestFilter;
     }
 
     /**
@@ -1088,6 +1096,7 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         }
         if (msg != null && ((filterPattern != null
                 && filterPattern.matcher(msg).matches())
+                || (requestFilter != null && requestFilter.matches(msg))
                 || DEFAULT_FILTER_PATTERN.matcher(msg).matches())) {
             if (type.getSuperType() == "error" && this.errors > 0) {
                 this.errors--;
@@ -1095,6 +1104,11 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
                 this.warnings--;
             }
             return;
+        }
+        if (requestFilter != null && requestFilter.isTooComplex()
+                && !requestFilterProblemReported) {
+            requestFilterProblemReported = true;
+            info("The message filter is too complex, so it wasn\u2019t applied to all messages.");
         }
         if (msg != null && msg.contains(
                 "Trailing slash on void elements has no effect")) {

@@ -51,7 +51,6 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -78,6 +77,7 @@ import nu.validator.localentities.LocalCacheEntityResolver;
 import nu.validator.messages.GnuMessageEmitter;
 import nu.validator.messages.JsonMessageEmitter;
 import nu.validator.messages.MessageEmitterAdapter;
+import nu.validator.messages.RequestMessageFilter;
 import nu.validator.messages.TextMessageEmitter;
 import nu.validator.messages.TooManyErrorsException;
 import nu.validator.messages.XhtmlMessageEmitter;
@@ -873,15 +873,11 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
 
         setup();
 
-        String filterString = systemFilterString;
+        String filterString = "";
 
         String filterPatternParam = request.getParameter("filterpattern");
         if (filterPatternParam != null && !"".equals(filterPatternParam)) {
-            if ("".equals(filterString)) {
-                filterString = scrub(filterPatternParam);
-            } else {
-                filterString += "|" + scrub(filterPatternParam);
-            }
+            filterString = scrub(filterPatternParam);
         }
 
         String filterUrl = request.getParameter("filterurl");
@@ -917,13 +913,17 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
             }
         }
         Pattern filterPattern = null;
+        if (!"".equals(systemFilterString)) {
+            filterPattern = Pattern.compile(systemFilterString);
+        }
+        RequestMessageFilter requestFilter = null;
         if (!"".equals(filterString)) {
             try {
-                filterPattern = Pattern.compile(filterString);
-            } catch (PatternSyntaxException e) {
+                requestFilter = new RequestMessageFilter(filterString);
+            } catch (IllegalArgumentException e) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                        "Message filter isn't a valid regular expression: "
-                                + e.getDescription());
+                        "Message filter isn't a supported regular expression: "
+                                + e.getMessage());
                 return;
             }
         }
@@ -1035,6 +1035,7 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                         sourceCode, showSource, imageCollector, lineOffset,
                         false, new XhtmlMessageEmitter(contentHandler));
                 errorHandler.setErrorsOnly(errorsOnly);
+                errorHandler.setRequestFilter(requestFilter);
                 errorHandler.setSkipInfoMessages(skipInfoMessages);
                 PageEmitter.emit(contentHandler, this);
             } else {
@@ -1074,6 +1075,7 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                     throw new RuntimeException("Unreachable.");
                 }
                 errorHandler.setErrorsOnly(errorsOnly);
+                errorHandler.setRequestFilter(requestFilter);
                 errorHandler.setSkipInfoMessages(skipInfoMessages);
                 validate();
             }
