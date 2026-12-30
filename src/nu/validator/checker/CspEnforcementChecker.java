@@ -30,6 +30,9 @@ import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 
+import nu.validator.datatype.ContentSecurityPolicy;
+import nu.validator.io.RequestLimit;
+
 import org.htmlunit.csp.Policy;
 import org.htmlunit.csp.PolicyInOrigin;
 import org.htmlunit.csp.url.URI;
@@ -186,7 +189,8 @@ public class CspEnforcementChecker extends Checker {
             if (httpEquiv != null
                     && "content-security-policy".equalsIgnoreCase(httpEquiv)) {
                 String content = atts.getValue("", "content");
-                if (content != null && !content.isEmpty()) {
+                if (content != null && !content.isEmpty()
+                        && !ContentSecurityPolicy.isTooLong(content)) {
                     try {
                         metaPolicy = Policy.parseSerializedCSP(content,
                                 (severity, message, directiveIndex,
@@ -359,6 +363,7 @@ public class CspEnforcementChecker extends Checker {
 
         // Validate each resource against CSP policies
         for (ResourceInfo resource : resources) {
+            RequestLimit.check();
             checkResource(resource);
         }
     }

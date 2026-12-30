@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
 public final class RelValue extends AbstractDatatype {
@@ -214,6 +215,7 @@ public final class RelValue extends AbstractDatatype {
 
     private void checkToken(CharSequence literal, StringBuilder builder, int i,
             Set<String> tokensSeen) throws DatatypeException {
+        RequestLimit.check();
         String token = builder.toString();
         if (tokensSeen.contains(token)) {
             throw newDatatypeException(i - 1, "Duplicate keyword ", token, ".");

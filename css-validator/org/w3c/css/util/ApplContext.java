@@ -94,6 +94,21 @@ public class ApplContext {
 
     private String propertyKey = null;
 
+    private Runnable workCheck = null;
+
+    /**
+     * Sets a check that can stop the parser, by throwing an exception.
+     */
+    public void setWorkCheck(Runnable workCheck) {
+        this.workCheck = workCheck;
+    }
+
+    public void checkWork() {
+        if (workCheck != null) {
+            workCheck.run();
+        }
+    }
+
     public boolean followlinks() {
         return followlinks;
     }

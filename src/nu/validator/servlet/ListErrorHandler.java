@@ -28,6 +28,8 @@ import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
+import nu.validator.io.RequestLimit;
+
 public class ListErrorHandler implements ErrorHandler {
 
     private static final int MAX_ERRORS = 10000;
@@ -38,6 +40,7 @@ public class ListErrorHandler implements ErrorHandler {
     
     @Override
     public void error(SAXParseException spe) throws SAXException {
+        RequestLimit.check();
         // The HTML parser repeats unclosed formatting elements in each element
         // that follows, with an error for each one. So this also limits the
         // size of the tree.

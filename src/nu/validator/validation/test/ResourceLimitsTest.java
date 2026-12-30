@@ -38,10 +38,15 @@ import org.w3c.css.util.ApplContext;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
+import nu.validator.io.RequestLimit;
+import nu.validator.io.RequestLimitException;
 import nu.validator.messages.GnuMessageEmitter;
 import nu.validator.messages.MessageEmitterAdapter;
 import nu.validator.servlet.imagereview.ImageCollector;
 import nu.validator.validation.SimpleDocumentValidator;
+import nu.validator.vendor.relaxng.datatype.Datatype;
+import nu.validator.vendor.relaxng.datatype.DatatypeBuilder;
+import nu.validator.vendor.thaiopensource.datatype.xsd.DatatypeLibraryFactoryImpl;
 import nu.validator.xml.SystemErrErrorHandler;
 
 /**
@@ -116,6 +121,23 @@ public class ResourceLimitsTest {
         return "<p><math>" + content + "</math></p>";
     }
 
+    private static boolean isPatternStopped() throws Exception {
+        DatatypeBuilder builder = new DatatypeLibraryFactoryImpl().createDatatypeLibrary(
+                "http://www.w3.org/2001/XMLSchema-datatypes").createDatatypeBuilder(
+                        "string");
+        builder.addParameter("pattern", "a*a*a*a*b", null);
+        Datatype datatype = builder.createDatatype();
+        RequestLimit.start(100);
+        try {
+            datatype.isValid("a".repeat(3000), null);
+            return false;
+        } catch (RequestLimitException e) {
+            return true;
+        } finally {
+            RequestLimit.clear();
+        }
+    }
+
     private static void expectNestingLimit(String start, String middle,
             String end, boolean xml, String before, String after,
             String error) throws Exception {
@@ -151,6 +173,24 @@ public class ResourceLimitsTest {
     private static ByteArrayInputStream brackets() {
         return new ByteArrayInputStream(
                 "[".repeat(100).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void expectNestedCssStopped() throws Exception {
+        String document = html("<style>" + "@media print{".repeat(450)
+                + "a{color:x;}".repeat(9000) + "</style>", "<p>x</p>");
+        RequestLimit.start(200);
+        long start = THREADS.getCurrentThreadCpuTime();
+        boolean isStopped = false;
+        try {
+            check(document, false);
+        } catch (RequestLimitException e) {
+            isStopped = true;
+        } finally {
+            RequestLimit.clear();
+        }
+        long millis = (THREADS.getCurrentThreadCpuTime() - start) / 1000000;
+        expect("time limit in nested CSS, " + millis + " ms",
+                isStopped && millis < MAX_MILLIS, "");
     }
 
     private static String attributeSets() {
@@ -384,6 +424,16 @@ public class ResourceLimitsTest {
                 false, "Width for image");
         expectFast("items that many paths lead to", html("", itemGraph(40)),
                 false, "redundant references");
+        RequestLimit.start(MAX_MILLIS);
+        try {
+            expectFast("long Content-Security-Policy",
+                    html("<meta http-equiv=\"Content-Security-Policy\" content=\""
+                            + "script-src 'self'" + " a.example".repeat(100000)
+                            + "\">", ""),
+                    false, "longer than");
+        } finally {
+            RequestLimit.clear();
+        }
         expectFast("many rules in a style element in body",
                 html("", "<style>" + "a{}\n".repeat(100000) + "</style>"),
                 false, ":100000.");
@@ -404,6 +454,9 @@ public class ResourceLimitsTest {
                         + "7".repeat(1000000)
                         + "\"><mn>1</mn></msrow></mstack>")),
                 false, "position");
+        expect("time limit in a schema pattern", isPatternStopped(), "");
+        expectNestedCssStopped();
+
         String marks = "x" + "\u0301\u0323".repeat(200000);
         String form = "Normalization Form C";
         expectFast("combining characters in text",

@@ -23,12 +23,15 @@
 
 package nu.validator.xml;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,6 +46,7 @@ import nu.validator.io.BoundedInputStream;
 import nu.validator.io.ObservableInputStream;
 import nu.validator.io.StreamObserver;
 import nu.validator.io.SystemIdIOException;
+import nu.validator.io.RequestLimit;
 
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.HttpClientTransport;
@@ -75,7 +79,7 @@ import io.mola.galimatias.GalimatiasParseException;
  * @author hsivonen
  */
 public class PrudentHttpEntityResolver
-        implements EntityResolver {
+        implements EntityResolver, Closeable {
 
     private static final Logger log4j = LoggerFactory.getLogger(PrudentHttpEntityResolver.class);
 
@@ -94,6 +98,8 @@ public class PrudentHttpEntityResolver
     private final ErrorHandler errorHandler;
 
     private int requestsLeft;
+
+    private final Set<Request> unfinishedRequests = ConcurrentHashMap.newKeySet();
 
     private boolean allowRnc = false;
 
@@ -251,6 +257,16 @@ public class PrudentHttpEntityResolver
         }
     }
 
+    /**
+     * Closes the connections of all responses that weren't read to their end.
+     */
+    @Override
+    public void close() {
+        for (Request unfinished : unfinishedRequests) {
+            unfinished.abort(new IOException("The response isn't needed."));
+        }
+    }
+
     public void setUserAgent(String ua) {
         userAgent = ua;
     }
@@ -308,6 +324,7 @@ public class PrudentHttpEntityResolver
                 requestsLeft--;
             }
         }
+        RequestLimit.check();
         Request jettyRequest = null;
         try {
             URL url = null;
@@ -395,9 +412,20 @@ public class PrudentHttpEntityResolver
             }
             final Request sentRequest = jettyRequest;
             InputStreamResponseListener listener = new InputStreamResponseListener();
+            unfinishedRequests.add(sentRequest);
+            if (RequestLimit.isSet()) {
+                // A little later than the limit, so that a read that this ends
+                // finds that the time is up.
+                jettyRequest.timeout(
+                        RequestLimit.remainingMillis(Long.MAX_VALUE - 100) + 100,
+                        java.util.concurrent.TimeUnit.MILLISECONDS);
+            }
+            jettyRequest.onComplete(
+                    result -> unfinishedRequests.remove(sentRequest));
             jettyRequest.send(listener);
             org.eclipse.jetty.client.Response response = listener.get(
-                    socketTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+                    RequestLimit.remainingMillis(socketTimeoutMs),
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
             boolean ignoreResponseStatus = false;
             if (request != null && request.getAttribute(
                     "http://validator.nu/properties/ignore-response-status") != null) {
@@ -446,6 +474,7 @@ public class PrudentHttpEntityResolver
                 throw new ResourceNotRetrievableException(
                         String.format("%s: %s", systemId, msg));
             }
+            stream = RequestLimit.limit(stream);
             TypedInputSource is;
             HttpField ct = response.getHeaders().getField("Content-Type");
             String contentType = null;
@@ -555,6 +584,7 @@ public class PrudentHttpEntityResolver
             if (e.getCause() instanceof PublicAddressResolver.ForbiddenAddressException) {
                 throw new IOException(e.getCause().getMessage() + ".", e);
             }
+            RequestLimit.check();
             throw new SystemIdIOException(systemId,
                     "HTTP request failed: " + e.getMessage(), e);
         } catch (IOException | RuntimeException | SAXException e) {

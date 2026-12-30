@@ -44,6 +44,7 @@ import nu.validator.checker.VnuBadElementNameException;
 import nu.validator.datatype.Html5DatatypeException;
 import nu.validator.io.DataUri;
 import nu.validator.io.SystemIdIOException;
+import nu.validator.io.RequestLimit;
 import nu.validator.messages.types.MessageType;
 import nu.validator.saxtree.DocumentFragment;
 import nu.validator.saxtree.TreeParser;
@@ -589,6 +590,7 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         if ((!batchMode && fatalErrors > 0) || nonDocumentErrors > 0) {
             return;
         }
+        RequestLimit.check();
         if (e.getMessage().contains("cannot be represented as XML 1.0")
                 || e.getMessage().contains(
                         "is not serializable as XML 1.0")) {
@@ -617,6 +619,7 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         if ((!batchMode && fatalErrors > 0) || nonDocumentErrors > 0) {
             return;
         }
+        RequestLimit.check();
         Map<String, DatatypeException> datatypeErrors = null;
         if (e instanceof BadAttributeValueException) {
             datatypeErrors = ((BadAttributeValueException) e).getExceptions();
@@ -728,6 +731,7 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         if ((!batchMode && fatalErrors > 0) || nonDocumentErrors > 0) {
             return;
         }
+        RequestLimit.check();
         throwIfTooManyMessages();
         messageFromSAXParseException(MessageType.INFO, e, exact, null);
     }

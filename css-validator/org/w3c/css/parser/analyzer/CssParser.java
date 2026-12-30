@@ -506,6 +506,7 @@ public abstract class CssParser implements CssParserConstants {
     }
 
     private void addError(Exception e, String skippedText) {
+        ac.checkWork();
         if (Util.onDebug) {
             System.err.println(e.getMessage());
             e.printStackTrace();
@@ -523,6 +524,7 @@ public abstract class CssParser implements CssParserConstants {
      * Error control 2
      */
     private void addError(Exception e, CssExpression exp) {
+        ac.checkWork();
         if (Util.onDebug) {
             System.err.println(e.getMessage());
             e.printStackTrace();
@@ -1662,6 +1664,7 @@ if (emptyList && ac.getCssVersion().compareTo(CssVersion.CSS3) < 0) {
         if (tooDeep != null) {
             throw tooDeep;
         }
+        ac.checkWork();
         {if ("" != null) return newRule;}
     }
     throw new Error("Missing return statement in function");

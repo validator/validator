@@ -45,6 +45,8 @@ import java.util.stream.IntStream;
 
 import org.xml.sax.Attributes;
 
+import nu.validator.io.RequestLimit;
+
 import nu.validator.checker.bodystyle.CssTokenizer.Token;
 
 /**
@@ -316,6 +318,7 @@ public final class BodyStyleTracker {
         int to = tokens.size();
         int i = from;
         while (i < to || !outer.isEmpty()) {
+            RequestLimit.check();
             if (i >= to) {
                 to = outer.peek()[0];
                 i = outer.pop()[1];

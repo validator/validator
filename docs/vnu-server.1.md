@@ -66,6 +66,25 @@ checking that resource displayed in the browser.
 
     example: nu.validator.servlet.socket-timeout=5000
 
+## nu.validator.servlet.check-timeout=timeout
+
+    Specifies the longest time that checking for one request may take, including
+    receiving or fetching the document. Checking that takes longer is stopped,
+    and reported as an error. After that, sending the results may take as long
+    again, or ten seconds if that's longer. A value of 0 means no limit.
+
+    Whatever this value is, when the Java heap is nearly full, the service
+    pauses all checking, and stops it for the request that has allocated the
+    most memory, which it reports as an error. The other requests go on once
+    there's enough memory again. To allow for larger documents, or for more
+    requests at the same time, start Java with a larger heap (for example, with
+    -Xmx2g).
+
+    default: 30000
+    possible values: number of milliseconds
+
+    example: nu.validator.servlet.check-timeout=60000
+
 ## nu.validator.servlet.allow-forbidden-hosts=true_or_false
 
     Allows requests to "forbidden" hosts: localhost, and any other host whose

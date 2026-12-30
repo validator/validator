@@ -528,6 +528,7 @@ public abstract class CssParser {
     }
 
     private void addError(Exception e, String skippedText) {
+        ac.checkWork();
 	if (Util.onDebug) {
 	    System.err.println(e.getMessage());
 	    e.printStackTrace();
@@ -545,6 +546,7 @@ public abstract class CssParser {
      * Error control 2
      */
     private void addError(Exception e, CssExpression exp) {
+        ac.checkWork();
 	if (Util.onDebug) {
 	    System.err.println(e.getMessage());
 	    e.printStackTrace();
@@ -1551,6 +1553,7 @@ AtRuleMedia media() :
         if (tooDeep != null) {
             throw tooDeep;
         }
+        ac.checkWork();
 	return newRule;
     }
 }

@@ -26,6 +26,7 @@ package nu.validator.datatype;
 import java.util.ArrayList;
 import java.util.List;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.Datatype;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 import nu.validator.vendor.relaxng.datatype.DatatypeStreamingValidator;
@@ -57,6 +58,7 @@ public abstract class AbstractDatatype implements Datatype {
      */
     @Override
     public final boolean isValid(String literal, ValidationContext context) {
+        RequestLimit.check();
         try {
             checkValid(literal);
         } catch (DatatypeException e) {
@@ -74,6 +76,7 @@ public abstract class AbstractDatatype implements Datatype {
      */
     @Override
     public void checkValid(String literal, ValidationContext context) throws DatatypeException {
+        RequestLimit.check();
         checkValid(literal);
     }
 

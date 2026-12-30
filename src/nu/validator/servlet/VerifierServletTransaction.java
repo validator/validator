@@ -73,6 +73,8 @@ import nu.validator.htmlparser.sax.XmlSerializer;
 import nu.validator.io.BoundedInputStream;
 import nu.validator.io.DataUri;
 import nu.validator.io.StreamBoundException;
+import nu.validator.io.RequestLimit;
+import nu.validator.io.RequestLimitException;
 import nu.validator.io.SystemIdIOException;
 import nu.validator.localentities.LocalCacheEntityResolver;
 import nu.validator.messages.GnuMessageEmitter;
@@ -102,6 +104,7 @@ import nu.validator.xml.NullEntityResolver;
 import nu.validator.xml.PrudentHttpEntityResolver;
 import nu.validator.xml.PrudentHttpEntityResolver.ResourceNotRetrievableException;
 import nu.validator.xml.SystemErrErrorHandler;
+import nu.validator.xml.RequestLimitContentHandler;
 import nu.validator.xml.TypedInputSource;
 import nu.validator.xml.WiretapXMLReaderWrapper;
 import nu.validator.xml.XhtmlSaxEmitter;
@@ -881,10 +884,11 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
 
         String filterUrl = request.getParameter("filterurl");
         if (filterUrl != null && !"".equals(filterUrl)) {
-            try {
-                InputSource filterFile = //
-                        (new PrudentHttpEntityResolver(FILTER_SIZE_LIMIT, true,
-                                null)).resolveEntity(null, filterUrl);
+            try (PrudentHttpEntityResolver filterRes = //
+                    new PrudentHttpEntityResolver(FILTER_SIZE_LIMIT, true,
+                            null)) {
+                InputSource filterFile = filterRes.resolveEntity(null,
+                        filterUrl);
                 StringBuilder sb = new StringBuilder();
                 BufferedReader reader = //
                         new BufferedReader(new InputStreamReader(
@@ -1206,6 +1210,10 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                 parser = ParserMode.HTML;
                 loadDocAndSetupParser();
             }
+            if (documentInput.getByteStream() != null) {
+                documentInput.setByteStream(
+                        RequestLimit.limit(documentInput.getByteStream()));
+            }
             reader.setErrorHandler(errorHandler);
             sourceCode.initialize(documentInput);
             if (validator == null) {
@@ -1219,11 +1227,13 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
             WiretapXMLReaderWrapper wiretap = new WiretapXMLReaderWrapper(
                     reader);
             ContentHandler recorder = sourceCode.getLocationRecorder();
+            ContentHandler limitedRecorder = new CombineContentHandler(
+                    new RequestLimitContentHandler(), recorder);
             if (baseUriTracker == null) {
-                wiretap.setWiretapContentHander(recorder);
+                wiretap.setWiretapContentHander(limitedRecorder);
             } else {
                 wiretap.setWiretapContentHander(new CombineContentHandler(
-                        recorder, baseUriTracker));
+                        limitedRecorder, baseUriTracker));
             }
             wiretap.setWiretapLexicalHandler((LexicalHandler) recorder);
             reader = wiretap;
@@ -1296,6 +1306,9 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
         } catch (IncorrectSchemaException e) {
             log4j.debug("IncorrectSchemaException", e);
             errorHandler.schemaError(e);
+        } catch (RequestLimitException e) {
+            isHtmlOrXhtml = false;
+            errorHandler.ioError(new IOException(e.getMessage(), e));
         } catch (HttpResponseException e) {
             // HTTP failure (e.g., redirect loop) in response from server we
             // sent a request to. Jetty surfaces these as RuntimeException-typed
@@ -1330,6 +1343,7 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                     e,
                     "Oops. That was not supposed to happen. A bug manifested itself in the application internals. Unable to continue. Sorry. The admin was notified.");
         } finally {
+            httpRes.close();
             if (showOutline && exceptionThrown) {
                 errorHandler.warning(new SAXParseException(
                         "Unable to show outline. (Most likely due to a"

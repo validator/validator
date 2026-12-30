@@ -22,6 +22,7 @@
 
 package nu.validator.datatype;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
 import org.htmlunit.csp.Policy;
@@ -47,6 +48,16 @@ public class ContentSecurityPolicy extends AbstractDatatype {
             + "|allow-top-navigation-by-user-activation"
             + "|allow-top-navigation-to-custom-protocols)";
 
+    private static final int MAX_LENGTH = 32768;
+
+    /**
+     * Returns true if parsing the policy could take longer than a request may.
+     * The time that parsing takes grows with the square of the length.
+     */
+    public static boolean isTooLong(CharSequence policy) {
+        return RequestLimit.isSet() && policy.length() > MAX_LENGTH;
+    }
+
     protected ContentSecurityPolicy() {
         super();
     }
@@ -56,6 +67,10 @@ public class ContentSecurityPolicy extends AbstractDatatype {
 
     @Override
     public void checkValid(CharSequence literal) throws DatatypeException {
+        if (isTooLong(literal)) {
+            throw newDatatypeException("The policy is longer than " + MAX_LENGTH
+                    + " characters, so it was not checked.");
+        }
         StringBuilder errors = new StringBuilder();
         StringBuilder warnings = new StringBuilder();
         StringBuilder others = new StringBuilder();

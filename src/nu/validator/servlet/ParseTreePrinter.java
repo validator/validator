@@ -35,9 +35,13 @@ import nu.validator.htmlparser.common.Heuristics;
 import nu.validator.htmlparser.common.XmlViolationPolicy;
 import nu.validator.io.BoundedInputStream;
 import nu.validator.io.StreamBoundException;
+import nu.validator.io.RequestLimit;
+import nu.validator.io.RequestLimitException;
+import nu.validator.xml.CombineContentHandler;
 import nu.validator.xml.ContentTypeParser;
 import nu.validator.xml.NullEntityResolver;
 import nu.validator.xml.PrudentHttpEntityResolver;
+import nu.validator.xml.RequestLimitContentHandler;
 import nu.validator.xml.TypedInputSource;
 
 import org.xml.sax.SAXException;
@@ -100,9 +104,8 @@ public class ParseTreePrinter {
             }
 
             response.setContentType("text/plain; charset=utf-8");
-            try {
-            PrudentHttpEntityResolver entityResolver = new PrudentHttpEntityResolver(
-                    2048 * 1024, false, null);
+            try (PrudentHttpEntityResolver entityResolver = //
+                    new PrudentHttpEntityResolver(2048 * 1024, false, null)) {
             entityResolver.setAllowGenericXml(false);
             entityResolver.setAcceptAllKnownXmlTypes(false);
             entityResolver.setAllowHtml(true);
@@ -143,6 +146,13 @@ public class ParseTreePrinter {
                         : request.getInputStream());
                 documentInput.setSystemId(request.getHeader("Content-Location"));
             }
+            if (documentInput.getByteStream() != null) {
+                documentInput.setByteStream(
+                        RequestLimit.limit(documentInput.getByteStream()));
+            } else {
+                documentInput.setCharacterStream(
+                        RequestLimit.limit(documentInput.getCharacterStream()));
+            }
             String type = documentInput.getType();
             XMLReader parser;
             if ("text/html".equals(type) || "text/html-sandboxed".equals(type)) {
@@ -167,7 +177,9 @@ public class ParseTreePrinter {
             }
             TreeDumpContentHandler treeDumpContentHandler = new TreeDumpContentHandler(writer, false);
             ListErrorHandler listErrorHandler = new ListErrorHandler();
-            parser.setContentHandler(treeDumpContentHandler);
+            parser.setContentHandler(new CombineContentHandler(
+                    new RequestLimitContentHandler(),
+                    treeDumpContentHandler));
             parser.setProperty("http://xml.org/sax/properties/lexical-handler", treeDumpContentHandler);
             parser.setErrorHandler(listErrorHandler);
             parser.parse(documentInput);
@@ -178,6 +190,9 @@ public class ParseTreePrinter {
             }
             } catch (SAXException e) {
                 writer.write("SAXException:\n");
+                writer.write(e.getMessage());
+                writer.write("\n");
+            } catch (RequestLimitException e) {
                 writer.write(e.getMessage());
                 writer.write("\n");
             } catch (IOException e) {

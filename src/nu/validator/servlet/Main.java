@@ -177,6 +177,8 @@ public class Main {
         gzipHandler.setIncludedMethods("POST", "GET");
         gzipHandler.setInflateBufferSize(2048);
         gzipHandler.setHandler(contextHandler);
+        contextHandler.addFilter(new FilterHolder(new RequestLimitFilter()), "/*",
+                EnumSet.of(DispatcherType.REQUEST));
         // This has to come before the size limit, which is for the content.
         contextHandler.addFilter(new FilterHolder(new InboundGzipFilter()),
                 "/*", EnumSet.of(DispatcherType.REQUEST));

@@ -24,6 +24,7 @@ package nu.validator.datatype;
 
 import java.io.StringReader;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 import org.w3c.css.css.StyleSheetParser;
 import org.w3c.css.parser.CssError;
@@ -52,6 +53,7 @@ public class MediaQuery extends AbstractDatatype {
         ac.setTreatCssHacksAsWarnings(true);
         ac.setWarningLevel(-1);
         ac.setFakeURL("file://localhost/StyleElement");
+        ac.setWorkCheck(RequestLimit::check);
         String literalString = literal.toString();
         String style;
         if (isMediaCondition()) {
@@ -60,7 +62,9 @@ public class MediaQuery extends AbstractDatatype {
             style = String.format("@media %s %s", literalString, "{}");
         }
         StyleSheetParser styleSheetParser = new StyleSheetParser(ac);
-        styleSheetParser.parseStyleSheet(ac, new StringReader(style), null);
+        styleSheetParser.parseStyleSheet(ac,
+                RequestLimit.limit(new StringReader(style)), null);
+        RequestLimit.check();
         styleSheetParser.getStyleSheet().findConflicts(ac);
         Errors errors = styleSheetParser.getStyleSheet().getErrors();
         for (int i = 0; i < errors.getErrorCount(); i++) {

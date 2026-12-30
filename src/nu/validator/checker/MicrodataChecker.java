@@ -36,6 +36,8 @@ import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 
+import nu.validator.io.RequestLimit;
+
 /**
  * Checker for microdata constraints that require tree traversal.
  *
@@ -300,6 +302,7 @@ public class MicrodataChecker extends Checker {
         Set<Element> parents = new HashSet<>();
         checks.push(startItemCheck(root));
         while (!checks.isEmpty()) {
+            RequestLimit.check();
             ItemCheck check = checks.peek();
             if (check.pending.isEmpty()) {
                 if (check.isRedundant) {

@@ -73,6 +73,7 @@ import nu.validator.datatype.ImageCandidateStringsWidthRequired;
 import nu.validator.datatype.ImageCandidateStrings;
 import nu.validator.datatype.ImageCandidateURL;
 import nu.validator.htmlparser.impl.NCName;
+import nu.validator.io.RequestLimit;
 import nu.validator.messages.MessageEmitterAdapter;
 import nu.validator.xml.AttributesImpl;
 
@@ -2312,6 +2313,7 @@ public class Assertions extends Checker {
                     continue;
                 }
             }
+            RequestLimit.check();
             for (Map.Entry<String, Element> tabpanelEntry :
                     tabpanelElements.entrySet()) {
                 Element tabpanel = tabpanelEntry.getValue();
@@ -2395,6 +2397,7 @@ public class Assertions extends Checker {
             boolean found = false;
             for (String id = idParents.get(idrefLocator.getIdref()); id != null;
                     id = idParents.get(id)) {
+                RequestLimit.check();
                 String role = idRoles.get(id);
                 if (controlled.contains(id) && (role == null
                         || ROLES_SUPPORTING_ACTIVE_DESCENDANT.contains(role))) {
@@ -2612,10 +2615,15 @@ public class Assertions extends Checker {
                 ac.setTreatCssHacksAsWarnings(true);
                 ac.setWarningLevel(-1);
                 ac.setFakeURL("file://localhost/StyleElement");
+                ac.setWorkCheck(RequestLimit::check);
                 StyleSheetParser styleSheetParser = new StyleSheetParser(ac, true);
                 styleSheetParser.parseStyleSheet(ac,
-                        new StringReader(styleContents.substring(lineOffset)),
+                        RequestLimit.limit(new StringReader(
+                                styleContents.substring(lineOffset))),
                         null);
+                // The CSS parser takes a failed read for the end of the style
+                // sheet.
+                RequestLimit.check();
                 styleSheetParser.getStyleSheet().findConflicts(ac);
                 Errors errors = styleSheetParser.getStyleSheet().getErrors();
                 if (errors.getErrorCount() > 0) {
@@ -3174,13 +3182,15 @@ public class Assertions extends Checker {
                         ac.setTreatCssHacksAsWarnings(true);
                         ac.setWarningLevel(-1);
                         ac.setFakeURL("file://localhost/StyleAttribute");
+                        ac.setWorkCheck(RequestLimit::check);
                         StyleSheetParser styleSheetParser = //
                                 new StyleSheetParser(ac);
                         styleSheetParser.parseStyleAttribute(ac,
-                                new ByteArrayInputStream(
-                                        styleContents.getBytes()),
+                                RequestLimit.limit(new ByteArrayInputStream(
+                                        styleContents.getBytes())),
                                 "", ac.getFakeURL(),
                                 getDocumentLocator().getLineNumber());
+                        RequestLimit.check();
                         styleSheetParser.getStyleSheet().findConflicts(ac);
                         Errors errors = //
                                 styleSheetParser.getStyleSheet().getErrors();
