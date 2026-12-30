@@ -28,9 +28,8 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
-import nu.validator.collections.HeadBiasedSortedSet;
-import nu.validator.collections.TailBiasedSortedSet;
 import nu.validator.htmlparser.common.CharacterHandler;
 import nu.validator.xml.TypedInputSource;
 
@@ -54,23 +53,14 @@ public final class SourceCode implements CharacterHandler {
 
     private int expectedLength;
 
-    private final SortedSet<Location> reverseSortedLocations = new HeadBiasedSortedSet<>(Collections.reverseOrder());
+    private final SortedSet<Location> reverseSortedLocations = new TreeSet<>(Collections.reverseOrder());
 
-    private final SortedSet<Location> exactErrors = new TailBiasedSortedSet<>();
+    private final SortedSet<Location> exactErrors = new TreeSet<>();
 
-    private final SortedSet<Location> rangeLasts = new TailBiasedSortedSet<>();
+    private final SortedSet<Location> rangeLasts = new TreeSet<>();
     
-    private final SortedSet<Integer> oneBasedLineErrors = new TailBiasedSortedSet<>();
+    private final SortedSet<Integer> oneBasedLineErrors = new TreeSet<>();
 
-//    private final SortedSet<Location> reverseSortedLocations = new TreeSet<>(Collections.reverseOrder());
-//
-//    private final SortedSet<Location> exactErrors = new TreeSet<>();
-//
-//    private final SortedSet<Location> rangeLasts = new TreeSet<>();
-//    
-//    private final SortedSet<Integer> oneBasedLineErrors = new TreeSet<>();
-
-    
     private final List<Line> lines = new ArrayList<>();
 
     private Line currentLine = null;
@@ -244,7 +234,7 @@ public final class SourceCode implements CharacterHandler {
      * @return
      */
     public Location rangeStartForRangeLast(Location rangeLast) {
-        for (Location loc : reverseSortedLocations) {
+        for (Location loc : reverseSortedLocations.tailSet(rangeLast)) {
             if (loc.compareTo(rangeLast) < 0) {
                 return loc.next();
             }

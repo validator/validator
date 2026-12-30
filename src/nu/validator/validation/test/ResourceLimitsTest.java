@@ -150,6 +150,10 @@ public class ResourceLimitsTest {
         expectFast("many attributes without default values",
                 xhtml(implied + ">", "<p>" + "<i/>".repeat(50000) + "</p>"),
                 true, "");
+        expectFast("entity with many elements",
+                xhtml("<!ENTITY e \"" + "<i/>".repeat(40000) + "\">",
+                        "<p>" + "&e;".repeat(10) + "</p>"),
+                true, "");
         String overridden = check(xhtml("<!ATTLIST i title CDATA \""
                 + "a".repeat(10000) + "\">", "<p>"
                         + "<i title=\"\"/>".repeat(300) + "</p>"), true);
