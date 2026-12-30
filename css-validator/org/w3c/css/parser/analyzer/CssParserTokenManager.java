@@ -89,6 +89,44 @@ import java.util.ArrayList;
 /** Token Manager. */
 @SuppressWarnings ("unused")
 public class CssParserTokenManager implements CssParserConstants {
+    private final StringBuilder openBrackets = new StringBuilder();
+
+    private static boolean isOpeningParenthesis(String image) {
+        int last = image.length() - 1;
+        int i = last;
+        while (i > 0 && image.charAt(i - 1) == '\\') {
+            i--;
+        }
+        // An escaped parenthesis is part of a name.
+        return last >= 0 && image.charAt(last) == '(' && (last - i) % 2 == 0;
+    }
+
+    void clearBrackets() {
+        openBrackets.setLength(0);
+    }
+
+    void CommonTokenAction(Token token) {
+        if (token.kind == LBRACE || token.kind == RBRACE
+                || token.kind == SEMICOLON || token.kind == EOF) {
+            // The parser counts the open blocks, and after an error in
+            // brackets, it goes on after one of these.
+            openBrackets.setLength(0);
+        } else if (token.kind == LBRACKET) {
+            openBrackets.append('[');
+        } else if (token.kind == RBRACKET || token.kind == RPAREN) {
+            int last = openBrackets.length() - 1;
+            if (last >= 0 && openBrackets.charAt(last)
+                    == (token.kind == RPAREN ? '(' : '[')) {
+                openBrackets.setLength(last);
+            }
+        } else if (token.image != null && isOpeningParenthesis(token.image)) {
+            openBrackets.append('(');
+        }
+        if (openBrackets.length() > NestingException.MAX_NESTING) {
+            openBrackets.setLength(0);
+            throw new NestingException();
+        }
+    }
 
   /** Debug output. */
   public  java.io.PrintStream debugStream = System.out;
@@ -8413,6 +8451,7 @@ public Token getNextToken()
       jjmatchedPos = -1;
       matchedToken = jjFillToken();
       matchedToken.specialToken = specialToken;
+      CommonTokenAction(matchedToken);
       return matchedToken;
    }
 
@@ -8427,6 +8466,7 @@ public Token getNextToken()
       {
          matchedToken = jjFillToken();
          matchedToken.specialToken = specialToken;
+         CommonTokenAction(matchedToken);
          return matchedToken;
       }
       else

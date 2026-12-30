@@ -378,6 +378,13 @@ final class XmlParser {
     private final static long MAX_EXPANDED_COUNT = 2_000_000;
 
     //
+    // Number of open elements, or of open groups or sections in the DTD.
+    //
+    private int nesting;
+
+    private final static int MAX_NESTING = 500;
+
+    //
     // PE expansion is enabled in most chunks of the DTD, not all.
     // When it's enabled, literals are treated differently.
     //
@@ -606,6 +613,18 @@ final class XmlParser {
         if (expandedCount > MAX_EXPANDED_COUNT + 4 * documentCount) {
             fatal("Entities expand to too much text. Stopping to protect against denial of service attacks.");
         }
+    }
+
+    // Each level is a recursive call, so with no limit, they'd overflow the stack.
+    private void startNesting() throws SAXException {
+        nesting++;
+        if (nesting > MAX_NESTING) {
+            fatal("Nested more than " + MAX_NESTING + " levels deep.");
+        }
+    }
+
+    private void endNesting() {
+        nesting--;
     }
 
     /**
@@ -1342,7 +1361,9 @@ final class XmlParser {
         switch (c) {
             case '>':
                 handler.startElement(gi);
+                startNesting();
                 parseContent();
+                endNesting();
                 break;
             case '/':
                 require('>');
@@ -1702,7 +1723,9 @@ final class XmlParser {
     private void parseCp() throws Exception {
         if (tryRead('(')) {
             dataBufferAppend('(');
+            startNesting();
             parseElements(readBuffer);
+            endNesting();
         } else {
             dataBufferAppend(readNmtoken(true));
             char c = readCh();
@@ -2017,7 +2040,9 @@ final class XmlParser {
             }
             skipWhitespace();
             while (!tryRead("]]>")) {
+                startNesting();
                 parseMarkupdecl();
+                endNesting();
                 skipWhitespace();
             }
         } else if (tryRead("IGNORE")) {
@@ -4655,6 +4680,7 @@ final class XmlParser {
         entityStack = new LinkedList<>();
         documentCount = 0;
         expandedCount = 0;
+        nesting = 0;
         tagAttributePos = 0;
         tagAttributes = new String[100];
         //rawReadBuffer = new byte[READ_BUFFER_MAX];

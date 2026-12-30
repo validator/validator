@@ -41,7 +41,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import jakarta.json.Json;
 import jakarta.json.JsonException;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonString;
@@ -51,6 +50,7 @@ import io.mola.galimatias.GalimatiasParseException;
 import io.mola.galimatias.URL;
 import nu.validator.checker.AttributeUtil;
 import nu.validator.checker.Checker;
+import nu.validator.checker.JsonText;
 import nu.validator.checker.LocatorImpl;
 import nu.validator.checker.TaintableLocatorImpl;
 import nu.validator.checker.VnuBadAttrValueException;
@@ -2717,8 +2717,13 @@ public class Assertions extends Checker {
     private boolean isImportMapValid(String scriptContent) throws SAXException {
         JsonStructure importMap;
         try {
-            JsonReader reader = Json.createReader(new StringReader(scriptContent));
+            JsonReader reader = JsonText.createReader(scriptContent);
             importMap = reader.readObject();
+        } catch (JsonText.LimitException e) {
+            err("The content of a “script” element with a “type” attribute"
+                    + " whose value is “importmap” was not checked. "
+                    + e.getMessage());
+            return false;
         } catch (JsonException e) {
             err("A script “script” with a “type” attribute"
                     + " whose value is “importmap” must have valid"

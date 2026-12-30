@@ -26,9 +26,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
+import org.w3c.css.parser.CssFouffa;
 import org.w3c.css.parser.Errors;
+import org.w3c.css.parser.analyzer.NestingException;
+import org.w3c.css.util.ApplContext;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
@@ -99,6 +103,43 @@ public class ResourceLimitsTest {
         expect(name + ", " + millis + " ms",
                 millis < MAX_MILLIS && output.contains(expected),
                 output.substring(0, Math.min(500, output.length())));
+    }
+
+    private static void expectNestingLimit(String start, String middle,
+            String end, boolean xml, String before, String after,
+            String error) throws Exception {
+        for (int depth : new int[] { 400, 30000 }) {
+            String output = check(before + start.repeat(depth) + middle
+                    + end.repeat(depth) + after, xml);
+            boolean isReported = output.contains(error);
+            expect(start.trim() + " nested " + depth + " levels deep",
+                    isReported == (depth > 500)
+                            && !output.contains("StackOverflow"),
+                    output.substring(0, Math.min(500, output.length())));
+        }
+    }
+
+    private static boolean isParserReusable() throws Exception {
+        ApplContext ac = new ApplContext("en");
+        ac.setCssVersionAndProfile("css3svg");
+        URL url = new URL("file://localhost/a");
+        CssFouffa parser = new CssFouffa(ac, brackets(), url);
+        try {
+            for (int i = 0; i < 6; i++) {
+                for (int j = 0; j < 100; j++) {
+                    parser.getNextToken();
+                }
+                parser.ReInit(ac, brackets(), url);
+            }
+        } catch (NestingException e) {
+            return false;
+        }
+        return true;
+    }
+
+    private static ByteArrayInputStream brackets() {
+        return new ByteArrayInputStream(
+                "[".repeat(100).getBytes(StandardCharsets.UTF_8));
     }
 
     private static String html(String head, String body) {
@@ -265,6 +306,53 @@ public class ResourceLimitsTest {
                 stored.split("Parse Error").length - 1 == Errors.MAX_ERRORS
                         && stored.contains("Too many errors."),
                 stored.substring(Math.max(0, stored.length() - 500)));
+        for (String rule : new String[] { ".a\\( {color:red}",
+                "a{color:red;width:calc(1px + (2px))}" }) {
+            String output = check("<!DOCTYPE html><html lang=en><title>x</title>"
+                    + "<style>" + rule.repeat(1000) + "</style><p>x</p>", false);
+            expect("not nested: " + rule, output.isEmpty(),
+                    output.substring(0, Math.min(500, output.length())));
+        }
+        for (String rule : new String[] { "a:not(.b {color:red}",
+                "a{width:calc(1px;}" }) {
+            String output = check("<!DOCTYPE html><html lang=en><title>x</title>"
+                    + "<style>" + rule.repeat(1000) + "</style><p>x</p>", false);
+            expect("not nested, with errors: " + rule,
+                    output.contains("Parse Error")
+                            && !output.contains("Nested too"),
+                    output.substring(0, Math.min(500, output.length())));
+        }
+
+        String css = "Nested too deeply";
+        String recovery = check(html(String.format(style, "@media screen x"
+                + "[".repeat(501) + ";"), ""), false);
+        expect("nesting after an error in a media query",
+                recovery.contains(css), recovery);
+        expect("reused CSS parser", isParserReusable(), "");
+        String head = "<!DOCTYPE html><html lang=en><title>x</title><style>";
+        for (String rule : new String[] { "@media print{",
+                "@supports (color:red){", "@layer a{", "@scope (a){", "a{" }) {
+            expectNestingLimit(rule, "", "}", false, head, "</style>", css);
+        }
+        expectNestingLimit(":not(", "a", ")", false, head, "{}</style>", css);
+        expectNestingLimit("(", "width>1px", ")", false, head + "@media ",
+                "{}</style>", css);
+        expectNestingLimit("calc(", "1px", ")", false, head + "a{width:",
+                "}</style>", css);
+        String json = "nested more than 500 levels deep";
+        for (String type : new String[] { "importmap", "speculationrules" }) {
+            expectNestingLimit("{\"a\":", "1", "}", false,
+                    head + "</style><script type=" + type + ">", "</script>",
+                    json);
+        }
+        String xml = "levels deep";
+        expectNestingLimit("<b>", "x", "</b>", true,
+                xhtml("", "<p>@</p>").split("@")[0],
+                xhtml("", "<p>@</p>").split("@")[1], xml);
+        expectNestingLimit("(", "b", ")", true, "<!DOCTYPE html [<!ELEMENT a ",
+                ">]>" + xhtml("", "<p>x</p>").replaceFirst("(?s)^.*?(?=<html)",
+                        ""),
+                xml);
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");

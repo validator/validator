@@ -232,6 +232,7 @@ public abstract class CssParser implements CssParserConstants {
         markRule = false;
         reinited = true;
         conflictWork = 0;
+        token_source.clearBrackets();
         setApplContext(ac);
     }
 
@@ -489,6 +490,21 @@ public abstract class CssParser implements CssParserConstants {
     /*
      * Error control
      */
+    // The token manager can't count these: After an error, the parser can still be
+    // in a block whose end it skipped.
+    private int openBlocks = 0;
+
+    private void startBlock() {
+        openBlocks++;
+        if (openBlocks > NestingException.MAX_NESTING) {
+            throw new NestingException();
+        }
+    }
+
+    private void endBlock() {
+        openBlocks--;
+    }
+
     private void addError(Exception e, String skippedText) {
         if (Util.onDebug) {
             System.err.println(e.getMessage());
@@ -1547,6 +1563,7 @@ addError(e, skipStatement());
     boolean isCss1 =  (ac.getCssVersion() == CssVersion.CSS1);
     boolean emptyList = true;
     int begl = 0, begc = 0, endl = 0, endc = 0;
+    NestingException tooDeep = null;
     try {
       n = jj_consume_token(MEDIA_SYM);
 begl = getBeginLine();
@@ -1626,15 +1643,25 @@ if (!isCss1) {
                      }
     } catch (ParseException e) {
 if (!isCss1) {
-                addError(e, skipStatement());
+                try {
+                    addError(e, skipStatement());
+                } catch (NestingException nesting) {
+                    tooDeep = nesting;
+                }
             }
             newRule = null;
+    } catch (NestingException e) {
+        tooDeep = e;
     } finally {
 if (emptyList && ac.getCssVersion().compareTo(CssVersion.CSS3) < 0) {
             ac.getFrame().addError(new CssError(getSourceFile(), begl, begc, endl, endc,
                                                 new InvalidParamException("emptymedia", ac)));
         }
         setAtRule(old);
+        // The return drops any exception, so this has to throw it again.
+        if (tooDeep != null) {
+            throw tooDeep;
+        }
         {if ("" != null) return newRule;}
     }
     throw new Error("Missing return statement in function");
@@ -5812,6 +5839,7 @@ if (displayOpen) {
     ArrayList<CssProperty> value_set = new ArrayList<CssProperty>();
     boolean separated;
     try {
+startBlock();
 nestingParents = context_set; inScopeBody = scopeBody;
       label_165:
       while (true) {
@@ -5954,7 +5982,8 @@ separated = true;
         }
       }
     } finally {
-nestingParents = parents;
+endBlock();
+        nestingParents = parents;
         inScopeBody = scoped;
     }
 {if ("" != null) return value_set;}
@@ -6009,6 +6038,8 @@ try {
       value_set = nestedDeclarations(context_set, inScopeBody);
 handleStyleRule(context_set, value_set);
     } else {
+      try {
+startBlock();
       label_168:
       while (true) {
         if (jj_2_13(1)) {
@@ -6045,6 +6076,9 @@ handleStyleRule(context_set, value_set);
             throw new ParseException();
           }
         }
+      }
+      } finally {
+endBlock();
       }
     }
   }

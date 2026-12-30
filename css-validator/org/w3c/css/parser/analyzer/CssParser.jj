@@ -12,6 +12,7 @@ options {
     STATIC = false;
     UNICODE_INPUT = true;
     GENERATE_STRING_BUILDER = true;
+    COMMON_TOKEN_ACTION = true;
     /*
           DEBUG_TOKEN_MANAGER = true;
 	  DEBUG_PARSER = true;
@@ -253,6 +254,7 @@ public abstract class CssParser {
 	markRule = false;
 	reinited = true;
 	conflictWork = 0;
+	token_source.clearBrackets();
 	setApplContext(ac);
     }
   
@@ -510,6 +512,21 @@ public abstract class CssParser {
     /*
      * Error control
      */
+    // The token manager can't count these: After an error, the parser can still be
+    // in a block whose end it skipped.
+    private int openBlocks = 0;
+
+    private void startBlock() {
+        openBlocks++;
+        if (openBlocks > NestingException.MAX_NESTING) {
+            throw new NestingException();
+        }
+    }
+
+    private void endBlock() {
+        openBlocks--;
+    }
+
     private void addError(Exception e, String skippedText) {
 	if (Util.onDebug) {
 	    System.err.println(e.getMessage());
@@ -836,6 +853,48 @@ public abstract class CssParser {
 }
 
 PARSER_END(CssParser)
+
+TOKEN_MGR_DECLS :
+{
+    private final StringBuilder openBrackets = new StringBuilder();
+
+    private static boolean isOpeningParenthesis(String image) {
+        int last = image.length() - 1;
+        int i = last;
+        while (i > 0 && image.charAt(i - 1) == '\\') {
+            i--;
+        }
+        // An escaped parenthesis is part of a name.
+        return last >= 0 && image.charAt(last) == '(' && (last - i) % 2 == 0;
+    }
+
+    void clearBrackets() {
+        openBrackets.setLength(0);
+    }
+
+    void CommonTokenAction(Token token) {
+        if (token.kind == LBRACE || token.kind == RBRACE
+                || token.kind == SEMICOLON || token.kind == EOF) {
+            // The parser counts the open blocks, and after an error in
+            // brackets, it goes on after one of these.
+            openBrackets.setLength(0);
+        } else if (token.kind == LBRACKET) {
+            openBrackets.append('[');
+        } else if (token.kind == RBRACKET || token.kind == RPAREN) {
+            int last = openBrackets.length() - 1;
+            if (last >= 0 && openBrackets.charAt(last)
+                    == (token.kind == RPAREN ? '(' : '[')) {
+                openBrackets.setLength(last);
+            }
+        } else if (token.image != null && isOpeningParenthesis(token.image)) {
+            openBrackets.append('(');
+        }
+        if (openBrackets.length() > NestingException.MAX_NESTING) {
+            openBrackets.setLength(0);
+            throw new NestingException();
+        }
+    }
+}
 
 /*
  * The tokenizer 
@@ -1438,6 +1497,7 @@ AtRuleMedia media() :
     boolean isCss1 =  (ac.getCssVersion() == CssVersion.CSS1);
     boolean emptyList = true;
     int begl = 0, begc = 0, endl = 0, endc = 0;
+    NestingException tooDeep = null;
 }
 {
     try {
@@ -1472,15 +1532,25 @@ AtRuleMedia media() :
 	     }
     } catch (ParseException e) {
 	    if (!isCss1) {
-	        addError(e, skipStatement());
+	        try {
+	            addError(e, skipStatement());
+	        } catch (NestingException nesting) {
+	            tooDeep = nesting;
+	        }
 	    }
 	    newRule = null;
+    } catch (NestingException e) {
+        tooDeep = e;
     } finally {
 	if (emptyList && ac.getCssVersion().compareTo(CssVersion.CSS3) < 0) {
 	    ac.getFrame().addError(new CssError(getSourceFile(), begl, begc, endl, endc,	        
 						new InvalidParamException("emptymedia", ac)));
 	}
         setAtRule(old);
+        // The return drops any exception, so this has to throw it again.
+        if (tooDeep != null) {
+            throw tooDeep;
+        }
 	return newRule;
     }
 }
@@ -2942,7 +3012,7 @@ ArrayList<CssProperty> nestedDeclarations(ArrayList<CssSelectors> context_set, b
 }
 {
     try {
-        { nestingParents = context_set; inScopeBody = scopeBody; }
+        { startBlock(); nestingParents = context_set; inScopeBody = scopeBody; }
         ( LOOKAHEAD({ isNestedRuleAhead() }) {
               handleStyleRule(context_set, value_set);
               value_set = new ArrayList<CssProperty>();
@@ -2977,6 +3047,7 @@ ArrayList<CssProperty> nestedDeclarations(ArrayList<CssSelectors> context_set, b
         | ";" ( <S> )*
         )*
     } finally {
+        endBlock();
         nestingParents = parents;
         inScopeBody = scoped;
     }
@@ -3019,7 +3090,12 @@ void group_rule_body() :
     } value_set=nestedDeclarations(context_set, inScopeBody) {
         handleStyleRule(context_set, value_set);
     }
-  | ( ruleSet() | nested_at_rules() )*
+  | try {
+        { startBlock(); }
+        ( ruleSet() | nested_at_rules() )*
+    } finally {
+        endBlock();
+    }
 }
 
 ArrayList<CssProperty> declarations() :

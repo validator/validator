@@ -18,6 +18,7 @@ import org.w3c.css.atrules.css.media.MediaFeature;
 import org.w3c.css.css.StyleSheetOrigin;
 import org.w3c.css.parser.analyzer.CssParser;
 import org.w3c.css.parser.analyzer.CssParserTokenManager;
+import org.w3c.css.parser.analyzer.NestingException;
 import org.w3c.css.parser.analyzer.ParseException;
 import org.w3c.css.parser.analyzer.TokenMgrError;
 import org.w3c.css.properties.PropertiesLoader;
@@ -378,6 +379,8 @@ public final class CssFouffa extends CssParser {
     public void parseStyle() {
         try {
             parserUnit();
+        } catch (NestingException e) {
+            addNestingError(e);
         } catch (TokenMgrError e) {
             throw e;
         } catch (Throwable e) {
@@ -396,6 +399,12 @@ public final class CssFouffa extends CssParser {
             listener.notifyErrors(errors);
             listener.notifyWarnings(warnings);
         }
+    }
+
+    private void addNestingError(NestingException e) {
+        ac.getFrame().addError(new CssError(getSourceFile(), getBeginLine(),
+                getBeginColumn(), getEndLine(), getEndColumn(),
+                new CssParseException(e)));
     }
 
     /**
@@ -710,6 +719,8 @@ public final class CssFouffa extends CssParser {
                         getBeginColumn(), getEndLine(), getEndColumn(), ex);
                 ac.getFrame().addError(error);
             }
+        } catch (NestingException e) {
+            addNestingError(e);
         }
 
         if (!Util.noErrorTrace) {

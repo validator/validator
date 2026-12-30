@@ -22,9 +22,7 @@
 
 package nu.validator.checker;
 
-import java.io.StringReader;
 
-import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonException;
 import jakarta.json.JsonObject;
@@ -94,8 +92,13 @@ public final class SpeculationRulesChecker extends Checker {
             throws SAXException {
         JsonStructure speculationRules;
         try {
-            JsonReader reader = Json.createReader(new StringReader(content));
+            JsonReader reader = JsonText.createReader(content);
             speculationRules = reader.read();
+        } catch (JsonText.LimitException e) {
+            err("The content of a “script” element with a “type” attribute"
+                    + " whose value is “speculationrules” was not checked. "
+                    + e.getMessage());
+            return false;
         } catch (JsonException e) {
             err("A “script” element with a “type” attribute"
                     + " whose value is “speculationrules” must have"
