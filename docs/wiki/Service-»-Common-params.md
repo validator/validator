@@ -56,6 +56,11 @@ should be in the format "HeaderName: HeaderValue". For example:
 `additionalrequestheader=X-API-Key: secret123` would add the custom
 header `X-API-Key: secret123` to the HTTP request.
 
+A checker service rejects this parameter unless whoever runs the service turns it on, by
+setting the `nu.validator.servlet.allow-additional-request-headers` system property to `true`.
+Don’t turn it on for a public service: It lets anyone choose the headers the service sends
+to other servers.
+
 ## Parameters for the generic facet only
 
 ### `schema`

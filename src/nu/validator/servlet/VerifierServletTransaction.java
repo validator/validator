@@ -345,6 +345,10 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
     private static final long SIZE_LIMIT = Integer.parseInt(System.getProperty(
             "nu.validator.servlet.max-file-size", "2097152"));
 
+    private static final boolean ALLOW_ADDITIONAL_REQUEST_HEADERS = "true".equals(
+            System.getProperty(
+                    "nu.validator.servlet.allow-additional-request-headers"));
+
     private static String systemFilterString = "";
 
     private final static String FILTER_FILE = System.getProperty(
@@ -934,6 +938,11 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
         String[] additionalHeaderParams = request.getParameterValues(
                 "additionalrequestheader");
         if (additionalHeaderParams != null) {
+            if (!ALLOW_ADDITIONAL_REQUEST_HEADERS) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                        "The additionalrequestheader parameter isn't enabled for this service.");
+                return;
+            }
             java.util.Map<String, String> additionalHeaders =
                 new java.util.HashMap<>();
             for (String headerValue : additionalHeaderParams) {

@@ -77,6 +77,15 @@ checking that resource displayed in the browser.
 
     example: nu.validator.servlet.allow-forbidden-hosts=true
 
+## nu.validator.servlet.allow-additional-request-headers=true_or_false
+
+    Allows the additionalrequestheader query parameter, which sets headers on
+    the requests the checker makes for documents.
+    default: false
+    possible values: true or false
+
+    example: nu.validator.servlet.allow-additional-request-headers=true
+
 # EXAMPLES
 
 Start a vnu server accessible at `http://128.30.52.73:8888`.
