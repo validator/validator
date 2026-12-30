@@ -84,10 +84,10 @@ public class CssTextCombineUpright extends org.w3c.css.properties.css.CssTextCom
                 throw new InvalidParamException("value", expression.getValue(),
                         getPropertyName(), ac);
             }
-            if ((digits != value) && (expression.getCount() > 1)) {
+            if (!digits.equals(value) && (expression.getCount() > 1)) {
                 throw new InvalidParamException("unrecognize", ac);
             }
-            if (digits == value) {
+            if (digits.equals(value)) {
                 if (expression.getCount() > 1) {
                     char op = expression.getOperator();
                     if (op != CssOperator.SPACE) {

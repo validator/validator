@@ -119,7 +119,7 @@ public class CssVoiceRange extends org.w3c.css.properties.css.CssVoiceRange {
             expression.next();
         }
         if (expression.getCount() > 1) {
-            if (identVal == absolute) {
+            if (absolute.equals(identVal)) {
                 if (numVal.getType() != CssTypes.CSS_FREQUENCY) {
                     throw new InvalidParamException("value", expression.toStringFromStart(),
                             getPropertyName(), ac);

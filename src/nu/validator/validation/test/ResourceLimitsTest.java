@@ -237,6 +237,14 @@ public class ResourceLimitsTest {
                         + "color:red;&:hover{color:red}".repeat(2000) + "}"),
                         ""),
                 false, "");
+        for (String css : new String[] { "text-combine-upright:digits 2",
+                "text-combine-upright:all",
+                // The hash code of "prg5erve" is the same as that of "preserve".
+                "voice-family:prg5erve,male" }) {
+            String output = check(html(String.format(style, "a{" + css + "}"),
+                    ""), false);
+            expect(css, output.isEmpty(), output);
+        }
         // These have the same hash codes as "center" and "text".
         for (String css : new String[] { "text-align:cep6er",
                 "font-variant-emoji:tez6" }) {

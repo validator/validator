@@ -231,12 +231,12 @@ public class CssVoiceFamily extends org.w3c.css.properties.css.CssVoiceFamily {
         // we need to check that we don't have 'inherit' in multiple values
         if (values.size() > 1) {
             for (CssValue val : values) {
-                if ((inherit == val) || (preserve == val)) {
+                if (inherit.equals(val) || preserve.equals(val)) {
                     throw new InvalidParamException("unrecognize", ac);
                 }
             }
         }
-        if (inherit != value && preserve != value && !hasGenericVoiceFamily) {
+        if (!inherit.equals(value) && !preserve.equals(value) && !hasGenericVoiceFamily) {
             ac.getFrame().addWarning("no-generic-family", getPropertyName());
         }
     }

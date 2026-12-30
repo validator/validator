@@ -16,7 +16,7 @@ import java.util.HashMap;
  */
 public class CssIdent extends CssValue implements Comparable<CssIdent> {
 
-    public static HashMap<String, CssIdent> cachedValues;
+    private static final HashMap<String, CssIdent> cachedValues;
 
     public static CssIdent[] css_wide;
 
@@ -29,7 +29,9 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
         css_wide = new CssIdent[_css_wide_ids.length];
         int i = 0;
         for (String s : _css_wide_ids) {
-            css_wide[i++] = CssIdent.getIdent(s);
+            CssIdent ident = new CssIdent(s);
+            cachedValues.put(s, ident);
+            css_wide[i++] = ident;
         }
     }
 
@@ -43,7 +45,8 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
     }
 
     /**
-     * Get a cached CssIdent, useful for common values like "inherit"
+     * Get a CssIdent, shared for "none" and the CSS-wide keywords. No other name gets cached, since names come from
+     * the style sheets being checked too -- so, a cache of them would grow without limit.
      *
      * @param name, the ident name
      * @return a CssIdent
@@ -53,9 +56,7 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
         if (val != null) {
             return val;
         }
-        val = new CssIdent(name);
-        cachedValues.put(name, val);
-        return val;
+        return new CssIdent(name);
     }
 
     public static final int type = CssTypes.CSS_IDENT;

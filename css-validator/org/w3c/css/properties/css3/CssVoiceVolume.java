@@ -122,7 +122,7 @@ public class CssVoiceVolume extends org.w3c.css.properties.css.CssVoiceVolume {
             expression.next();
         }
         // now check what we have...
-        if (value != inherit && value != silent) {
+        if (!inherit.equals(value) && !silent.equals(value)) {
             ArrayList<CssValue> v = new ArrayList<CssValue>(2);
             if (ideValue != null) {
                 v.add(ideValue);

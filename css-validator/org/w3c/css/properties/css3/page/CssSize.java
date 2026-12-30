@@ -152,7 +152,7 @@ public class CssSize extends org.w3c.css.properties.css.CssSize {
             }
             if (v1.getType() == CssTypes.CSS_IDENT) {
                 // here, auto must be alone
-                if (v1 == auto || v2 == auto) {
+                if (auto.equals(v1) || auto.equals(v2)) {
                     throw new InvalidParamException("value", auto,
                             getPropertyName(), ac);
                 }
