@@ -237,6 +237,13 @@ public class ResourceLimitsTest {
                         + "color:red;&:hover{color:red}".repeat(2000) + "}"),
                         ""),
                 false, "");
+        // These have the same hash codes as "center" and "text".
+        for (String css : new String[] { "text-align:cep6er",
+                "font-variant-emoji:tez6" }) {
+            String output = check(html(String.format(style, "a{" + css + "}"),
+                    ""), false);
+            expect(css, output.contains("value"), output);
+        }
         String nested = check(html(String.format(style,
                 "a{color:red; &:hover{color:blue} b:not(i){color:red}}"), ""),
                 false);

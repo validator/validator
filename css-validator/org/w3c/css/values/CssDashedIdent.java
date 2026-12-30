@@ -25,7 +25,7 @@ public class CssDashedIdent extends CssValue implements Comparable<CssDashedIden
         hash = hashCode();
         ohash = other.hashCode();
         if (hash == ohash) {
-            return 0;
+            return value.compareToIgnoreCase(other.value);
         }
         return (hash < ohash) ? 1 : -1;
     }
@@ -82,7 +82,7 @@ public class CssDashedIdent extends CssValue implements Comparable<CssDashedIden
      * @param value The other value.
      */
     public boolean equals(Object value) {
-        return ((value instanceof CssDashedIdent) && (value.hashCode() == hashCode()));
+        return ((value instanceof CssDashedIdent) && equals((CssDashedIdent) value));
     }
 
     /**
@@ -92,7 +92,7 @@ public class CssDashedIdent extends CssValue implements Comparable<CssDashedIden
      * @return true is the two values are matching
      */
     public boolean equals(CssDashedIdent value) {
-        return (value.hashCode() == hashCode());
+        return (value.hashCode() == hashCode()) && value.value.equalsIgnoreCase(this.value);
     }
 
     /**

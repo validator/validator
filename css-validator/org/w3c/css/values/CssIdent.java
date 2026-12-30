@@ -65,7 +65,7 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
         hash = hashCode();
         ohash = other.hashCode();
         if (hash == ohash) {
-            return 0;
+            return value.compareToIgnoreCase(other.value);
         }
         return (hash < ohash) ? 1 : -1;
     }
@@ -122,7 +122,7 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
      * @param value The other value.
      */
     public boolean equals(Object value) {
-        return ((value instanceof CssIdent) && (value.hashCode() == hashCode()));
+        return ((value instanceof CssIdent) && equals((CssIdent) value));
     }
 
     /**
@@ -132,7 +132,7 @@ public class CssIdent extends CssValue implements Comparable<CssIdent> {
      * @return true is the two values are matching
      */
     public boolean equals(CssIdent value) {
-        return (value.hashCode() == hashCode());
+        return (value.hashCode() == hashCode()) && value.value.equalsIgnoreCase(this.value);
     }
 
     /**
