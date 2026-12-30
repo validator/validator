@@ -163,6 +163,9 @@ public class ResourceLimitsTest {
                 " lang=", " xml:lang="), true);
         expect("few entities", few.isEmpty(), few);
 
+        String spaces = " ".repeat(500000);
+        expectFast("message quoting a long attribute value",
+                html("", "<p dir=\"" + spaces + "\">x</p>"), false, "dir");
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");
