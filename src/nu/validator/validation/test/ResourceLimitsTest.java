@@ -181,6 +181,38 @@ public class ResourceLimitsTest {
                     output);
         }
 
+        String style = "<style>%s</style>";
+        expectFast("one long declaration", html(String.format(style,
+                "a{x:" + " 1".repeat(200000) + ";}"), ""), false, "CSS");
+        expectFast("declarations with unmatched closing parentheses",
+                html(String.format(style,
+                        "a{" + "x:);".repeat(20000) + "}"), ""),
+                false, "CSS");
+        expectFast("declarations with unmatched opening parentheses",
+                html(String.format(style,
+                        "a{" + "x:f(;".repeat(20000) + "}"), ""),
+                false, "CSS");
+        expectFast("declarations in nested parentheses",
+                html(String.format(style, "a{" + "x:f(;".repeat(20000)
+                        + ")".repeat(20000) + "}"), ""),
+                false, "CSS");
+        expectFast("at-rules with unmatched opening parentheses",
+                html(String.format(style,
+                        "a{" + "@x f(;".repeat(20000) + "}"), ""),
+                false, "CSS");
+        expectFast("declarations without semicolons",
+                html(String.format(style, "a{" + "b:c ".repeat(50000) + "}"),
+                        ""),
+                false, "CSS");
+        expectFast("lexical errors in declarations",
+                html(String.format(style, "a{" + "b:c \\\n".repeat(20000) + "}"),
+                        ""),
+                false, "CSS");
+        String nested = check(html(String.format(style,
+                "a{color:red; &:hover{color:blue} b:not(i){color:red}}"), ""),
+                false);
+        expect("nested style rules", nested.isEmpty(), nested);
+
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");

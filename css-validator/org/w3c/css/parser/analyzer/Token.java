@@ -47,6 +47,18 @@ public class Token implements java.io.Serializable {
   public Token next;
 
   /**
+   * For an opening parenthesis: The closing one, or the EOF token if nothing
+   * closes it. It's null until CssParser.isBlockAhead() finds out.
+   */
+  Token closingParen;
+
+  /**
+   * The token that ends the statement this token is in. It's null until
+   * CssParser.isBlockAhead() finds out.
+   */
+  Token statementEnd;
+
+  /**
    * This field is used to access special tokens that occur prior to this
    * token, but after the immediately preceding regular (non-special) token.
    * If there are no such special tokens, this field is set to null.

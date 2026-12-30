@@ -87,6 +87,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 
 /**
@@ -545,39 +546,68 @@ public abstract class CssParser implements CssParserConstants {
         return isBlockAhead();
     }
 
-    // checks whether a block starts before the end of the current statement
+    // Stands for the rest of a statement that has something in it that isn't a token
+    private static final Token UNREADABLE = new Token(EOF);
+
+    // Checks whether a block starts before the end of the current statement. Each token keeps what a scan finds out
+    // about it: After an error, parsing resumes further along in the same statement, or inside an unclosed parenthesis,
+    // and scanning the rest again each time would take quadratic time.
     private boolean isBlockAhead() {
-        Token t;
-        int parens = 0;
+        ArrayDeque<Token> openParens = new ArrayDeque<>();
+        Token first = null;
+        Token end = null;
         try {
-            for (int i = 1; ; i++) {
-                t = getToken(i);
-                switch (t.kind) {
-                    case EOF:
-                        return false;
-                    case LBRACE:
-                        if (parens == 0) {
-                            return true;
+            Token t = first = getToken(1);
+            while (true) {
+                if (openParens.isEmpty() && (t.statementEnd != null)) {
+                    end = t.statementEnd;
+                } else if (t.kind == EOF) {
+                    end = t;
+                } else if ((t.kind == LBRACE) || (t.kind == SEMICOLON) || (t.kind == RBRACE)) {
+                    if (openParens.isEmpty()) {
+                        end = t;
+                    }
+                } else if (t.kind == RPAREN) {
+                    if (openParens.isEmpty()) {
+                        end = t;
+                    } else {
+                        openParens.pop().closingParen = t;
+                    }
+                } else if ((t.image != null) && t.image.endsWith("(")) {
+                    if (t.closingParen == null) {
+                        openParens.push(t);
+                    } else {
+                        t = t.closingParen;
+                        if (t.kind == EOF) {
+                            end = t;
                         }
-                        break;
-                    case SEMICOLON:
-                    case RBRACE:
-                        if (parens == 0) {
-                            return false;
-                        }
-                        break;
-                    case RPAREN:
-                        parens--;
-                        break;
-                    default:
-                        if ((t.image != null) && t.image.endsWith("(")) {
-                            parens++;
-                        }
+                    }
                 }
+                if (end != null) {
+                    break;
+                }
+                // getToken(i) walks the token list from its start each time.
+                if (t.next == null) {
+                    t.next = token_source.getNextToken();
+                }
+                t = t.next;
             }
         } catch (TokenMgrError err) {
-            return false;
+            end = UNREADABLE;
         }
+        for (Token open : openParens) {
+            open.closingParen = end;
+        }
+        for (Token t = first; (t != null) && (t != end) && (t.statementEnd == null); t = t.next) {
+            t.statementEnd = end;
+            if (t.closingParen != null) {
+                t = t.closingParen;
+                if (t == end) {
+                    break;
+                }
+            }
+        }
+        return end.kind == LBRACE;
     }
 
     private void addNestedSelector(ArrayList<CssSelectors> context_set,
