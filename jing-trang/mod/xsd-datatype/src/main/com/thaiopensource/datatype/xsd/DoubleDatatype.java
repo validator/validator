@@ -71,6 +71,11 @@ class DoubleDatatype extends DatatypeBase implements OrderRelation {
     return ((Double)obj1).doubleValue() < ((Double)obj2).doubleValue();
   }
 
+  public int valueHashCode(Object value) {
+    // sameValue() treats 0 and -0 as the same.
+    return ((Number)value).doubleValue() == 0 ? 0 : value.hashCode();
+  }
+
   public boolean sameValue(Object value1, Object value2) {
     double d1 = ((Double)value1).doubleValue();
     double d2 = ((Double)value2).doubleValue();

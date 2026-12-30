@@ -15,11 +15,19 @@ final class PatternInterner {
   }
 
   PatternInterner(PatternInterner parent) {
+    copy(parent);
+  }
+
+  void copy(PatternInterner parent) {
     table = parent.table;
     if (table != null)
       table = (Pattern[])table.clone();
     used = parent.used;
     usedLimit = parent.usedLimit;
+  }
+
+  int size() {
+    return used;
   }
 
   Pattern intern(Pattern p) {

@@ -16,6 +16,7 @@ public class SchemaPatternBuilder extends PatternBuilder {
   }
 
   Pattern makeElement(NameClass nameClass, Pattern content, Locator loc) {
+    nameClass.accept(schemaVocabulary);
     Pattern p = new ElementPattern(nameClass, content, loc);
     return schemaInterner.intern(p);
   }
@@ -23,6 +24,7 @@ public class SchemaPatternBuilder extends PatternBuilder {
   Pattern makeAttribute(NameClass nameClass, Pattern value, Locator loc) {
     if (value == notAllowed)
       return value;
+    nameClass.accept(schemaVocabulary);
     Pattern p = new AttributePattern(nameClass, value, loc);
     return schemaInterner.intern(p);
   }
@@ -41,6 +43,7 @@ public class SchemaPatternBuilder extends PatternBuilder {
 
   Pattern makeValue(Datatype dt, Object obj) {
     noteDatatype(dt);
+    schemaVocabulary.addValue(new DatatypeValue(obj, dt));
     Pattern p = new ValuePattern(dt, obj);
     return schemaInterner.intern(p);
   }

@@ -101,7 +101,7 @@ final class PatternMemo {
   }
 
   PatternMemo startTagOpenDeriv(Name name) {
-    return startTagOpenDeriv(name, null);
+    return startTagOpenDeriv(builder.getMemoName(name), null);
   }
 
   PatternMemo startTagOpenDeriv(StartTagOpenDerivFunction f) {
@@ -125,7 +125,7 @@ final class PatternMemo {
   }
 
   PatternMemo startTagOpenRecoverDeriv(Name name) {
-    return startTagOpenRecoverDeriv(name, null);
+    return startTagOpenRecoverDeriv(builder.getMemoName(name), null);
   }
 
   PatternMemo startTagOpenRecoverDeriv(StartTagOpenRecoverDerivFunction f) {
@@ -149,7 +149,7 @@ final class PatternMemo {
   }
 
   PatternMemo startAttributeDeriv(Name name) {
-    return startAttributeDeriv(name, null);
+    return startAttributeDeriv(builder.getMemoName(name), null);
   }
 
   PatternMemo startAttributeDeriv(StartAttributeDerivFunction f) {

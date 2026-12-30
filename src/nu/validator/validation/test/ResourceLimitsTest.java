@@ -26,8 +26,10 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
+import java.lang.ref.Reference;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Random;
 
 import org.w3c.css.parser.CssFouffa;
 import org.w3c.css.parser.Errors;
@@ -49,6 +51,8 @@ public class ResourceLimitsTest {
 
     private static final int MAX_MILLIS = 10000;
 
+    private static final int MAX_MEGABYTES = 50;
+
     private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();
 
     private static int passed = 0;
@@ -67,8 +71,11 @@ public class ResourceLimitsTest {
 
     private static String check(String document, boolean xml)
             throws Exception {
-        SimpleDocumentValidator validator = new SimpleDocumentValidator(false,
-                false);
+        return check(new SimpleDocumentValidator(false, false), document, xml);
+    }
+
+    private static String check(SimpleDocumentValidator validator,
+            String document, boolean xml) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         MessageEmitterAdapter errorHandler = new MessageEmitterAdapter(null,
                 validator.getSourceCode(), false,
@@ -140,6 +147,46 @@ public class ResourceLimitsTest {
     private static ByteArrayInputStream brackets() {
         return new ByteArrayInputStream(
                 "[".repeat(100).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String attributeSets() {
+        String[] attributes = { "accesskey=a", "autofocus", "dir=ltr", "hidden",
+                "inert", "lang=en", "nonce=a", "slot=a", "tabindex=0",
+                "title=a", "contenteditable", "draggable=true",
+                "enterkeyhint=go", "inputmode=url", "popover", "onclick=a",
+                "onblur=a", "oncopy=a", "oncut=a", "onplay=a", "onload=a",
+                "onkeyup=a", "onfocus=a", "onended=a", "onclose=a" };
+        Random random = new Random(1);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 150; i++) {
+            sb.append("<input");
+            for (String attribute : attributes) {
+                if (random.nextBoolean()) {
+                    sb.append(' ').append(attribute);
+                }
+            }
+            sb.append('>');
+        }
+        return sb.toString();
+    }
+
+    private static long usedMegabytes() {
+        System.gc();
+        return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed()
+                >> 20;
+    }
+
+    private static void expectSmall(String name, String document, boolean xml,
+            String expected) throws Exception {
+        long before = usedMegabytes();
+        SimpleDocumentValidator validator = new SimpleDocumentValidator(false,
+                false);
+        String output = check(validator, document, xml);
+        long used = usedMegabytes() - before;
+        Reference.reachabilityFence(validator);
+        expect(name + ", " + used + " MB",
+                used < MAX_MEGABYTES && output.contains(expected),
+                output.substring(Math.max(0, output.length() - 500)));
     }
 
     private static String html(String head, String body) {
@@ -353,6 +400,25 @@ public class ResourceLimitsTest {
                 ">]>" + xhtml("", "<p>x</p>").replaceFirst("(?s)^.*?(?=<html)",
                         ""),
                 xml);
+        StringBuilder names = new StringBuilder();
+        StringBuilder namespaces = new StringBuilder();
+        StringBuilder values = new StringBuilder();
+        for (int i = 0; i < 5000; i++) {
+            names.append("<p a" + i + "=\"\"/><b" + i + "/>");
+            namespaces.append("<p xmlns:a=\"u:" + i + "\" a:b=\"\"/>");
+        }
+        for (int i = 0; i < 25000; i++) {
+            values.append("<input type=\"t" + i + "\"/>");
+        }
+        expectSmall("many sets of attributes", html("", attributeSets()
+                + "<input type=last>"), false, "last");
+        expectSmall("many unknown names", xhtml("", names.toString()), true,
+                "a4999");
+        expectSmall("many namespaces", xhtml("", namespaces.toString()), true,
+                "u:4999");
+        expectSmall("many unknown values", xhtml("", values.toString()), true,
+                "t24999");
+
         System.out.println();
         System.out.println(
                 "Results: " + passed + " passed, " + failed + " failed");

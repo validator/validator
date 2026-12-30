@@ -8,7 +8,7 @@ import java.util.Map;
 
 class ValueDataDerivType extends DataDerivType {
   private final Datatype dt;
-  private PatternMemo noValue;
+  private PatternMemo validValueNotInSchema;
   private Map valueTable;
 
   ValueDataDerivType(Datatype dt) {
@@ -21,13 +21,17 @@ class ValueDataDerivType extends DataDerivType {
 
   PatternMemo dataDeriv(ValidatorPatternBuilder builder, Pattern p, String str, ValidationContext vc) {
     Object value = dt.createValue(str, vc);
-    if (value == null) {
-      if (noValue == null)
-        noValue = super.dataDeriv(builder, p, str, vc);
-      return noValue;
-    }
+    // createValue() can return a value for a string that isn't valid. The result for such a string isn't memoized,
+    // since computing it also tells the validator why the string isn't valid.
+    if (value == null || !dt.isValid(str, vc))
+      return super.dataDeriv(builder, p, str, vc);
     else {
       DatatypeValue dtv = new DatatypeValue(value, dt);
+      if (!builder.isValueInSchema(dtv)) {
+        if (validValueNotInSchema == null)
+          validValueNotInSchema = super.dataDeriv(builder, p, str, vc);
+        return validValueNotInSchema;
+      }
       if (valueTable == null)
         valueTable = new HashMap();
       PatternMemo tem = (PatternMemo)valueTable.get(dtv);

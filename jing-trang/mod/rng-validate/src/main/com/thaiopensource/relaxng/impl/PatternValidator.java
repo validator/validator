@@ -389,6 +389,7 @@ public class PatternValidator extends DtdContext implements Validator, ContentHa
     }
     
     Name name = new Name(namespaceURI, localName);
+    memo = builder.limitPatterns(memo);
     if (!setMemo(memo.startTagOpenDeriv(name))) {
       PatternMemo next = memo.startTagOpenRecoverDeriv(name);
       if (!next.isNotAllowed()) {
@@ -426,6 +427,7 @@ public class PatternValidator extends DtdContext implements Validator, ContentHa
       String value = atts.getValue(i);
       datatypeErrors.clear();
 
+      memo = builder.limitPatterns(memo);
       if (!setMemo(memo.startAttributeDeriv(attName)))
         error(new ImpossibleAttributeIgnoredException(locator, name, peek(),
             attName));

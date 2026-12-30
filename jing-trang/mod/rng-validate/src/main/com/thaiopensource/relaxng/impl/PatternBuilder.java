@@ -4,17 +4,20 @@ public class PatternBuilder {
   private final EmptyPattern empty;
   protected final NotAllowedPattern notAllowed;
   protected final PatternInterner interner;
+  protected final SchemaVocabulary schemaVocabulary;
 
   public PatternBuilder() {
     empty = new EmptyPattern();
     notAllowed = new NotAllowedPattern();
     interner = new PatternInterner();
+    schemaVocabulary = new SchemaVocabulary();
   }
 
   public PatternBuilder(PatternBuilder parent) {
     empty = parent.empty;
     notAllowed = parent.notAllowed;
     interner = new PatternInterner(parent.interner);
+    schemaVocabulary = parent.schemaVocabulary;
   }
 
   Pattern makeEmpty() {

@@ -1,10 +1,19 @@
 package com.thaiopensource.relaxng.impl;
 
+import com.thaiopensource.xml.util.Name;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
 public class ValidatorPatternBuilder extends PatternBuilder {
-  private final Map patternMemoMap = new HashMap();
+  private static final int MAX_PATTERNS = 50000;
+
+  private final PatternInterner schemaInterner;
+  private Map patternMemoMap = new HashMap();
+  private int maxPatterns;
+  private final Map<String, Name> unknownNames = new HashMap<String, Name>();
   private final PatternFunction endAttributesFunction;
   private final PatternFunction ignoreMissingAttributesFunction;
   private final PatternFunction endTagDerivFunction;
@@ -53,6 +62,8 @@ public class ValidatorPatternBuilder extends PatternBuilder {
 
   public ValidatorPatternBuilder(PatternBuilder builder) {
     super(builder);
+    schemaInterner = builder.interner;
+    maxPatterns = interner.size() + MAX_PATTERNS;
     endAttributesFunction = new EndAttributesFunction(this);
     ignoreMissingAttributesFunction = new IgnoreMissingAttributesFunction(this);
     endTagDerivFunction = new EndTagDerivFunction(this);
@@ -62,6 +73,29 @@ public class ValidatorPatternBuilder extends PatternBuilder {
     dataDerivTypeFunction = new DataDerivTypeFunction(this);
   }
 
+  /**
+   * Returns one and the same name for all names that every name class in the
+   * schema treats alike. Otherwise, a document could make each PatternMemo
+   * store any number of names.
+   */
+  Name getMemoName(Name name) {
+    if (schemaVocabulary.containsName(name))
+      return name;
+    String ns = name.getNamespaceUri();
+    if (!schemaVocabulary.containsNamespaceUri(ns))
+      ns = null;
+    Name memoName = unknownNames.get(ns);
+    if (memoName == null) {
+      memoName = name;
+      unknownNames.put(ns, memoName);
+    }
+    return memoName;
+  }
+
+  boolean isValueInSchema(DatatypeValue value) {
+    return schemaVocabulary.containsValue(value);
+  }
+
   PatternMemo getPatternMemo(Pattern p) {
     PatternMemo memo = (PatternMemo)patternMemoMap.get(p);
     if (memo == null) {
@@ -69,6 +103,36 @@ public class ValidatorPatternBuilder extends PatternBuilder {
       patternMemoMap.put(p, memo);
     }
     return memo;
+  }
+
+  /**
+   * Forgets all patterns and memos other than those that the given memo needs,
+   * once there are too many. Without that, a document could create any number
+   * of them. Returns the memo to use in place of the given one.
+   */
+  PatternMemo limitPatterns(PatternMemo memo) {
+    if (interner.size() < maxPatterns && patternMemoMap.size() < maxPatterns)
+      return memo;
+    patternMemoMap = new HashMap();
+    interner.copy(schemaInterner);
+    Deque<Pattern> pending = new ArrayDeque<Pattern>();
+    pending.push(memo.getPattern());
+    while (!pending.isEmpty()) {
+      Pattern p = pending.pop();
+      int size = interner.size();
+      interner.intern(p);
+      if (interner.size() == size)
+        continue;
+      if (p instanceof BinaryPattern) {
+        pending.push(((BinaryPattern)p).getOperand1());
+        pending.push(((BinaryPattern)p).getOperand2());
+      }
+      else if (p instanceof OneOrMorePattern)
+        pending.push(((OneOrMorePattern)p).getOperand());
+    }
+    // In a deeply nested document, the needed patterns can be many.
+    maxPatterns = 2 * interner.size() + MAX_PATTERNS;
+    return getPatternMemo(memo.getPattern());
   }
 
   PatternFunction getEndAttributesFunction() {
