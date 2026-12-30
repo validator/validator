@@ -49,7 +49,8 @@ public final class InboundSizeLimitFilter implements Filter {
     }
 
     public InboundSizeLimitFilter() {
-        this(Long.MAX_VALUE);
+        this(Long.parseLong(System.getProperty(
+                "nu.validator.servlet.max-file-size", "2097152")));
     }
 
     @Override

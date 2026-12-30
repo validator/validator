@@ -30,13 +30,22 @@ import org.xml.sax.SAXParseException;
 
 public class ListErrorHandler implements ErrorHandler {
 
+    private static final int MAX_ERRORS = 10000;
+
     private boolean fatal = false;
     
     private LinkedList<String> errors = new LinkedList<>();
     
     @Override
     public void error(SAXParseException spe) throws SAXException {
-        errors.add(Integer.toString(spe.getColumnNumber()) + ": " + spe.getMessage());
+        // The HTML parser repeats unclosed formatting elements in each element
+        // that follows, with an error for each one. So this also limits the
+        // size of the tree.
+        if (errors.size() == MAX_ERRORS) {
+            throw new SAXException("Too many errors.");
+        }
+        errors.add(Integer.toString(spe.getColumnNumber()) + ": "
+                + spe.getMessage());
     }
 
     @Override

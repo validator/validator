@@ -65,9 +65,6 @@ public class Main {
 
     private static final String BIND_ADDRESS;
 
-    private static final long SIZE_LIMIT = Integer.parseInt(System.getProperty(
-            "nu.validator.servlet.max-file-size", "2097152"));
-
     private static final boolean isRunningInsideDockerContainer() {
         try (BufferedReader reader = new BufferedReader( //
                 new InputStreamReader(new FileInputStream("/proc/1/cgroup"),
@@ -180,9 +177,10 @@ public class Main {
         gzipHandler.setIncludedMethods("POST", "GET");
         gzipHandler.setInflateBufferSize(2048);
         gzipHandler.setHandler(contextHandler);
-        contextHandler.addFilter(new FilterHolder(new InboundSizeLimitFilter(
-                SIZE_LIMIT)), "/*", EnumSet.of(DispatcherType.REQUEST));
+        // This has to come before the size limit, which is for the content.
         contextHandler.addFilter(new FilterHolder(new InboundGzipFilter()),
+                "/*", EnumSet.of(DispatcherType.REQUEST));
+        contextHandler.addFilter(new FilterHolder(new InboundSizeLimitFilter()),
                 "/*", EnumSet.of(DispatcherType.REQUEST));
         contextHandler.addFilter(
                 new FilterHolder(new MultipartFormDataFilter()), "/*",

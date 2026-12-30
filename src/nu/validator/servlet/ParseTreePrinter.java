@@ -80,6 +80,14 @@ public class ParseTreePrinter {
 
     public void service() throws IOException {
         request.setCharacterEncoding("utf-8");
+        // This has to come before getParameter(), which reads such a body.
+        String requestType = request.getContentType();
+        if (requestType != null && requestType.trim().toLowerCase().startsWith(
+                "application/x-www-form-urlencoded")) {
+            response.sendError(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE,
+                    "application/x-www-form-urlencoded not supported. Please use multipart/form-data.");
+            return;
+        }
         String content = null;
         String document = scrubUrl(request.getParameter("doc"));
         document = ("".equals(document)) ? null : document;
@@ -117,12 +125,6 @@ public class ParseTreePrinter {
                 if (postContentType == null) {
                     response.sendError(HttpServletResponse.SC_BAD_REQUEST,
                             "Content-Type missing");
-                    return;
-                } else if (postContentType.trim().toLowerCase().startsWith(
-                        "application/x-www-form-urlencoded")) {
-                    response.sendError(
-                            HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE,
-                            "application/x-www-form-urlencoded not supported. Please use multipart/form-data.");
                     return;
                 }
                 long len = request.getContentLength();
