@@ -349,6 +349,8 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
             System.getProperty(
                     "nu.validator.servlet.allow-additional-request-headers"));
 
+    private static final long FILTER_SIZE_LIMIT = 64 * 1024;
+
     private static String systemFilterString = "";
 
     private final static String FILTER_FILE = System.getProperty(
@@ -886,8 +888,8 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
         if (filterUrl != null && !"".equals(filterUrl)) {
             try {
                 InputSource filterFile = //
-                        (new PrudentHttpEntityResolver(-1, true, null)) //
-                                .resolveEntity(null, filterUrl);
+                        (new PrudentHttpEntityResolver(FILTER_SIZE_LIMIT, true,
+                                null)).resolveEntity(null, filterUrl);
                 StringBuilder sb = new StringBuilder();
                 BufferedReader reader = //
                         new BufferedReader(new InputStreamReader(

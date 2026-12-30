@@ -56,7 +56,7 @@ warning messages per-request when using the checker network API or the Web-base 
 Use the `filterurl` query parameter to specify a URL for a filter file. Each line of the
 specified file contains either a regular expression or starts with `#` to indicate the line
 is a comment. Any error message or warning message that matches a regular expression in the
-file is filtered out (dropped/suppressed).
+file is filtered out (dropped/suppressed). The file can be up to 64 KB.
 
     curl -s -H 'Content-Type: text/html; charset=utf-8' \
       --data-binary @FILE.html \
