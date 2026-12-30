@@ -67,7 +67,9 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.UnsupportedCharsetException;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.Map;
 
 import nu.validator.htmlparser.common.CharacterHandler;
 import nu.validator.htmlparser.extra.NormalizationChecker;
@@ -366,6 +368,16 @@ final class XmlParser {
     private LinkedList<String> entityStack;
 
     //
+    // Number of characters in the document itself, and number of characters
+    // that its entities and default attributes expand to.
+    //
+    private long documentCount;
+
+    private long expandedCount;
+
+    private final static long MAX_EXPANDED_COUNT = 2_000_000;
+
+    //
     // PE expansion is enabled in most chunks of the DTD, not all.
     // When it's enabled, literals are treated differently.
     //
@@ -585,6 +597,15 @@ final class XmlParser {
      */
     private void fatal(String message) throws SAXException {
         handler.fatal(message);
+    }
+
+    private void countExpansion(int length) throws SAXException {
+        expandedCount += length;
+        // A longer document can have more in it that expands. In XHTML 1.0, e.g.,
+        // the default attributes of a td element are longer than its tags.
+        if (expandedCount > MAX_EXPANDED_COUNT + 4 * documentCount) {
+            fatal("Entities expand to too much text. Stopping to protect against denial of service attacks.");
+        }
     }
 
     /**
@@ -1298,23 +1319,19 @@ final class XmlParser {
         }
 
         // Supply any defaulted attributes.
-        Iterator<String> atts = declaredAttributes(element);
-        if (atts != null) {
-            String aname;
-            loop: while (atts.hasNext()) {
-                aname = atts.next();
+        if (element != null) {
+            loop: for (Map.Entry<String, String> attribute
+                    : element.defaultAttributes.entrySet()) {
+                String aname = attribute.getKey();
+                String value = attribute.getValue();
                 // See if it was specified.
                 for (int i = 0; i < tagAttributePos; i++) {
                     if (tagAttributes[i] == aname) {
                         continue loop;
                     }
                 }
-                // ... or has a default
-                String value = getAttributeDefaultValue(gi, aname);
-
-                if (value == null) {
-                    continue;
-                }
+                // As long as if it were written in the tag, as: name="value"
+                countExpansion(aname.length() + value.length() + 4);
                 handler.attribute(aname, value, false);
             }
         }
@@ -3424,6 +3441,9 @@ final class XmlParser {
 
             // save; but don't overwrite any existing <!ELEMENT ...>
             setElement(elName, CONTENT_UNDECLARED, null, attlist);
+            if (value != null) {
+                elementInfo.get(elName).defaultAttributes.put(name, value);
+            }
         }
     }
 
@@ -4151,6 +4171,9 @@ final class XmlParser {
      */
     private void pushCharArray(String ename, char[] ch, int start, int length)
             throws SAXException {
+        if (ename != null) {
+            countExpansion(length);
+        }
         // Push the existing status
         pushInput(ename);
         if ((ename != null) && doReport) {
@@ -4498,6 +4521,14 @@ final class XmlParser {
                     + characterEncoding + ".");
             return; // never happens
         }
+        // Anything below the current input on the stack means that this is an external entity.
+        if (count > 0) {
+            if (inputStack.isEmpty()) {
+                documentCount += count;
+            } else {
+                countExpansion(count);
+            }
+        }
         if ((characterHandler != null) && (count > 0)) {
             characterHandler.characters(readBuffer, readBufferPos, count);
         }
@@ -4622,6 +4653,8 @@ final class XmlParser {
         sourceType = INPUT_NONE;
         inputStack = new LinkedList<>();
         entityStack = new LinkedList<>();
+        documentCount = 0;
+        expandedCount = 0;
         tagAttributePos = 0;
         tagAttributes = new String[100];
         //rawReadBuffer = new byte[READ_BUFFER_MAX];
@@ -4705,6 +4738,8 @@ final class XmlParser {
         String contentModel;
 
         HashMap<String, AttributeDecl> attributes;
+
+        final Map<String, String> defaultAttributes = new LinkedHashMap<>();
 
     }
 

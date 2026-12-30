@@ -1,0 +1,167 @@
+/*
+ * Copyright (c) 2026 Mozilla Foundation
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a
+ * copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ * THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ * DEALINGS IN THE SOFTWARE.
+ */
+
+package nu.validator.validation.test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
+import java.nio.charset.StandardCharsets;
+
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+
+import nu.validator.messages.GnuMessageEmitter;
+import nu.validator.messages.MessageEmitterAdapter;
+import nu.validator.servlet.imagereview.ImageCollector;
+import nu.validator.validation.SimpleDocumentValidator;
+import nu.validator.xml.SystemErrErrorHandler;
+
+/**
+ * Tests that small hostile documents don't use much time or memory.
+ */
+public class ResourceLimitsTest {
+
+    private static final int MAX_MILLIS = 10000;
+
+    private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();
+
+    private static int passed = 0;
+
+    private static int failed = 0;
+
+    private static void expect(String name, boolean ok, String detail) {
+        if (ok) {
+            passed++;
+            System.out.println("PASS: " + name);
+        } else {
+            failed++;
+            System.out.println("FAIL: " + name + " (" + detail + ")");
+        }
+    }
+
+    private static String check(String document, boolean xml)
+            throws Exception {
+        SimpleDocumentValidator validator = new SimpleDocumentValidator(false,
+                false);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        MessageEmitterAdapter errorHandler = new MessageEmitterAdapter(null,
+                validator.getSourceCode(), false,
+                new ImageCollector(validator.getSourceCode()), 0, true,
+                new GnuMessageEmitter(out, false));
+        errorHandler.setHtml(!xml);
+        errorHandler.start(null);
+        validator.setUpMainSchema("http://s.validator.nu/html5-all.rnc",
+                new SystemErrErrorHandler());
+        validator.setUpValidatorAndParsers(errorHandler, false, false);
+        InputSource source = new InputSource(new ByteArrayInputStream(
+                document.getBytes(StandardCharsets.UTF_8)));
+        try {
+            if (xml) {
+                validator.checkXmlInputSource(source);
+            } else {
+                validator.checkHtmlInputSource(source);
+            }
+        } catch (SAXException e) {
+            // A fatal error, which is in the output too
+        }
+        errorHandler.end("", "", "");
+        return out.toString("UTF-8");
+    }
+
+    private static void expectFast(String name, String document, boolean xml,
+            String expected) throws Exception {
+        // CPU time, so that a busy machine doesn't fail the test
+        long start = THREADS.getCurrentThreadCpuTime();
+        String output = check(document, xml);
+        long millis = (THREADS.getCurrentThreadCpuTime() - start) / 1000000;
+        expect(name + ", " + millis + " ms",
+                millis < MAX_MILLIS && output.contains(expected),
+                output.substring(0, Math.min(500, output.length())));
+    }
+
+    private static String html(String head, String body) {
+        return "<!DOCTYPE html><html lang=\"en\"><head><title>t</title>" + head
+                + "</head><body>" + body + "</body></html>";
+    }
+
+    private static String xhtml(String dtd, String body) {
+        return "<!DOCTYPE html [" + dtd
+                + "]><html xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"en\">"
+                + "<head><title>t</title></head><body>" + body
+                + "</body></html>";
+    }
+
+    private static String nestedEntities(int depth) {
+        StringBuilder sb = new StringBuilder("<!ENTITY a0 \"aaaaaaaaaa\">");
+        for (int i = 1; i <= depth; i++) {
+            sb.append("<!ENTITY a" + i + " \"" + ("&a" + (i - 1) + ";").repeat(10)
+                    + "\">");
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) throws Exception {
+        String limit = "Entities expand to too much text.";
+        expectFast("nested entities in an attribute",
+                xhtml(nestedEntities(10), "<p title=\"&a10;\">x</p>"), true,
+                limit);
+        expectFast("nested entities in text",
+                xhtml(nestedEntities(10), "<p>&a10;</p>"), true, limit);
+        expectFast("one long entity",
+                xhtml("<!ENTITY a \"" + "a".repeat(100000) + "\">",
+                        "<p>" + "&a;".repeat(100000) + "</p>"),
+                true, limit);
+        expectFast("one long default attribute value",
+                xhtml("<!ATTLIST br title CDATA \"" + "a".repeat(100000)
+                        + "\">", "<p>" + "<br/>".repeat(100000) + "</p>"),
+                true, limit);
+        StringBuilder defaults = new StringBuilder("<!ATTLIST i ");
+        for (int i = 0; i < 1000; i++) {
+            defaults.append("data-a" + i + " CDATA \"\" ");
+        }
+        expectFast("many empty default attribute values",
+                xhtml(defaults + ">", "<p>" + "<i/>".repeat(10000) + "</p>"),
+                true, limit);
+        StringBuilder implied = new StringBuilder("<!ATTLIST i ");
+        for (int i = 0; i < 20000; i++) {
+            implied.append("data-a" + i + " CDATA #IMPLIED ");
+        }
+        expectFast("many attributes without default values",
+                xhtml(implied + ">", "<p>" + "<i/>".repeat(50000) + "</p>"),
+                true, "");
+        String overridden = check(xhtml("<!ATTLIST i title CDATA \""
+                + "a".repeat(10000) + "\">", "<p>"
+                        + "<i title=\"\"/>".repeat(300) + "</p>"), true);
+        expect("default attribute values that aren't used",
+                !overridden.contains(limit), overridden);
+        String few = check(xhtml(nestedEntities(3), "<p>&a3;</p>").replace(
+                " lang=", " xml:lang="), true);
+        expect("few entities", few.isEmpty(), few);
+
+        System.out.println();
+        System.out.println(
+                "Results: " + passed + " passed, " + failed + " failed");
+        System.exit(failed > 0 ? 1 : 0);
+    }
+}
