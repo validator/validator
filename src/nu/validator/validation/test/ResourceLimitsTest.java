@@ -174,6 +174,23 @@ public class ResourceLimitsTest {
         return sb.toString();
     }
 
+    // Both items at each level refer to both items at the next.
+    private static String itemGraph(int levels) {
+        StringBuilder sb = new StringBuilder(
+                "<div itemscope itemref=\"a0 b0\"></div>");
+        for (int i = 0; i < levels; i++) {
+            for (String name : new String[] { "a", "b" }) {
+                sb.append("<div itemprop=\"p\" itemscope id=\"" + name + i
+                        + "\"" + (i + 1 < levels ? " itemref=\"a" + (i + 1)
+                                + " b" + (i + 1) + "\"" : "")
+                        + "></div>");
+            }
+        }
+        // An item that has two references to the same element
+        return sb + "<div itemscope itemref=\"c c\"></div>"
+                + "<p id=\"c\" itemprop=\"p\">x</p>";
+    }
+
     private static long usedMegabytes() {
         System.gc();
         return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed()
@@ -357,6 +374,8 @@ public class ResourceLimitsTest {
                 stored.split("Parse Error").length - 1 == Errors.MAX_ERRORS
                         && stored.contains("Too many errors."),
                 stored.substring(Math.max(0, stored.length() - 500)));
+        expectFast("items that many paths lead to", html("", itemGraph(40)),
+                false, "redundant references");
         String many = " ".repeat(50000);
         expectFast("spaces in a MathML length",
                 html("", math("<mspace width=\"" + many + "!\"/>")), false,
@@ -370,6 +389,15 @@ public class ResourceLimitsTest {
                         + "7".repeat(1000000)
                         + "\"><mn>1</mn></msrow></mstack>")),
                 false, "position");
+        StringBuilder chain = new StringBuilder(
+                "<div itemscope itemref=a0></div>");
+        for (int i = 0; i < 35000; i++) {
+            chain.append("<div itemprop=p itemscope id=a" + i + " itemref=a"
+                    + (i + 1) + "></div>");
+        }
+        expectFast("long chain of microdata items", html("", chain.toString()),
+                false, "a35000");
+
         for (String rule : new String[] { ".a\\( {color:red}",
                 "a{color:red;width:calc(1px + (2px))}" }) {
             String output = check("<!DOCTYPE html><html lang=en><title>x</title>"

@@ -139,6 +139,10 @@ public class MicrodataChecker extends Checker {
     // property elements (itemprop)
     private Set<Element> properties;
 
+    // items that are properties of other items, and had their own properties
+    // checked, which any number of paths can lead to
+    private Set<Element> checkedSubItems;
+
     // mapping from id to Element (like getElementById)
     private Map<String, Element> idmap;
 
@@ -154,6 +158,7 @@ public class MicrodataChecker extends Checker {
         counter = 0;
         items = new LinkedList<>();
         properties = new LinkedHashSet<>();
+        checkedSubItems = new HashSet<>();
         idmap = new HashMap<>();
     }
 
@@ -232,7 +237,7 @@ public class MicrodataChecker extends Checker {
     public void endDocument() throws SAXException {
         // check all top-level items
         for (Element item : items) {
-            checkItem(item, new ArrayDeque<Element>());
+            checkItem(item);
         }
 
         // emit errors for unreferenced properties
@@ -251,19 +256,32 @@ public class MicrodataChecker extends Checker {
      *
      * http://www.whatwg.org/specs/web-apps/current-work/multipage/microdata.html#the-properties-of-an-item
      */
-    private void checkItem(Element root, Deque<Element> parents)
-            throws SAXException {
-        Deque<Element> pending = new ArrayDeque<>();
-        Set<Element> memory = new HashSet<>();
-        memory.add(root);
+    private static final class ItemCheck {
+
+        final Element item;
+
+        final Deque<Element> pending = new ArrayDeque<>();
+
+        final Set<Element> memory = new HashSet<>();
+
+        boolean isRedundant = false;
+
+        ItemCheck(Element item) {
+            this.item = item;
+            memory.add(item);
+        }
+    }
+
+    private ItemCheck startItemCheck(Element root) throws SAXException {
+        ItemCheck check = new ItemCheck(root);
         for (Element child : root.children) {
-            pending.push(child);
+            check.pending.push(child);
         }
         if (root.itemRef != null) {
             for (String id : root.itemRef) {
                 Element refElm = idmap.get(id);
                 if (refElm != null) {
-                    pending.push(refElm);
+                    check.pending.push(refElm);
                 } else {
                     err("The “itemref” attribute referenced “"
                             + id
@@ -273,37 +291,51 @@ public class MicrodataChecker extends Checker {
                 }
             }
         }
-        boolean memoryError = false;
-        while (pending.size() > 0) {
-            Element current = pending.pop();
-            if (memory.contains(current)) {
-                memoryError = true;
+        return check;
+    }
+
+    private void checkItem(Element root) throws SAXException {
+        // the item being checked, and the items that it's a property of
+        Deque<ItemCheck> checks = new ArrayDeque<>();
+        Set<Element> parents = new HashSet<>();
+        checks.push(startItemCheck(root));
+        while (!checks.isEmpty()) {
+            ItemCheck check = checks.peek();
+            if (check.pending.isEmpty()) {
+                if (check.isRedundant) {
+                    err("The “itemref” attribute contained redundant references.",
+                            check.item.locator);
+                }
+                checks.pop();
+                if (!checks.isEmpty()) {
+                    parents.remove(checks.peek().item);
+                    checkedSubItems.add(check.item);
+                }
                 continue;
             }
-            memory.add(current);
+            Element current = check.pending.pop();
+            if (!check.memory.add(current)) {
+                check.isRedundant = true;
+                continue;
+            }
             if (!current.itemScope) {
                 for (Element child : current.children) {
-                    pending.push(child);
+                    check.pending.push(child);
                 }
             }
             if (current.itemProp != null) {
                 properties.remove(current);
                 if (current.itemScope) {
-                    if (!parents.contains(current)) {
-                        parents.push(root);
-                        checkItem(current, parents);
-                        parents.pop();
-                    } else {
+                    if (parents.contains(current)) {
                         err("The “itemref” attribute created a"
                             + " circular reference with another item.",
                                 current.locator);
+                    } else if (!checkedSubItems.contains(current)) {
+                        parents.add(check.item);
+                        checks.push(startItemCheck(current));
                     }
                 }
             }
-        }
-        if (memoryError) {
-            err("The “itemref” attribute contained redundant references.",
-                    root.locator);
         }
     }
 
