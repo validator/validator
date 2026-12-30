@@ -33,6 +33,8 @@ public final class JsonText {
 
     private static final int MAX_NESTING = 500;
 
+    private static final int MAX_NUMBER_LENGTH = 1000;
+
     /**
      * The text wasn't read, but it can still be valid JSON.
      */
@@ -49,8 +51,9 @@ public final class JsonText {
     }
 
     /**
-     * Creates a reader for JSON text that's not nested too deeply. The reader is
-     * recursive.
+     * Creates a reader for JSON text that's not nested too deeply, and has no
+     * very long numbers. The reader is recursive, and the time that it takes to
+     * read a number grows with the square of its length.
      */
     public static JsonReader createReader(String text) {
         int nesting = 0;
@@ -64,6 +67,12 @@ public final class JsonText {
                     case END_ARRAY:
                     case END_OBJECT:
                         nesting--;
+                        break;
+                    case VALUE_NUMBER:
+                        if (parser.getString().length() > MAX_NUMBER_LENGTH) {
+                            throw new LimitException("It has a number of more than "
+                                    + MAX_NUMBER_LENGTH + " characters.");
+                        }
                         break;
                     default:
                         break;

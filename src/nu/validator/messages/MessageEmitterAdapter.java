@@ -85,7 +85,6 @@ import nu.validator.vendor.thaiopensource.xml.util.Name;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.ibm.icu.text.Normalizer;
 
 @SuppressWarnings("unchecked")
 public class MessageEmitterAdapter implements InfoAwareErrorHandler {
@@ -477,7 +476,7 @@ public class MessageEmitterAdapter implements InfoAwareErrorHandler {
         if (NormalizationChecker.startsWithComposingChar(s)) {
             s = " " + s;
         }
-        return Normalizer.normalize(s, Normalizer.NFC, 0);
+        return NormalizationChecker.normalize(s);
     }
 
     private StringBuilder zapLf(StringBuilder builder) {

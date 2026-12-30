@@ -120,6 +120,17 @@ public final class NormalizationChecker implements CharacterHandler {
         return COMPOSING_CHARACTERS.contains(c);
     }
 
+    // The time that Normalizer.isNormalized() takes grows with the square of the
+    // number of combining characters that are out of order. But for those,
+    // quickCheck() returns NO.
+    @SuppressWarnings("deprecation")
+    private static boolean isNormalized(String text) {
+        Normalizer.QuickCheckResult result = Normalizer.quickCheck(text,
+                Normalizer.NFC, 0);
+        return result == Normalizer.YES || (result == Normalizer.MAYBE
+                && Normalizer.isNormalized(text, Normalizer.NFC, 0));
+    }
+
     /**
      * Constructor with mode selection.
      * 
@@ -187,7 +198,7 @@ public final class NormalizationChecker implements CharacterHandler {
             if (i == stop) {
                 return;
             } else {
-                if (!Normalizer.isNormalized(buf, 0, pos, Normalizer.NFC, 0)) {
+                if (!isNormalized(new String(buf, 0, pos))) {
                     errAboutTextRun();
                 }
                 pos = 0;
@@ -200,7 +211,7 @@ public final class NormalizationChecker implements CharacterHandler {
                 i--;
             }
             if (i > start) {
-                if (!Normalizer.isNormalized(ch, start, i, Normalizer.NFC, 0)) {
+                if (!isNormalized(new String(ch, start, i - start))) {
                     errAboutTextRun();
                 }
             }
@@ -249,7 +260,7 @@ public final class NormalizationChecker implements CharacterHandler {
      */
     public void end() throws SAXException {
         if (!alreadyComplainedAboutThisRun
-                && !Normalizer.isNormalized(buf, 0, pos, Normalizer.NFC, 0)) {
+                && !isNormalized(new String(buf, 0, pos))) {
             errAboutTextRun();
         }
         if (bufHolder != null) {

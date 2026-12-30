@@ -66,10 +66,12 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.UnsupportedCharsetException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.Set;
 
 import nu.validator.htmlparser.common.CharacterHandler;
 import nu.validator.htmlparser.extra.NormalizationChecker;
@@ -423,9 +425,7 @@ final class XmlParser {
     //
     // Hash table of attributes found in current start tag.
     //
-    private String[] tagAttributes;
-
-    private int tagAttributePos;
+    private Set<String> tagAttributes;
 
     //
     // Utility flag: are we in CDATA? If so, whitespace isn't ignorable.
@@ -1269,9 +1269,7 @@ final class XmlParser {
         String oldElement = currentElement;
         ElementDecl element;
 
-        // This is the (global) counter for the
-        // array of specified attributes.
-        tagAttributePos = 0;
+        tagAttributes = new HashSet<>();
 
         // Read the element type name.
         gi = readNmtoken(true);
@@ -1339,15 +1337,13 @@ final class XmlParser {
 
         // Supply any defaulted attributes.
         if (element != null) {
-            loop: for (Map.Entry<String, String> attribute
+            for (Map.Entry<String, String> attribute
                     : element.defaultAttributes.entrySet()) {
                 String aname = attribute.getKey();
                 String value = attribute.getValue();
                 // See if it was specified.
-                for (int i = 0; i < tagAttributePos; i++) {
-                    if (tagAttributes[i] == aname) {
-                        continue loop;
-                    }
+                if (tagAttributes.contains(aname)) {
+                    continue;
                 }
                 // As long as if it were written in the tag, as: name="value"
                 countExpansion(aname.length() + value.length() + 4);
@@ -1418,25 +1414,14 @@ final class XmlParser {
         }
 
         // WFC: no duplicate attributes
-        for (int i = 0; i < tagAttributePos; i++) {
-            if (aname.equals(tagAttributes[i])) {
-                fatal("duplicate attribute", aname, null);
-            }
+        if (!tagAttributes.add(aname)) {
+            fatal("duplicate attribute", aname, null);
         }
 
         // Inform the handler about the
         // attribute.
         handler.attribute(aname, value, true);
         dataBufferPos = 0;
-
-        // Note that the attribute has been
-        // specified.
-        if (tagAttributePos == tagAttributes.length) {
-            String newAttrib[] = new String[tagAttributes.length * 2];
-            System.arraycopy(tagAttributes, 0, newAttrib, 0, tagAttributePos);
-            tagAttributes = newAttrib;
-        }
-        tagAttributes[tagAttributePos++] = aname;
     }
 
     /**
@@ -4681,8 +4666,7 @@ final class XmlParser {
         documentCount = 0;
         expandedCount = 0;
         nesting = 0;
-        tagAttributePos = 0;
-        tagAttributes = new String[100];
+        tagAttributes = new HashSet<>();
         //rawReadBuffer = new byte[READ_BUFFER_MAX];
         readBufferOverflow = -1;
 

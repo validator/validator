@@ -36,8 +36,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -97,24 +99,15 @@ public final class MultipartFormDataFilter implements Filter {
         return builder.toString();
     }
 
-    private static void putParam(Map<String, String[]> params, String key,
+    private static void putParam(Map<String, Set<String>> params, String key,
             String value) {
-        String[] oldVal = params.get(key);
-        if (oldVal == null) {
-            String[] arr = new String[1];
-            arr[0] = value;
-            params.put(key, arr);
-        } else {
-            for (String string : oldVal) {
-                if (string.equals(value)) {
-                    return;
-                }
-            }
-            String[] arr = new String[oldVal.length + 1];
-            System.arraycopy(oldVal, 0, arr, 0, oldVal.length);
-            arr[oldVal.length] = value;
-            params.put(key, arr);
-        }
+        params.computeIfAbsent(key, k -> new LinkedHashSet<>()).add(value);
+    }
+
+    private static String firstParam(Map<String, Set<String>> params,
+            String key) {
+        Set<String> values = params.get(key);
+        return values == null ? null : values.iterator().next();
     }
 
     @Override
@@ -130,7 +123,7 @@ public final class MultipartFormDataFilter implements Filter {
             try {
                 boolean utf8 = false;
                 String contentType = null;
-                Map<String, String[]> params = new HashMap<>();
+                Map<String, Set<String>> params = new HashMap<>();
                 InputStream fileStream = null;
                 JakartaServletFileUpload upload = new JakartaServletFileUpload();
                 FileItemInputIterator iter = upload.getItemIterator(request);
@@ -141,14 +134,13 @@ public final class MultipartFormDataFilter implements Filter {
                         if ("content".equals(fieldName)
                                 || "fragment".equals(fieldName)) {
                             utf8 = true;
-                            String[] parser = params.get("parser");
-                            if (parser != null && parser[0].startsWith("xml")) {
+                            String parser = firstParam(params, "parser");
+                            if (parser != null && parser.startsWith("xml")) {
                                 contentType = "application/xml";
                             } else {
                                 contentType = "text/html";
                             }
-                            String[] css = params.get("css");
-                            if (css != null && "yes".equals(css[0])) {
+                            if ("yes".equals(firstParam(params, "css"))) {
                                 contentType = "text/css";
                             }
                             request.setAttribute("nu.validator.servlet.MultipartFormDataFilter.type", "textarea");
@@ -187,7 +179,10 @@ public final class MultipartFormDataFilter implements Filter {
                 if (contentType == null) {
                     contentType = "text/html";
                 }
-                chain.doFilter(new RequestWrapper(request, params, contentType,
+                Map<String, String[]> paramArrays = new HashMap<>();
+                params.forEach((key, values) -> paramArrays.put(key,
+                        values.toArray(new String[0])));
+                chain.doFilter(new RequestWrapper(request, paramArrays, contentType,
                         utf8, fileStream), response);
             } catch (CharacterCodingException | FileUploadException e) {
                 response.sendError(415, e.getMessage());

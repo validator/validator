@@ -34,10 +34,14 @@ import static nu.validator.checker.bodystyle.CssTokenizer.RIGHT_PAREN;
 import static nu.validator.checker.bodystyle.CssTokenizer.SEMICOLON;
 import static nu.validator.checker.bodystyle.CssTokenizer.WHITESPACE;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 
 import org.xml.sax.Attributes;
 
@@ -264,8 +268,7 @@ public final class BodyStyleTracker {
         styleText = null;
         List<Token> tokens = CssTokenizer.tokenize(css);
         List<Problem> problems = new ArrayList<>();
-        checkBlock(css, tokens, afterLeadingCharset(tokens),
-                tokens.size(), problems);
+        checkRules(css, tokens, afterLeadingCharset(tokens), problems);
         return problems;
     }
 
@@ -299,14 +302,25 @@ public final class BodyStyleTracker {
     }
 
     /**
-     * Checks the rules between from and to: the top level of the style
-     * sheet, or the block of a group rule that's not in an "@scope" rule
-     * without a scope start.
+     * Checks the rules at the top level of the style sheet, starting at from,
+     * and the rules in the block of each group rule that's not in an "@scope"
+     * rule without a scope start.
      */
-    private static void checkBlock(String css, List<Token> tokens, int from,
-            int to, List<Problem> problems) {
+    private static void checkRules(String css, List<Token> tokens, int from,
+            List<Problem> problems) {
+        int[] closes = findCloses(tokens);
+        int[] lineStarts = findLineStarts(css);
+        // For each open group rule, where the block around it ends, and the
+        // index of the token after the group rule
+        Deque<int[]> outer = new ArrayDeque<>();
+        int to = tokens.size();
         int i = from;
-        while (i < to) {
+        while (i < to || !outer.isEmpty()) {
+            if (i >= to) {
+                to = outer.peek()[0];
+                i = outer.pop()[1];
+                continue;
+            }
             Token token = tokens.get(i);
             int type = token.type;
             if (type == WHITESPACE || type == SEMICOLON
@@ -318,19 +332,19 @@ public final class BodyStyleTracker {
             int stop = scan(tokens, type == AT_KEYWORD ? i + 1 : i, to);
             boolean hasBlock = stop < to
                     && tokens.get(stop).type == LEFT_BRACE;
-            int next = hasBlock ? findClose(tokens, stop, to) + 1 : stop + 1;
+            int next = (hasBlock ? Math.min(closes[stop], to - 1) : stop) + 1;
             if (type != AT_KEYWORD) {
                 // A style rule; without a block, or without a prelude (so
                 // without a selector list), it's just junk that the CSS
                 // parser reports.
                 if (hasBlock && stop > i) {
-                    problems.add(problem(css, Problem.Kind.STYLE_RULE,
+                    problems.add(problem(css, lineStarts, Problem.Kind.STYLE_RULE,
                             token.start, lastNonWhitespace(tokens, i, stop)));
                 }
             } else {
                 String name = token.value.toLowerCase(Locale.ROOT);
                 if ("import".equals(name)) {
-                    problems.add(problem(css, Problem.Kind.AT_RULE,
+                    problems.add(problem(css, lineStarts, Problem.Kind.AT_RULE,
                             token.start, token.end));
                 } else if (!hasBlock) {
                     // "@namespace", "@layer" statements, "@custom-media",
@@ -342,14 +356,16 @@ public final class BodyStyleTracker {
                         open++;
                     }
                     if (open < stop && tokens.get(open).type == LEFT_PAREN) {
-                        int close = Math.min(findClose(tokens, open, stop),
-                                stop - 1);
-                        problems.add(problem(css, Problem.Kind.SCOPE_START,
+                        int close = Math.min(closes[open], stop - 1);
+                        problems.add(problem(css, lineStarts, Problem.Kind.SCOPE_START,
                                 tokens.get(open).start,
                                 tokens.get(close).end));
                     }
                 } else if (isOneOf(name, GROUPING_RULES)) {
-                    checkBlock(css, tokens, stop + 1, next - 1, problems);
+                    outer.push(new int[] { to, next });
+                    to = next - 1;
+                    i = stop + 1;
+                    continue;
                 }
                 // Any other at-rule with a block is allowed, and its block
                 // isn't checked: "@mixin" and "@supports-condition" are
@@ -394,25 +410,25 @@ public final class BodyStyleTracker {
     }
 
     /**
-     * Returns the index of the token that closes the block or parenthesized
-     * group opened at open — or to - 1, if it's never closed.
+     * Returns, for each token that opens a block or parenthesized group, the
+     * index of the token that closes it — or the number of tokens, if it's
+     * never closed.
      */
-    private static int findClose(List<Token> tokens, int open, int to) {
-        int depth = 0;
-        for (int i = open; i < to; i++) {
+    private static int[] findCloses(List<Token> tokens) {
+        int[] closes = new int[tokens.size()];
+        Deque<Integer> open = new ArrayDeque<>();
+        for (int i = 0; i < closes.length; i++) {
             int type = tokens.get(i).type;
             if (type == LEFT_BRACE || type == LEFT_BRACKET
                     || type == LEFT_PAREN || type == FUNCTION) {
-                depth++;
-            } else if (type == RIGHT_BRACE || type == RIGHT_BRACKET
-                    || type == RIGHT_PAREN) {
-                depth--;
-                if (depth == 0) {
-                    return i;
-                }
+                closes[i] = closes.length;
+                open.push(i);
+            } else if ((type == RIGHT_BRACE || type == RIGHT_BRACKET
+                    || type == RIGHT_PAREN) && !open.isEmpty()) {
+                closes[open.pop()] = i;
             }
         }
-        return to - 1;
+        return closes;
     }
 
     /**
@@ -428,23 +444,24 @@ public final class BodyStyleTracker {
         return tokens.get(last).end;
     }
 
-    private static Problem problem(String css, Problem.Kind kind, int start,
-            int end) {
-        int[] from = lineAndColumn(css, start);
-        int[] to = lineAndColumn(css, end - 1);
+    private static Problem problem(String css, int[] lineStarts,
+            Problem.Kind kind, int start, int end) {
+        int line = lineAt(lineStarts, start);
+        int endLine = lineAt(lineStarts, end - 1);
         String text = css.substring(start, end).replaceAll("\\s+", " ");
-        return new Problem(kind, text, from[0], from[1], to[0], to[1]);
+        return new Problem(kind, text, line,
+                start - lineStarts[line - 1] + 1, endLine,
+                end - lineStarts[endLine - 1]);
     }
 
-    private static int[] lineAndColumn(String css, int offset) {
-        int line = 1;
-        int lineStart = 0;
-        for (int i = 0; i < offset; i++) {
-            if (css.charAt(i) == '\n') {
-                line++;
-                lineStart = i + 1;
-            }
-        }
-        return new int[] { line, offset - lineStart + 1 };
+    private static int[] findLineStarts(String css) {
+        return IntStream.concat(IntStream.of(0),
+                IntStream.range(0, css.length()).filter(
+                        i -> css.charAt(i) == '\n').map(i -> i + 1)).toArray();
+    }
+
+    private static int lineAt(int[] lineStarts, int offset) {
+        int i = Arrays.binarySearch(lineStarts, offset);
+        return i >= 0 ? i + 1 : -i - 1;
     }
 }

@@ -56,6 +56,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import nu.validator.checker.NormalizationChecker;
 import nu.validator.checker.LanguageDetectingChecker;
 import nu.validator.checker.XmlPiChecker;
 import nu.validator.checker.jing.CheckerSchema;
@@ -141,7 +142,6 @@ import nu.validator.vendor.thaiopensource.validate.rng.CompactSchemaReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.ibm.icu.text.Normalizer;
 
 /**
  * @version $Id: VerifierServletTransaction.java,v 1.10 2005/07/24 07:32:48
@@ -665,10 +665,9 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
         }
     }
 
-    @SuppressWarnings("deprecation")
     protected static String scrub(CharSequence s) {
-        return Normalizer.normalize(
-                CharacterUtil.prudentlyScrubCharacterData(s), Normalizer.NFC);
+        return NormalizationChecker.normalize(
+                CharacterUtil.prudentlyScrubCharacterData(s).toString());
     }
 
     private static boolean isDataAttributeDroppingSchema(String key) {

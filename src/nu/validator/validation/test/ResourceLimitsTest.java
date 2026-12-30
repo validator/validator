@@ -374,8 +374,23 @@ public class ResourceLimitsTest {
                 stored.split("Parse Error").length - 1 == Errors.MAX_ERRORS
                         && stored.contains("Too many errors."),
                 stored.substring(Math.max(0, stored.length() - 500)));
+        StringBuilder srcset = new StringBuilder();
+        for (int i = 1; i <= 150000; i++) {
+            srcset.append("a " + i + "w,");
+        }
+        expectFast("srcset with many widths",
+                html("", "<p><img alt=\"\" src=\"a\" sizes=\"1px\" srcset=\""
+                        + srcset + "b 1w\"></p>"),
+                false, "Width for image");
         expectFast("items that many paths lead to", html("", itemGraph(40)),
                 false, "redundant references");
+        expectFast("many rules in a style element in body",
+                html("", "<style>" + "a{}\n".repeat(100000) + "</style>"),
+                false, ":100000.");
+        expectFast("nested group rules in a style element in body",
+                html("", "<style>" + "@media all{".repeat(50000)
+                        + "a{}</style>"),
+                false, "Nested too deeply");
         String many = " ".repeat(50000);
         expectFast("spaces in a MathML length",
                 html("", math("<mspace width=\"" + many + "!\"/>")), false,
@@ -389,6 +404,25 @@ public class ResourceLimitsTest {
                         + "7".repeat(1000000)
                         + "\"><mn>1</mn></msrow></mstack>")),
                 false, "position");
+        String marks = "x" + "\u0301\u0323".repeat(200000);
+        String form = "Normalization Form C";
+        expectFast("combining characters in text",
+                html("", "<p>" + marks + "</p>"), false, form);
+        expectFast("combining characters in an attribute",
+                html("", "<p title=\"" + marks + "\">x</p>"), false, form);
+        expectFast("combining characters in a processing instruction",
+                xhtml("", "<p>x<?a " + marks + "?></p>"), true, form);
+        expectFast("number with many digits in JSON",
+                "<!DOCTYPE html><html lang=en><title>x</title>"
+                        + "<script type=importmap>{\"a\":" + "9".repeat(1500000)
+                        + "}</script>",
+                false, "a number of more than 1000 characters");
+        StringBuilder attributeList = new StringBuilder("<!ENTITY e \"<p");
+        for (int i = 0; i < 100000; i++) {
+            attributeList.append(" a").append(i).append("=''");
+        }
+        expectFast("element with many attributes in an entity",
+                xhtml(attributeList + "/>\">", "&e;"), true, "a99999");
         StringBuilder chain = new StringBuilder(
                 "<div itemscope itemref=a0></div>");
         for (int i = 0; i < 35000; i++) {
@@ -445,6 +479,9 @@ public class ResourceLimitsTest {
                 ">]>" + xhtml("", "<p>x</p>").replaceFirst("(?s)^.*?(?=<html)",
                         ""),
                 xml);
+        expectFast("long host", html("", "<p><a href=\"http://"
+                + "\u00e9.".repeat(300000) + "\">x</a></p>"), false,
+                "too long");
         StringBuilder names = new StringBuilder();
         StringBuilder namespaces = new StringBuilder();
         StringBuilder values = new StringBuilder();

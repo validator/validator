@@ -39,6 +39,12 @@ public class Domain extends Host {
         this.unicode = unicode;
     }
 
+    /**
+     * The length of the longest input to parse. That's far more than the 253 characters that DNS allows, since the
+     * input can be percent-encoded. The time that parsing takes grows with the square of the length.
+     */
+    private static final int MAX_LENGTH = 10000;
+
     public static Domain parseDomain(final String input) throws GalimatiasParseException {
         return parseDomain(input, false);
     }
@@ -57,6 +63,9 @@ public class Domain extends Host {
         }
         if (input.isEmpty()) {
             throw new GalimatiasParseException("input is empty");
+        }
+        if (input.length() > MAX_LENGTH) {
+            throw new GalimatiasParseException("Domain is too long");
         }
 
         final ErrorHandler errorHandler = settings.errorHandler();

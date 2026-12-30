@@ -24,7 +24,9 @@ package nu.validator.datatype;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
@@ -32,6 +34,33 @@ public class ImageCandidateStrings extends AbstractDatatype {
 
     private static enum State {
         SPLITTING_LOOP, URL, COLLECTING_DESCRIPTOR_TOKENS, IN_PARENS, AFTER_TOKEN
+    }
+
+    /**
+     * A list that finds an item without going through all the others. Items
+     * can only be added at its end.
+     */
+    private static final class IndexedList<T> extends ArrayList<T> {
+
+        private static final long serialVersionUID = 1L;
+
+        private final Map<Object, Integer> firstIndexes = new HashMap<>();
+
+        @Override
+        public boolean add(T item) {
+            firstIndexes.putIfAbsent(item, size());
+            return super.add(item);
+        }
+
+        @Override
+        public boolean contains(Object item) {
+            return firstIndexes.containsKey(item);
+        }
+
+        @Override
+        public int indexOf(Object item) {
+            return firstIndexes.getOrDefault(item, -1);
+        }
     }
 
     private static final int CLIP_LIMIT = 15;
@@ -60,8 +89,8 @@ public class ImageCandidateStrings extends AbstractDatatype {
             err("Must contain one or more image candidate strings.");
         }
         List<String> urls = new ArrayList<>();
-        List<Integer> widths = new ArrayList<>();
-        List<Float> denses = new ArrayList<>();
+        List<Integer> widths = new IndexedList<>();
+        List<Float> denses = new IndexedList<>();
         StringBuilder url = new StringBuilder();
         StringBuilder tok = new StringBuilder();
         StringBuilder extract = new StringBuilder();

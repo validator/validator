@@ -23,10 +23,16 @@
 
 package nu.validator.checker;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.stream.IntStream;
+
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
+import com.ibm.icu.lang.UCharacter;
 import com.ibm.icu.text.Normalizer;
+import com.ibm.icu.text.Normalizer2;
 import com.ibm.icu.text.UnicodeSet;
 
 /**
@@ -163,6 +169,51 @@ public final class NormalizationChecker extends Checker {
     }
 
     /**
+     * Returns the text in Normalization Form C. The time that Normalizer takes
+     * to put combining characters in order grows with the square of their
+     * number, so this gives it the characters in order.
+     */
+    @SuppressWarnings("deprecation")
+    public static String normalize(String text) {
+        if (Normalizer.quickCheck(text, Normalizer.NFC, 0) == Normalizer.YES) {
+            return text;
+        }
+        Normalizer2 normalizer = Normalizer2.getNFCInstance();
+        int[] characters = text.codePoints().flatMap(c -> {
+            String decomposition = normalizer.getDecomposition(c);
+            return decomposition == null ? IntStream.of(c)
+                    : decomposition.codePoints();
+        }).toArray();
+        int start = 0;
+        for (int i = 0; i <= characters.length; i++) {
+            if (i == characters.length
+                    || UCharacter.getCombiningClass(characters[i]) == 0) {
+                if (i - start > 1) {
+                    int[] sorted = Arrays.stream(characters, start, i).boxed().sorted(Comparator.comparingInt(
+                                    UCharacter::getCombiningClass)).mapToInt(
+                                            Integer::intValue).toArray();
+                    System.arraycopy(sorted, 0, characters, start,
+                            sorted.length);
+                }
+                start = i + 1;
+            }
+        }
+        return Normalizer.normalize(
+                new String(characters, 0, characters.length), Normalizer.NFC, 0);
+    }
+
+    // The time that Normalizer.isNormalized() takes grows with the square of the
+    // number of combining characters that are out of order. But for those,
+    // quickCheck() returns NO.
+    @SuppressWarnings("deprecation")
+    private static boolean isNormalized(String text) {
+        Normalizer.QuickCheckResult result = Normalizer.quickCheck(text,
+                Normalizer.NFC, 0);
+        return result == Normalizer.YES || (result == Normalizer.MAYBE
+                && Normalizer.isNormalized(text, Normalizer.NFC, 0));
+    }
+
+    /**
      * Constructor for non-source mode.
      */
     public NormalizationChecker() {
@@ -249,8 +300,8 @@ public final class NormalizationChecker extends Checker {
             if (i == stop) {
                 return;
             } else {
-                if (!Normalizer.isNormalized(buf, 0, pos, Normalizer.NFC, 0)) {
-                    String normalizedText = Normalizer.normalize(new String(buf, 0, pos), Normalizer.NFC, 0);
+                if (!isNormalized(new String(buf, 0, pos))) {
+                    String normalizedText = normalize(new String(buf, 0, pos));
                     errAboutTextRun(normalizedText);
                 }
                 pos = 0;
@@ -263,8 +314,8 @@ public final class NormalizationChecker extends Checker {
                 i--;
             }
             if (i > start
-                    && !Normalizer.isNormalized(ch, start, i, Normalizer.NFC, 0)) {
-                String normalizedText = Normalizer.normalize(new String(ch, start, i - start), Normalizer.NFC, 0);
+                    && !isNormalized(new String(ch, start, i - start))) {
+                String normalizedText = normalize(new String(ch, start, i - start));
                 errAboutTextRun(normalizedText);
             }
             appendToBuf(ch, i, stop);
@@ -342,7 +393,7 @@ public final class NormalizationChecker extends Checker {
         if (!data.isEmpty()) {
             if (startsWithComposingChar(data)) {
                 warn("Processing instruction data starts with a composing character.");
-            } else if (!Normalizer.isNormalized(data, Normalizer.NFC, 0)) {
+            } else if (!isNormalized(data)) {
                 warn("Processing instruction data in not in Unicode Normalization Form C.");
             }
         }
@@ -381,7 +432,7 @@ public final class NormalizationChecker extends Checker {
                                             + "”") + " on element “"
                             + localName + "” from namespace “" + uri
                             + "” starts with a composing character.");
-                } else if (!Normalizer.isNormalized(value, Normalizer.NFC, 0)) {
+                } else if (!isNormalized(value)) {
                     warn("The value of attribute “"
                             + atts.getLocalName(i)
                             + "”"
@@ -421,8 +472,8 @@ public final class NormalizationChecker extends Checker {
     @SuppressWarnings("deprecation")
     public void flush() throws SAXException {
         if (!alreadyComplainedAboutThisRun
-                && !Normalizer.isNormalized(buf, 0, pos, Normalizer.NFC, 0)) {
-            String normalizedText = Normalizer.normalize(new String(buf, 0, pos), Normalizer.NFC, 0);
+                && !isNormalized(new String(buf, 0, pos))) {
+            String normalizedText = normalize(new String(buf, 0, pos));
             errAboutTextRun(normalizedText);
         }
         reset();
