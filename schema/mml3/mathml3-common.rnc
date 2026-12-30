@@ -127,6 +127,6 @@ semantics.attributes = CommonAtt,DefEncAtt,cd?,name?
 
 
 length = xsd:string {
-  pattern = '\s*((-?[0-9]*(\.[0-9]*)?(e[mx]|in|cm|mm|p[xtc]|%)?)|(negative)?((very){0,2}thi(n|ck)|medium)mathspace)\s*' 
+  pattern = '\s*(((-[0-9]*(\.[0-9]*)?|[0-9]+(\.[0-9]*)?|\.[0-9]*)(e[mx]|in|cm|mm|p[xtc]|%)?|e[mx]|in|cm|mm|p[xtc]|%|(negative)?((very){0,2}thi(n|ck)|medium)mathspace)\s*)?' 
 }
 

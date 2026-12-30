@@ -30,7 +30,7 @@ MsrowExpression = MathExpression|none
 MultiScriptExpression = (MathExpression|none),(MathExpression|none)
 
 mpadded-length = xsd:string {
-  pattern = '\s*([\+\-]?[0-9]*(\.[0-9]*)?\s*((%?\s*(height|depth|width)?)|e[mx]|in|cm|mm|p[xtc]|((negative)?((very){0,2}thi(n|ck)|medium)mathspace))?)\s*' }
+  pattern = '\s*(([\+\-][0-9]*(\.[0-9]*)?|[0-9]+(\.[0-9]*)?|\.[0-9]*)\s*)?((%(\s*(height|depth|width))?|height|depth|width|e[mx]|in|cm|mm|p[xtc]|(negative)?((very){0,2}thi(n|ck)|medium)mathspace)\s*)?' }
 
 linestyle = "none" | "solid" | "dashed"
 

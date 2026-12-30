@@ -112,6 +112,10 @@ public class ResourceLimitsTest {
                 output.substring(0, Math.min(500, output.length())));
     }
 
+    private static String math(String content) {
+        return "<p><math>" + content + "</math></p>";
+    }
+
     private static void expectNestingLimit(String start, String middle,
             String end, boolean xml, String before, String after,
             String error) throws Exception {
@@ -353,6 +357,19 @@ public class ResourceLimitsTest {
                 stored.split("Parse Error").length - 1 == Errors.MAX_ERRORS
                         && stored.contains("Too many errors."),
                 stored.substring(Math.max(0, stored.length() - 500)));
+        String many = " ".repeat(50000);
+        expectFast("spaces in a MathML length",
+                html("", math("<mspace width=\"" + many + "!\"/>")), false,
+                "width");
+        expectFast("spaces in an mpadded length",
+                html("", math("<mpadded width=\"" + many
+                        + "!\"><mi>a</mi></mpadded>")),
+                false, "width");
+        expectFast("number with many digits",
+                html("", math("<mstack><msrow position=\""
+                        + "7".repeat(1000000)
+                        + "\"><mn>1</mn></msrow></mstack>")),
+                false, "position");
         for (String rule : new String[] { ".a\\( {color:red}",
                 "a{color:red;width:calc(1px + (2px))}" }) {
             String output = check("<!DOCTYPE html><html lang=en><title>x</title>"

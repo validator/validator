@@ -5,10 +5,14 @@ import java.math.BigDecimal;
 import org.relaxng.datatype.ValidationContext;
 
 class DecimalDatatype extends DatatypeBase implements OrderRelation {
+  /**
+   * The time that BigDecimal takes to read a number grows with the square of its length.
+   */
+  private static final int MAX_LENGTH = 10000;
 
   boolean lexicallyAllows(String str) {
     int len = str.length();
-    if (len == 0)
+    if (len == 0 || len > MAX_LENGTH)
       return false;
     int i = 0;
     switch (str.charAt(i)) {
