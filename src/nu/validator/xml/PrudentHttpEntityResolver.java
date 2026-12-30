@@ -55,6 +55,7 @@ import org.eclipse.jetty.client.WWWAuthenticationProtocolHandler;
 import org.eclipse.jetty.http.HttpField;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.io.ClientConnector;
+import org.eclipse.jetty.util.SocketAddressResolver;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,6 +122,8 @@ public class PrudentHttpEntityResolver
             "[0:0:0:0:0:0:0:0]" //
     );
 
+    private static volatile boolean allowPrivateAddresses = false;
+
     private boolean allowForbiddenHosts = false;
 
     private boolean logUrls = true;
@@ -151,6 +154,19 @@ public class PrudentHttpEntityResolver
         // Don't create any Jetty objects here - defer until first HTTP request
         client = null;
         clientStarted = false;
+    }
+
+    /**
+     * Sets whether to allow requests to private and local addresses. That's safe only when whoever chooses the URLs is
+     * also whoever runs the checker, as with the command-line checker.
+     */
+    public static void setAllowPrivateAddresses(boolean allow) {
+        allowPrivateAddresses = allow;
+    }
+
+    private static boolean isForbiddenHostsAllowed() {
+        return "true".equals(System.getProperty(
+                "nu.validator.servlet.allow-forbidden-hosts"));
     }
 
     private static synchronized void ensureClientStarted() {
@@ -196,6 +212,11 @@ public class PrudentHttpEntityResolver
                     scheduler = new org.eclipse.jetty.util.thread
                     .ScheduledExecutorScheduler("vnu-http-scheduler", true);
                 client.setScheduler(scheduler);
+                client.setSocketAddressResolver(new PublicAddressResolver(
+                        new SocketAddressResolver.Async(threadPool, scheduler,
+                                client.getAddressResolutionTimeout()),
+                        () -> allowPrivateAddresses
+                                || isForbiddenHostsAllowed()));
                 client.setFollowRedirects(true);
                 client.setMaxConnectionsPerDestination(maxRequests);
                 client.setMaxRequestsQueuedPerDestination(
@@ -256,8 +277,7 @@ public class PrudentHttpEntityResolver
         this.sizeLimit = sizeLimit;
         this.requestsLeft = maxRequests;
         this.errorHandler = errorHandler;
-        this.allowForbiddenHosts = "true".equals(
-                System.getProperty("nu.validator.servlet.allow-forbidden-hosts"));
+        this.allowForbiddenHosts = isForbiddenHostsAllowed();
         this.contentTypeParser = new ContentTypeParser(errorHandler,
                 laxContentType, this.allowRnc, this.allowHtml, this.allowXhtml,
                 this.acceptAllKnownXmlTypes, this.allowGenericXml);
@@ -344,8 +364,7 @@ public class PrudentHttpEntityResolver
                     && FORBIDDEN_HOSTS.contains(url.host().toHostString())) {
                 throw new IOException( "Forbidden host.");
             }
-            if (url.port() != 80 && url.port() != 81 && url.port() != 443
-                    && url.port() < 1024) {
+            if (!PublicAddressResolver.isAllowedPort(url.port())) {
                 throw new IOException("Forbidden port.");
             }
             jettyRequest.headers(headers -> {
@@ -530,6 +549,9 @@ public class PrudentHttpEntityResolver
             return is;
         } catch (InterruptedException | java.util.concurrent.TimeoutException
                 | java.util.concurrent.ExecutionException e) {
+            if (e.getCause() instanceof PublicAddressResolver.ForbiddenAddressException) {
+                throw new IOException(e.getCause().getMessage() + ".", e);
+            }
             throw new SystemIdIOException(systemId,
                     "HTTP request failed: " + e.getMessage(), e);
         } catch (IOException | RuntimeException | SAXException e) {

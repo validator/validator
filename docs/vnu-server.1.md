@@ -68,7 +68,10 @@ checking that resource displayed in the browser.
 
 ## nu.validator.servlet.allow-forbidden-hosts=true_or_false
 
-    Allows requests to "forbidden" hosts (localhost, 127.0.0.1, etc.).
+    Allows requests to "forbidden" hosts: localhost, and any other host whose
+    address is loopback, link-local, or private (10.0.0.0/8, 192.168.0.0/16,
+    etc.). Set it to true only if everyone who can reach the service may read
+    whatever the machine it runs on can reach.
     default: false
     possible values: true or false
 

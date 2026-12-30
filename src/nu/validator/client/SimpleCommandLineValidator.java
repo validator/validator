@@ -47,6 +47,7 @@ import nu.validator.servlet.imagereview.ImageCollector;
 import nu.validator.source.SourceCode;
 import nu.validator.validation.SimpleDocumentValidator;
 import nu.validator.validation.SimpleDocumentValidator.SchemaReadException;
+import nu.validator.xml.PrudentHttpEntityResolver;
 import nu.validator.xml.SystemErrErrorHandler;
 
 import org.apache.log4j.PropertyConfigurator;
@@ -158,6 +159,7 @@ public class SimpleCommandLineValidator {
         verbose = false;
 
         filterPattern = null;
+        PrudentHttpEntityResolver.setAllowPrivateAddresses(true);
         String filterString = "";
         String outFormat = null;
         schemaUrl = null;
