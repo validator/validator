@@ -146,6 +146,9 @@ public class CssPropertyFactory implements Cloneable {
             // invoke the constructor
             return (MediaFeature) constructor.newInstance(parameters);
         } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof OutOfMemoryError) {
+                throw (OutOfMemoryError) e.getCause();
+            }
             // catch InvalidParamException
             Exception ex = (Exception) e.getTargetException();
             throw ex;
@@ -309,6 +312,9 @@ public class CssPropertyFactory implements Cloneable {
 
             }
         } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof OutOfMemoryError) {
+                throw (OutOfMemoryError) e.getCause();
+            }
             // catch InvalidParamException
             Exception ex = (Exception) e.getTargetException();
             //	uncomment for debug - ex.printStackTrace();

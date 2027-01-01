@@ -381,7 +381,7 @@ public final class CssFouffa extends CssParser {
             parserUnit();
         } catch (NestingException e) {
             addNestingError(e);
-        } catch (TokenMgrError e) {
+        } catch (TokenMgrError | OutOfMemoryError e) {
             throw e;
         } catch (Throwable e) {
             if (Util.onDebug) {

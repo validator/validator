@@ -1335,6 +1335,12 @@ class VerifierServletTransaction implements DocumentModeHandler, SchemaResolver 
                         e,
                         "Oops. That was not supposed to happen. A bug manifested itself in the application internals. Unable to continue. Sorry. The admin was notified.");
             }
+        } catch (OutOfMemoryError e) {
+            isHtmlOrXhtml = false;
+            log4j.error("OutOfMemoryError, doc: " + document + " schema: "
+                    + schemaUrls + " lax: " + laxType, e);
+            errorHandler.ioError(
+                    new IOException("Checking ran out of memory.", e));
         } catch (Error e) {
             isHtmlOrXhtml = false;
             log4j.error("Error, doc: " + document + " schema: " + schemaUrls

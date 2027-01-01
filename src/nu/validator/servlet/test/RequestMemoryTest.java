@@ -49,6 +49,8 @@ public class RequestMemoryTest {
 
     private static final String STOPPED = "too much memory";
 
+    private static final String RAN_OUT = "Checking ran out of memory.";
+
     private static int passed = 0;
 
     private static int failed = 0;
@@ -139,6 +141,20 @@ public class RequestMemoryTest {
             }
             responses.clear();
         }
+        // One token this long can use up the memory between two checks. But that
+        // must never look like a style sheet without errors.
+        for (int i = 0; i < 8; i++) {
+            responses.add(post(start + "<style>/*" + "a ".repeat(950000)
+                    + "*/a{color:nope}</style>"));
+        }
+        for (CompletableFuture<String> response : responses) {
+            String messages = response.get(300, TimeUnit.SECONDS);
+            report("error after a long comment in a style sheet",
+                    messages.replace(RAN_OUT, ""),
+                    messages.contains("nope") || messages.contains(STOPPED)
+                            || messages.contains(RAN_OUT));
+        }
+        responses.clear();
         for (int i = 0; i < 8; i++) {
             responses.add(post(large));
         }
@@ -241,7 +257,8 @@ public class RequestMemoryTest {
 
     private static void report(String name, String response,
             boolean isExpected) {
-        if (isExpected && !response.contains("Oops")) {
+        if (isExpected && !response.contains("Oops")
+                && !response.contains(RAN_OUT)) {
             passed++;
             System.out.println("PASS: " + name);
         } else {
