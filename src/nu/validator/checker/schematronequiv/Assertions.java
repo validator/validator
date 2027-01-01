@@ -92,6 +92,8 @@ import org.xml.sax.SAXParseException;
 
 public class Assertions extends Checker {
 
+    private static final String TOKEN_SEPARATORS = " \t\n\u000B\f\r";
+
     private static boolean equalsIgnoreAsciiCase(String one, String other) {
         if (other == null) {
             return one == null;
@@ -2070,7 +2072,7 @@ public class Assertions extends Checker {
         if (role == null || "".equals(role.trim())) {
             return null;
         }
-        return role.trim().toLowerCase(Locale.ROOT).split("\\s+")[0];
+        return role.trim().toLowerCase(Locale.ROOT).split("\\s+", 2)[0];
     }
 
     private boolean isDescendantOfSectioningElement() {
@@ -2332,12 +2334,14 @@ public class Assertions extends Checker {
 
         // ARIA idrefs
         for (IdrefLocator idrefLocator : ariaReferences) {
-            if (!allIds.containsKey(idrefLocator.getIdref())) {
-                err("The “" + idrefLocator.getAdditional()
-                        + "” attribute references “"
-                        + idrefLocator.getIdref() + "”, which is not"
-                        + " the ID of any element in this document.",
-                        idrefLocator.getLocator());
+            for (String idref : AttributeUtil.tokens(idrefLocator.getIdref())) {
+                if (!allIds.containsKey(idref)) {
+                    err("The “" + idrefLocator.getAdditional()
+                            + "” attribute references “" + idref
+                            + "”, which is not"
+                            + " the ID of any element in this document.",
+                            idrefLocator.getLocator());
+                }
             }
         }
 
@@ -2392,8 +2396,9 @@ public class Assertions extends Checker {
         // aria-activedescendant referring to a descendant of an element that
         // aria-controls refers to
         for (IdrefLocator idrefLocator : activeDescendantsWithAriaControls) {
-            Set<String> controlled = new HashSet<>(Arrays.asList(
-                    AttributeUtil.split(idrefLocator.getAdditional())));
+            Set<String> controlled = new HashSet<>();
+            AttributeUtil.tokens(idrefLocator.getAdditional()).forEach(
+                    controlled::add);
             boolean found = false;
             for (String id = idParents.get(idrefLocator.getIdref()); id != null;
                     id = idParents.get(id)) {
@@ -3263,8 +3268,12 @@ public class Assertions extends Checker {
                         }
                     } else if ("role" == attLocal) {
                         role = atts.getValue(i);
-                        roles = Arrays.asList(role.trim()
-                                .toLowerCase().split("\\s+"));
+                        roles = new ArrayList<>();
+                        AttributeUtil.tokens(role.trim().toLowerCase(),
+                                TOKEN_SEPARATORS).forEach(roles::add);
+                        if (roles.isEmpty()) {
+                            roles.add("");
+                        }
                     } else if ("aria-activedescendant" == attLocal
                             && !isEmptyAriaAttribute) {
                         activeDescendant = atts.getValue(i);
@@ -4903,12 +4912,12 @@ public class Assertions extends Checker {
             if ("link" == localName) {
                 hasLinkOrScript = true;
                 boolean hasRel = false;
-                List<String> relList = new ArrayList<>();
+                Set<String> relList = new HashSet<>();
                 if (atts.getIndex("", "rel") > -1) {
                     hasRel = true;
-                    Collections.addAll(relList, //
-                            atts.getValue("", "rel") //
-                            .toLowerCase().split("\\s+"));
+                    AttributeUtil.tokens(
+                            atts.getValue("", "rel").toLowerCase(),
+                            TOKEN_SEPARATORS).forEach(relList::add);
                     if (atts.getIndex("", "itemprop") > -1) {
                         info("Either remove the “itemprop” attribute"
                                 + " from this “link” element, or else,"
@@ -5550,8 +5559,8 @@ public class Assertions extends Checker {
                 String groupOwns = atts.getValue("", "aria-owns");
                 if (!hidden && isMenuRole(roleParentRole)
                         && "group".equals(childRole) && groupOwns != null) {
-                    menuGroupOwnedIds.addAll(
-                            Arrays.asList(AttributeUtil.split(groupOwns)));
+                    AttributeUtil.tokens(groupOwns).forEach(
+                            menuGroupOwnedIds::add);
                 }
                 Set<String> allowed = allowedChildRoles(roleParentRole);
                 if (!hidden && allowed != null && !allowed.contains(childRole)
@@ -5575,11 +5584,8 @@ public class Assertions extends Checker {
         for (String att : MUST_NOT_DANGLE_IDREFS) {
             String attVal = atts.getValue("", att);
             if (attVal != null && attVal != "") {
-                String[] tokens = AttributeUtil.split(attVal);
-                for (String token : tokens) {
-                    ariaReferences.add(
-                            new IdrefLocator(getDocumentLocator(), token, att));
-                }
+                ariaReferences.add(
+                        new IdrefLocator(getDocumentLocator(), attVal, att));
             }
         }
         allIds.putAll(ids);
@@ -5587,7 +5593,7 @@ public class Assertions extends Checker {
             String ownerRole = elementRole(roles,
                     "http://www.w3.org/1999/xhtml" == uri ? localName : null,
                     atts, parent);
-            for (String ownedId : AttributeUtil.split(owns)) {
+            for (String ownedId : AttributeUtil.tokens(owns)) {
                 if (!ariaOwnerRoles.containsKey(ownedId)) {
                     ariaOwnerRoles.put(ownedId, ownerRole);
                 }
@@ -5597,9 +5603,9 @@ public class Assertions extends Checker {
             String requiredOwnerRole = ownerRole != null ? ownerRole
                     : firstRoleToken(roles, role);
             if (requiredOwnerRole != null) {
-                ariaOwnsIdsByRole.computeIfAbsent(requiredOwnerRole,
-                        k -> new HashSet<>()).addAll(
-                                Arrays.asList(AttributeUtil.split(owns)));
+                AttributeUtil.tokens(owns).forEach(
+                        ariaOwnsIdsByRole.computeIfAbsent(requiredOwnerRole,
+                                k -> new HashSet<>())::add);
             }
         }
         if (!ids.isEmpty()) {

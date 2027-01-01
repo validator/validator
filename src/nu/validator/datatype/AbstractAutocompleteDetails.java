@@ -25,6 +25,7 @@ package nu.validator.datatype;
 import java.util.HashSet;
 import java.util.ArrayList;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
 abstract class AbstractAutocompleteDetails extends AbstractDatatype {
@@ -116,6 +117,7 @@ abstract class AbstractAutocompleteDetails extends AbstractDatatype {
         for (int i = 0; i < len; i++) {
             char c = trimmed.charAt(i);
             if (isWhitespace(c) && builder.length() > 0) {
+                RequestLimit.check();
                 detailTokens.add(builder.toString());
                 builder.setLength(0);
             } else if (!isWhitespace(c)) {

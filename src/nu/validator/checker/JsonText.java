@@ -22,12 +22,16 @@
 
 package nu.validator.checker;
 
+import java.io.IOException;
+import java.io.Reader;
 import java.io.StringReader;
 
 import jakarta.json.Json;
 import jakarta.json.JsonException;
 import jakarta.json.JsonReader;
 import jakarta.json.stream.JsonParser;
+
+import nu.validator.io.RequestLimit;
 
 public final class JsonText {
 
@@ -57,7 +61,7 @@ public final class JsonText {
      */
     public static JsonReader createReader(String text) {
         int nesting = 0;
-        try (JsonParser parser = Json.createParser(new StringReader(text))) {
+        try (JsonParser parser = Json.createParser(limitedReader(text))) {
             while (parser.hasNext()) {
                 switch (parser.next()) {
                     case START_ARRAY:
@@ -83,6 +87,17 @@ public final class JsonText {
                 }
             }
         }
-        return Json.createReader(new StringReader(text));
+        return Json.createReader(limitedReader(text));
+    }
+
+    private static Reader limitedReader(String text) {
+        return new StringReader(text) {
+            @Override
+            public int read(char[] buffer, int offset, int length)
+                    throws IOException {
+                RequestLimit.check();
+                return super.read(buffer, offset, length);
+            }
+        };
     }
 }

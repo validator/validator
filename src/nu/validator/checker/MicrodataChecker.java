@@ -79,9 +79,9 @@ public class MicrodataChecker extends Checker {
     class Element {
         public final Locator locator;
 
-        public final String[] itemProp;
+        public final boolean hasItemProp;
 
-        public final String[] itemRef;
+        public final String itemRef;
 
         public final boolean itemScope;
 
@@ -90,10 +90,10 @@ public class MicrodataChecker extends Checker {
         // tree order of the element, for cheap sorting and hashing
         private final int order;
 
-        public Element(Locator locator, String[] itemProp, String[] itemRef,
+        public Element(Locator locator, boolean hasItemProp, String itemRef,
                 boolean itemScope) {
             this.locator = locator;
-            this.itemProp = itemProp;
+            this.hasItemProp = hasItemProp;
             this.itemRef = itemRef;
             this.itemScope = itemScope;
             this.children = new LinkedList<>();
@@ -178,8 +178,8 @@ public class MicrodataChecker extends Checker {
         }
 
         String id = null;
-        String[] itemProp = null;
-        String[] itemRef = null;
+        boolean hasItemProp = false;
+        String itemRef = null;
         boolean itemScope = false;
 
         int len = atts.getLength();
@@ -190,20 +190,20 @@ public class MicrodataChecker extends Checker {
                 if ("id" == attLocal) {
                     id = attValue;
                 } else if ("itemprop" == attLocal) {
-                    itemProp = AttributeUtil.split(attValue);
+                    hasItemProp = true;
                 } else if ("itemref" == attLocal) {
-                    itemRef = AttributeUtil.split(attValue);
+                    itemRef = attValue;
                 } else if ("itemscope" == attLocal) {
                     itemScope = true;
                 }
             }
         }
 
-        if (id != null || itemProp != null || itemScope) {
-            Element elm = new Element(new LocatorImpl(locator), itemProp,
+        if (id != null || hasItemProp || itemScope) {
+            Element elm = new Element(new LocatorImpl(locator), hasItemProp,
                     itemRef, itemScope);
 
-            if (itemProp != null) {
+            if (hasItemProp) {
                 properties.add(elm);
             } else if (itemScope) {
                 items.add(elm);
@@ -279,18 +279,16 @@ public class MicrodataChecker extends Checker {
         for (Element child : root.children) {
             check.pending.push(child);
         }
-        if (root.itemRef != null) {
-            for (String id : root.itemRef) {
-                Element refElm = idmap.get(id);
-                if (refElm != null) {
-                    check.pending.push(refElm);
-                } else {
-                    err("The “itemref” attribute referenced “"
-                            + id
-                            + "”, but there is no element with an"
-                            + " “id” attribute with that value.",
-                            root.locator);
-                }
+        for (String id : AttributeUtil.tokens(root.itemRef)) {
+            Element refElm = idmap.get(id);
+            if (refElm != null) {
+                check.pending.push(refElm);
+            } else {
+                err("The “itemref” attribute referenced “"
+                        + id
+                        + "”, but there is no element with an"
+                        + " “id” attribute with that value.",
+                        root.locator);
             }
         }
         return check;
@@ -326,7 +324,7 @@ public class MicrodataChecker extends Checker {
                     check.pending.push(child);
                 }
             }
-            if (current.itemProp != null) {
+            if (current.hasItemProp) {
                 properties.remove(current);
                 if (current.itemScope) {
                     if (parents.contains(current)) {

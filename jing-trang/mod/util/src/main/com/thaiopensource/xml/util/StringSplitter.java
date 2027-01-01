@@ -1,5 +1,7 @@
 package com.thaiopensource.xml.util;
 
+import com.thaiopensource.util.WorkMonitor;
+
 public class StringSplitter {
   private StringSplitter() {
   }
@@ -11,10 +13,11 @@ public class StringSplitter {
      if (!isSpace(str.charAt(i)) && (i == 0 || isSpace(str.charAt(i - 1))))
        nTokens++;
     String[] tokens = new String[nTokens];
+    CharSequence chars = WorkMonitor.monitor(str);
     nTokens = 0;
     int tokenStart = -1;
     for (int i = 0; i < len; i++) {
-      if (isSpace(str.charAt(i))) {
+      if (isSpace(chars.charAt(i))) {
         if (tokenStart >= 0) {
           tokens[nTokens++] = str.substring(tokenStart, i);
           tokenStart = -1;

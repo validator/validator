@@ -22,9 +22,13 @@
 
 package nu.validator.datatype;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
-import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.TreeSet;
 
 public final class KeyLabelList extends AbstractDatatype {
 
@@ -39,14 +43,18 @@ public final class KeyLabelList extends AbstractDatatype {
 
     @Override
       public void checkValid(CharSequence literal) throws DatatypeException {
-        String[] keylabels = literal.toString().split("\\s+");
-        Arrays.sort(keylabels);
-        for (int i = 0; i < keylabels.length; i++) {
-          String label = keylabels[i];
-          if (i > 0 && label.equals(keylabels[i-1])) {
-            throw newDatatypeException(
-                "Duplicate key label. Each key label must be unique.");
+        Set<String> labels = new TreeSet<>();
+        Set<String> duplicates = new HashSet<>();
+        StringTokenizer tokenizer = new StringTokenizer(literal.toString(),
+            " \t\n\u000B\f\r");
+        while (tokenizer.hasMoreTokens()) {
+          RequestLimit.check();
+          String label = tokenizer.nextToken();
+          if (!labels.add(label)) {
+            duplicates.add(label);
           }
+        }
+        for (String label : labels) {
           if (label.length() == 2) {
             char[] chars = label.toCharArray();
             if (!(Character.isHighSurrogate(chars[0])
@@ -58,6 +66,10 @@ public final class KeyLabelList extends AbstractDatatype {
           if (label.length() > 2) {
             throw newDatatypeException(
                 "Key label has multiple characters. Each key label must be a single character.");
+          }
+          if (duplicates.contains(label)) {
+            throw newDatatypeException(
+                "Duplicate key label. Each key label must be unique.");
           }
         }
       }

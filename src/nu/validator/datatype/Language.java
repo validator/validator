@@ -29,8 +29,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.regex.Pattern;
 
+import nu.validator.io.RequestLimit;
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 import nu.validator.datatype.data.LanguageData;
 
@@ -45,8 +45,6 @@ public final class Language extends AbstractDatatype {
      * The singleton instance.
      */
     public static final Language THE_INSTANCE = new Language();
-
-    private static final Pattern HYPHEN = Pattern.compile("-");
 
     private static final boolean WARN = System.getProperty(
             "nu.validator.datatype.warn", "").equals("true");
@@ -143,7 +141,17 @@ public final class Language extends AbstractDatatype {
                     "Language tag must not end with HYPHEN-MINUS.");
         }
 
-        String[] subtags = HYPHEN.split(literal);
+        List<String> subtagList = new ArrayList<>();
+        for (int start = 0; start <= literal.length();) {
+            RequestLimit.check();
+            int end = literal.indexOf('-', start);
+            if (end == -1) {
+                end = literal.length();
+            }
+            subtagList.add(literal.substring(start, end));
+            start = end + 1;
+        }
+        String[] subtags = subtagList.toArray(new String[0]);
 
         for (String subtag : subtags) {
             int len = subtag.length();

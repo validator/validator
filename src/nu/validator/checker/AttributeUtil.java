@@ -1,10 +1,14 @@
 package nu.validator.checker;
 
 
-import java.util.LinkedList;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import nu.validator.io.RequestLimit;
 
 /**
  * Static utilities for working with (X)HTML5 attribute values.
@@ -100,31 +104,46 @@ public final class AttributeUtil {
      * is the empty string and none of which contains white space characters.
      */
     public static String[] split(String value) {
-        if (value == null || "".equals(value)) {
-            return EMPTY_STRING_ARRAY;
-        }
-        int len = value.length();
-        List<String> list = new LinkedList<>();
-        boolean collectingSpace = true;
-        int start = 0;
-        for (int i = 0; i < len; i++) {
-            char c = value.charAt(i);
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-                if (!collectingSpace) {
-                    list.add(value.substring(start, i));
-                    collectingSpace = true;
-                }
-            } else {
-                if (collectingSpace) {
-                    start = i;
-                    collectingSpace = false;
-                }
-            }
-        }
-        if (!collectingSpace) {
-            list.add(value.substring(start, len));
+        List<String> list = new ArrayList<>();
+        for (String token : tokens(value)) {
+            list.add(token);
         }
         return list.toArray(EMPTY_STRING_ARRAY);
+    }
+
+    /**
+     * Returns the same strings as {@link #split(String)}, but creates each of
+     * them only when it's needed. A long value can have so many that an array
+     * of them takes up much more memory than the value.
+     *
+     * @param value the attribute value (can be <code>null</code>)
+     */
+    public static Iterable<String> tokens(String value) {
+        return tokens(value, " \t\n\r");
+    }
+
+    /**
+     * Returns the non-empty strings between any of the given delimiters.
+     *
+     * @param value the attribute value (can be <code>null</code>)
+     * @param delimiters the characters to split on
+     */
+    public static Iterable<String> tokens(String value, String delimiters) {
+        return () -> new Iterator<>() {
+            private final StringTokenizer tokenizer = new StringTokenizer(
+                    value == null ? "" : value, delimiters);
+
+            @Override
+            public boolean hasNext() {
+                return tokenizer.hasMoreTokens();
+            }
+
+            @Override
+            public String next() {
+                RequestLimit.check();
+                return tokenizer.nextToken();
+            }
+        };
     }
 
     /**

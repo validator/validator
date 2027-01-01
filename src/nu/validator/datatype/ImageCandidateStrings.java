@@ -28,6 +28,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import nu.validator.io.RequestLimit;
+
 import nu.validator.vendor.relaxng.datatype.DatatypeException;
 
 public class ImageCandidateStrings extends AbstractDatatype {
@@ -131,6 +133,7 @@ public class ImageCandidateStrings extends AbstractDatatype {
                             waitingForCandidate = true;
                             state = State.SPLITTING_LOOP;
                         }
+                        RequestLimit.check();
                         IC_URL.checkValid(url);
                         urls.add(url.toString());
                         url.setLength(0);

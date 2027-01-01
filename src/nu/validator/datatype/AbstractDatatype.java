@@ -286,6 +286,7 @@ public abstract class AbstractDatatype implements Datatype {
         for (int i = 0; i < sequence.length(); i++) {
             char c = sequence.charAt(i);
             if (c == delimiter) {
+                RequestLimit.check();
                 rv.add(new CharSequenceWithOffset(sequence.subSequence(offset, i), offset));
                 offset = i + 1;
             }

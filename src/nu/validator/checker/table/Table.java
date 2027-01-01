@@ -319,15 +319,14 @@ final class Table {
                 }
             }
         }
-        String[] headers = AttributeUtil.split(attributes.getValue("",
-                "headers"));
+        String headers = attributes.getValue("", "headers");
         Cell cell = new Cell(
                 Math.abs(AttributeUtil.parsePositiveInteger(attributes.getValue(
                         "", "colspan"))),
                 Math.abs(AttributeUtil.parseNonNegativeInteger(attributes.getValue(
                         "", "rowspan"))), headers, header,
                 owner.getDocumentLocator(), owner.getErrorHandler());
-        if (headers.length > 0) {
+        if (AttributeUtil.tokens(headers).iterator().hasNext()) {
             cellsReferringToHeaders.add(cell);
         }
         current.cell(cell);

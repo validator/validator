@@ -23,6 +23,8 @@
 
 package nu.validator.checker.table;
 
+import nu.validator.checker.AttributeUtil;
+
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
@@ -61,9 +63,9 @@ final class Cell implements Locator {
     private int right;
 
     /**
-     * The value of the <code>headers</code> attribute split on white space.
+     * The value of the <code>headers</code> attribute (can be <code>null</code>).
      */
-    private final String[] headers;
+    private final String headers;
 
     /**
      * Whether this is a <code>th</code> cell.
@@ -95,7 +97,7 @@ final class Cell implements Locator {
      */
     private final ErrorHandler errorHandler;
 
-    Cell(int colspan, int rowspan, String[] headers, boolean header,
+    Cell(int colspan, int rowspan, String headers, boolean header,
             Locator locator, ErrorHandler errorHandler) throws SAXException {
         super();
         this.errorHandler = errorHandler;
@@ -128,12 +130,10 @@ final class Cell implements Locator {
     }
 
     /**
-     * Returns the headers.
-     *
-     * @return the headers
+     * Returns the IDs in the <code>headers</code> attribute.
      */
-    public String[] getHeadings() {
-        return headers;
+    public Iterable<String> getHeadings() {
+        return AttributeUtil.tokens(headers);
     }
 
     /**

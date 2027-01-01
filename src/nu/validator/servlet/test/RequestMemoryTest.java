@@ -22,10 +22,12 @@
 
 package nu.validator.servlet.test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -82,9 +84,15 @@ public class RequestMemoryTest {
                         (Object) new String[] { Integer.toString(port) });
 
         String start = "<!DOCTYPE html><html lang=en><title>t</title><p>";
-        // The HTML parser repeats the unclosed element in each paragraph.
-        String large = start + "<b aria-activedescendant=\""
-                + "a ".repeat(100000) + "\">x</p>" + "<p>x</p>".repeat(3000);
+        // The HTML parser repeats the unclosed element in each paragraph, and
+        // the checker stores its attributes each time.
+        StringBuilder attributes = new StringBuilder();
+        for (int i = 0; i < 5000; i++) {
+            attributes.append(" data-a").append(i);
+        }
+        String unclosed = start.replace("<p>", "<p role=list>")
+                + "<b id=x role=button" + attributes + ">x</p>";
+        String large = unclosed + "<p role=list>x</p>".repeat(2500);
         String small = start + "x";
         expect("large", post(large).get(300, TimeUnit.SECONDS), true);
         expect("small after large", post(small).get(300, TimeUnit.SECONDS),
@@ -97,6 +105,40 @@ public class RequestMemoryTest {
                     post(medium).get(300, TimeUnit.SECONDS), false);
         }
         List<CompletableFuture<String>> responses = new ArrayList<>();
+        for (String element : new String[] { "<b aria-activedescendant",
+                "<b role=list aria-owns", "<b itemscope itemref",
+                "<table><tr><td headers" }) {
+            for (int i = 0; i < 4; i++) {
+                responses.add(post(start + element + "=\""
+                        + "a ".repeat(950000) + "\">x"));
+            }
+            for (CompletableFuture<String> response : responses) {
+                expect(element + " at the same time as others",
+                        response.get(300, TimeUnit.SECONDS), false);
+            }
+            responses.clear();
+        }
+        StringBuilder images = new StringBuilder();
+        StringBuilder imports = new StringBuilder();
+        for (int i = 1; i <= 130000; i++) {
+            images.append(i).append(' ').append(i).append("w,");
+            imports.append('"').append(i).append("\":\"/\",");
+        }
+        for (String document : new String[] {
+                "<style>" + "a ".repeat(950000) + "</style>",
+                "<b role=\"" + "a ".repeat(950000) + "\">x",
+                "<img alt=a src=a sizes=1px srcset=\"" + images + "a 1000000w\">",
+                "<script type=importmap>{\"imports\":{" + imports
+                        + "\"a\":\"/\"}}</script>" }) {
+            for (int i = 0; i < 8; i++) {
+                responses.add(post(start + document));
+            }
+            for (CompletableFuture<String> response : responses) {
+                report(document.substring(0, 20) + " at the same time as others",
+                        response.get(300, TimeUnit.SECONDS), true);
+            }
+            responses.clear();
+        }
         for (int i = 0; i < 8; i++) {
             responses.add(post(large));
         }
@@ -110,24 +152,31 @@ public class RequestMemoryTest {
                 other.get(300, TimeUnit.SECONDS), false);
 
         // Each of these fits in memory, but all of them together don't.
-        StringBuilder unread = new StringBuilder(start
-                + "<b aria-activedescendant=\"" + "a ".repeat(8000) + "\">x</p>");
+        StringBuilder unread = new StringBuilder(unclosed
+                + "<p role=list>x</p>".repeat(200));
         for (int i = 0; i < 200; i++) {
             String name = "z" + i + "y".repeat(3000);
-            unread.append("<p><" + name + ">x</" + name + "></p>");
+            unread.append("<p role=list><" + name + ">x</" + name + "></p>");
         }
         List<Socket> clients = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             clients.add(postWithoutReading(port, unread.toString()));
         }
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 60; i++) {
             expect("small while clients don't read",
                     post(small).get(300, TimeUnit.SECONDS), false);
             Thread.sleep(250);
         }
+        int results = 0;
         for (Socket client : clients) {
-            client.close();
+            String response = read(client);
+            report("client that starts to read", response, true);
+            if (response.startsWith("HTTP/1.1 200 ")) {
+                results++;
+            }
         }
+        report("results for clients that start to read", "" + results,
+                results > 0);
 
         System.out.println();
         System.out.println(
@@ -141,7 +190,7 @@ public class RequestMemoryTest {
         client.setReceiveBufferSize(4096);
         client.connect(new InetSocketAddress("127.0.0.1", port));
         byte[] request = ("POST /?out=gnu HTTP/1.1\r\nHost: a\r\n"
-                + "User-Agent: a\r\nContent-Type: text/html; charset=utf-8\r\n"
+                + "User-Agent: a\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\n"
                 + "Content-Length: " + document.length() + "\r\n\r\n"
                 + document).getBytes(StandardCharsets.US_ASCII);
         // The checker can stop reading while it waits to send its messages.
@@ -157,6 +206,22 @@ public class RequestMemoryTest {
         return client;
     }
 
+    private static String read(Socket client) throws IOException {
+        client.setSoTimeout(60000);
+        ByteArrayOutputStream response = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        try (client) {
+            for (int n; (n = client.getInputStream().read(buffer)) != -1;) {
+                response.write(buffer, 0, n);
+            }
+        } catch (SocketTimeoutException e) {
+            throw e;
+        } catch (IOException e) {
+            // The checker drops clients that don't read when memory runs low.
+        }
+        return new String(response.toByteArray(), StandardCharsets.UTF_8);
+    }
+
     private static CompletableFuture<String> post(String document) {
         return CLIENT.sendAsync(
                 HttpRequest.newBuilder(checker).header("Content-Type",
@@ -170,9 +235,13 @@ public class RequestMemoryTest {
 
     private static void expect(String name, String response,
             boolean isStopped) {
-        if (response.startsWith("200 ")
-                && response.contains(STOPPED) == isStopped
-                && !response.contains("Oops")) {
+        report(name, response, response.startsWith("200 ")
+                && response.contains(STOPPED) == isStopped);
+    }
+
+    private static void report(String name, String response,
+            boolean isExpected) {
+        if (isExpected && !response.contains("Oops")) {
             passed++;
             System.out.println("PASS: " + name);
         } else {

@@ -22,6 +22,7 @@
 
 package nu.validator.xml.roleattributes;
 
+import nu.validator.checker.AttributeUtil;
 import nu.validator.checker.InfoAwareErrorHandler;
 import nu.validator.xml.AttributesImpl;
 
@@ -318,31 +319,10 @@ public class RoleAttributeFilteringContentHandlerWrapper
         if ("".equals(tokenList)) {
             return "";
         }
-        int len = tokenList.length();
-        List<String> tokens = new ArrayList<>();
-        boolean collectingSpace = true;
-        int start = 0;
-        for (int i = 0; i < len; i++) {
-            char c = tokenList.charAt(i);
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-                if (!collectingSpace) {
-                    tokens.add(tokenList.substring(start, i));
-                    collectingSpace = true;
-                }
-            } else {
-                if (collectingSpace) {
-                    start = i;
-                    collectingSpace = false;
-                }
-            }
-        }
-        if (start < len) {
-            tokens.add(tokenList.substring(start, len));
-        }
         String roleValue = null;
         List<String> unrecognizedTokens = new ArrayList<>();
         List<String> superfluousTokens = new ArrayList<>();
-        for (String token : tokens) {
+        for (String token : AttributeUtil.tokens(tokenList)) {
             if (!NON_ABSTRACT_ARIA_ROLES.contains(token)) {
                 unrecognizedTokens.add(token);
             } else if (roleValue == null) {

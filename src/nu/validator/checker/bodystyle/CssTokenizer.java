@@ -26,6 +26,8 @@ package nu.validator.checker.bodystyle;
 import java.util.ArrayList;
 import java.util.List;
 
+import nu.validator.io.RequestLimit;
+
 /**
  * A tokenizer following the CSS Syntax Module's tokenization algorithm,
  * closely enough to find rules and selectors. Comments are dropped, and
@@ -235,6 +237,7 @@ final class CssTokenizer {
     }
 
     private void add(int type, String value, int start) {
+        RequestLimit.check();
         tokens.add(new Token(type, value, start, pos));
     }
 
