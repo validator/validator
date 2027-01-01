@@ -79,8 +79,6 @@ public class XmlPiChecker extends Checker implements LexicalHandler {
 
     private static final int HANDLE_NCR_VALUE = 13;
 
-    private static final int BUFFER_GROW_BY = 1024;
-
     private static final char[] REPLACEMENT_CHARACTER = { '\uFFFD' };
 
     private static final int LEAD_OFFSET = (0xD800 - (0x10000 >> 10));
@@ -1330,7 +1328,7 @@ public class XmlPiChecker extends Checker implements LexicalHandler {
 
     private void appendStrBuf(char c) {
         if (strBufLen == strBuf.length) {
-            char[] newBuf = new char[strBuf.length + BUFFER_GROW_BY];
+            char[] newBuf = new char[strBuf.length + (strBuf.length >> 1)];
             System.arraycopy(strBuf, 0, newBuf, 0, strBuf.length);
             strBuf = newBuf;
         }

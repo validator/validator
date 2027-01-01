@@ -357,7 +357,7 @@ public final class NormalizationChecker extends Checker {
         }
         int neededBufLen = pos + (end - start);
         if (neededBufLen > buf.length) {
-            char[] newBuf = new char[neededBufLen];
+            char[] newBuf = new char[neededBufLen + (pos >> 1)];
             System.arraycopy(buf, 0, newBuf, 0, pos);
             if (bufHolder == null) {
                 bufHolder = buf; // keep the original around

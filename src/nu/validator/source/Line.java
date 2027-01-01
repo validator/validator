@@ -73,7 +73,10 @@ final class Line {
     void characters(char[] ch, int start, int length) {
         int newBufferLength = bufferLength + length;
         if (offset + newBufferLength > buffer.length) {
-            char[] newBuf = new char[((newBufferLength >> 11) + 1) << 11];
+            // Without the extra half, a long line would be copied again for each
+            // buffer that the parser reads.
+            int capacity = newBufferLength + (bufferLength >> 1);
+            char[] newBuf = new char[((capacity >> 11) + 1) << 11];
             System.arraycopy(buffer, offset, newBuf, 0, bufferLength);
             buffer = newBuf;
             offset = 0;

@@ -29,6 +29,8 @@ import nu.validator.xml.TypedInputSource;
 import org.xml.sax.SAXException;
 
 import java.io.StringReader;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Proxy;
 import java.util.SortedSet;
 
 /**
@@ -48,6 +50,7 @@ public class SourceCodeTest {
         testEmitSourceDoesNotThrow();
         testEmitSourceWithErrors();
         testEmitSourceWithErrorPastEndOfLine();
+        testLongLine();
 
         System.out.println();
         System.out.println("Results: " + passed + " passed, " + failed + " failed");
@@ -176,7 +179,48 @@ public class SourceCodeTest {
         };
     }
 
+    private static void testLongLine() throws SAXException {
+        StringBuilder content = new StringBuilder("first\n\n");
+        for (int i = 0; i < 200000; i++) {
+            content.append(i);
+        }
+        content.append("\nlast");
+        char[] chars = content.toString().toCharArray();
+        SourceCode sourceCode = new SourceCode();
+        sourceCode.initialize(new TypedInputSource(new StringReader("")));
+        long allocatedBefore = allocatedBytes();
+        sourceCode.start();
+        for (int i = 0; i < chars.length; i += 2048) {
+            sourceCode.characters(chars, i, Math.min(2048, chars.length - i));
+        }
+        sourceCode.end();
+        long allocated = (allocatedBytes() - allocatedBefore) / 1000000;
+        assertTrue("long line, " + allocated + " MB",
+                allocated > 0 && allocated < 20);
+
+        StringBuilder emitted = new StringBuilder();
+        sourceCode.emitSource((SourceHandler) Proxy.newProxyInstance(
+                SourceHandler.class.getClassLoader(),
+                new Class<?>[] { SourceHandler.class },
+                (proxy, method, args) -> {
+                    if ("characters".equals(method.getName())) {
+                        emitted.append((char[]) args[0], (Integer) args[1],
+                                (Integer) args[2]);
+                    } else if ("newLine".equals(method.getName())) {
+                        emitted.append('\n');
+                    }
+                    return null;
+                }));
+        assertTrue("content around a long line",
+                emitted.toString().trim().contentEquals(content));
+    }
+
     // Helper methods
+
+    private static long allocatedBytes() {
+        return ((com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean()).getThreadAllocatedBytes(
+                Thread.currentThread().getId());
+    }
 
     private static void assertTrue(String testName, boolean condition) {
         if (condition) {
