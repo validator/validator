@@ -236,6 +236,14 @@ public class RequestLimitTest {
 
     private static void expectStoppedUpload(String name, String type,
             String start) throws Exception {
+        for (int i = 1; i <= 5
+                && !isUploadStopped(name, type, start, i == 5); i++) {
+        }
+    }
+
+    private static boolean isUploadStopped(String name, String type,
+            String start, boolean isLastTry) throws Exception {
+        boolean isResponseLost = false;
         long startTime = System.nanoTime();
         try (Socket socket = connect("POST /?out=gnu HTTP/1.1\r\nHost: a\r\n"
                 + "User-Agent: a\r\n"
@@ -261,15 +269,26 @@ public class RequestLimitTest {
                 while (response.indexOf(STOPPED) == -1
                         && (c = socket.getInputStream().read()) != -1) {
                     response.append((char) c);
+                    sender.interrupt();
                 }
+            } catch (SocketTimeoutException e) {
+                response.append(e);
             } catch (IOException e) {
+                // On Windows, sending to a connection that the checker closed
+                // loses what wasn't read yet.
+                isResponseLost = start != null && System.getProperty(
+                        "os.name").startsWith("Windows");
                 response.append(e);
             }
             long millis = TimeUnit.NANOSECONDS.toMillis(
                     System.nanoTime() - startTime);
+            if (isResponseLost && millis < MAX_MILLIS && !isLastTry) {
+                return false;
+            }
             expect(name + ", " + millis + " ms",
                     millis < MAX_MILLIS && response.indexOf(STOPPED) != -1,
                     response.toString());
+            return true;
         }
     }
 
