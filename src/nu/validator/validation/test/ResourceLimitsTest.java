@@ -319,7 +319,7 @@ public class ResourceLimitsTest {
                 + spaces + "1" + spaces + "!\">x</time></p>"), false,
                 "datetime");
         expectFast("spaces in durations",
-                html("", "<p><time datetime=\"" + "1h   ".repeat(500)
+                html("", "<p><time datetime=\"" + "1h   ".repeat(20000)
                         + spaces + "!\">x</time></p>"),
                 false, "datetime");
         expectFast("message quoting a long attribute value",
@@ -535,6 +535,9 @@ public class ResourceLimitsTest {
         expectFast("long host", html("", "<p><a href=\"http://"
                 + "\u00e9.".repeat(300000) + "\">x</a></p>"), false,
                 "too long");
+        expectFast("long xml:id value", xhtml("", "<p xml:id=\"a"
+                + "b".repeat(50000) + "\">x</p>"), true,
+                "not allowed on XHTML element");
         StringBuilder names = new StringBuilder();
         StringBuilder namespaces = new StringBuilder();
         StringBuilder values = new StringBuilder();
