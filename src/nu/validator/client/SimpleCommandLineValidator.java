@@ -159,7 +159,6 @@ public class SimpleCommandLineValidator {
         verbose = false;
 
         filterPattern = null;
-        PrudentHttpEntityResolver.setAllowPrivateAddresses(true);
         String filterString = "";
         String outFormat = null;
         schemaUrl = null;
@@ -397,6 +396,7 @@ public class SimpleCommandLineValidator {
     }
 
     private static void setup(String schemaUrl) throws SAXException, Exception {
+        PrudentHttpEntityResolver.setAllowPrivateAddresses(true);
         setErrorHandler();
         errorHandler.setHtml(true);
         errorHandler.start(null);
